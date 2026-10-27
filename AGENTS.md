@@ -127,11 +127,12 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 | R0 | **완료(2026-10-12)**: 코드·문서·옛 산출물을 모두 지우고 빈 폴더 구조에서 다시 시작. 환경, `AGENTS.md`, `CLAUDE.md`, requirements, `data/raw·processed(현 meta_text)·qa·manifests`만 남김 |
 | A1 | 모델 로딩: bge-m3 fp16, 토크나이저, Gemma 4비트 |
 | A2 | **완료(2026-10-17)**: 데이터셋 등록, 전처리 v2 이식, 문장 나누기 도구 결정(A2-3), LongBench 단위(A2-4), clean_text v4 형식(stage2에 합침). 남은 것: LongBench clean_text 형식 |
-| A3 | 청킹: fixed → recursive → semantic → semantic_lumber(2026-10-27 src 이식) |
-| A4 | 인덱싱: 청크 → 임베딩 → FAISS, 캐시 |
-| A5 | QA 세트(docx는 Claude 생성 + Gemma 검증) → 지표를 하나씩 추가 |
-| A6 | 크기·파라미터 튜닝(개발 문서) → 평가 실행 → 분석 |
-| B1–B6 | srt: 점검 → 청킹 → 번역 → 재병합·정렬 → 평가 → 실험 (A4 이후 시작) |
+| A3 | **완료(2026-10-27)**: 청커 4종(fixed → recursive → semantic → semantic_lumber), 5개 데이터셋 알고리즘 검사(`tests/chunking/four_check.py`). 보류: 문장 안 수식 보호, 문단 단위 기준선 |
+| A4 | 데이터셋 모으기·QA 정리: GutenQA 받기(허락 후)·로더, 추가 텍스트 QA(Natural Questions 후보)·NarrativeQA 역할 결정, vectara 참고문헌 근거 4개 제외, docx 근거 위치(옛 meta_text 기준) → clean_text, allganize 정답 판정(근거 없음, 쪽 번호만), tune/eval 분할 확인 |
+| A5 | `src/rag/`: datasets(로더, 방해 문서 포함) → chunks.py·scripts/chunk.py(청크 캐시) → index.py(bge-m3 → FAISS, 데이터셋 하나 = 인덱스 하나) → metrics.py(정답 청크 판정·지표·문서 단위 부트스트랩) → scripts/run.py → tune.py |
+| A6 | 크기 값 확정(실행 직전 사용자 확인) → 검색 평가 전체 실행 → 분석·수정 → (선택) 절제 실험 |
+| A7 | 요약 평가(검색 평가 뒤 다시 설계): 문서 전체 요약(Map-Reduce·Refine) + 질문 기반 요약, Gemma 같은 조건 |
+| B1–B6 | srt: 점검 → 청킹 → 번역 → 재병합·정렬 → 평가 → 실험 (A5 이후 시작) |
 | Z | README(설치·실행·재현), 지표 정의서, 트러블슈팅, 한계 |
 
 ## 7. 폴더 구조 (목표, `v3`)
