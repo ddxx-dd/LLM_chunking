@@ -2,7 +2,7 @@
 
   source env.sh && PYTHONPATH=src .venv311/bin/python tests/chunking/narrative_lumber.py
 
-lumber_para: 빈 줄 문단 단위, θ = 550 bge-m3 토큰까지 모아 그룹 안 이웃 문단 코사인 최소 자리에서 자르고 반복(variants.lumber_min_sim)
+lumber_para: 빈 줄 문단 단위, θ = 550 bge-m3 토큰까지 모아 그룹 안 이웃 문단 코사인 최소 자리에서 자르고 반복(lumber_common.lumber_min_sim)
 fixed: CharacterTextSplitter 500자(src chunking.fixed)
 semantic: LangChain SemanticChunker 기본 + 공용 문장 분리(src chunking.semantic). 백분위 하나를 14편 공통으로,
   평균 청크 토큰이 (fixed 평균 + lumber_para 평균) / 2가 되도록 이분 탐색(LangChain과 같은 계산: 문장 사이 거리 > 백분위 값에서 자름)
@@ -20,8 +20,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
-import compare as C  # noqa: E402
-import variants as Vr  # noqa: E402
+import lumber_common as C  # noqa: E402
+import lumber_common as Vr  # noqa: E402
 from chunking import fixed, semantic  # noqa: E402
 from chunking.embeddings import as_langchain, default_encode  # noqa: E402
 from chunking.sentences import paragraphs, split_text  # noqa: E402

@@ -7,9 +7,9 @@
 긴 문서·자막을 어떻게 청킹하느냐가 **검색·생성(요약) 품질**과 **번역 품질**에 어떤 영향을 주는지 같은 조건에서 비교한다.
 비교 방식(검색 지표·문서 안 검색 과제)은 LumberChunker(Duarte et al., 2024, `papers/` 참고)를 참고한다.
 
-- 비교 대상: LangChain 기준 청커 3종(fixed, recursive, semantic) + 우리가 만드는 `advanced_semantic_chunker`
-- **모든 청커는 같은 깨끗한 텍스트를 입력으로 받는다**(3절 입력 규칙). 청커 밖에서 만든 구조 정보(제목 계층·메타데이터)는 쓰지 않는다. advanced_semantic_chunker는 텍스트 안의 빈 줄·줄바꿈만 쓴다(recursive가 쓰는 것과 같은 정보). 이 효과는 b = 0 절제 실험으로 따로 보고한다.
-- `advanced_semantic_chunker`: 문장 임베딩의 코사인 유사도로 **문서 전체에서 청크 안 흩어짐이 가장 작은 자르기를 동적 계획법으로 찾는다**(Embed-KCPD 비용 + 문단 경계 보너스 + 크기 제약). 2026-10-17 LumberChunker 틀(앞에서부터 처음 변화에서 자름)에서 바꿨다.
+- 비교 대상: LangChain 기준 청커 3종(fixed, recursive, semantic) + 우리가 만드는 `semantic_lumber`(2026-10-27 옛 `advanced_semantic_chunker`를 대신함)
+- **모든 청커는 같은 깨끗한 텍스트를 입력으로 받는다**(3절 입력 규칙). 청커 밖에서 만든 구조 정보(제목 계층·메타데이터)는 쓰지 않는다. semantic_lumber는 텍스트 안의 빈 줄(문단)·줄바꿈만 쓴다(recursive가 쓰는 것과 같은 정보).
+- `semantic_lumber`: LumberChunker 틀(문단을 θ까지 모아 내용이 바뀌는 곳에서 자르고 그 자리부터 다시)에서 LLM 판단을 **bge-m3 코사인 + 크기 균형**으로 바꿨다. 옛 동적 계획법 판(Embed-KCPD, 2026-10-17)은 git 기록에 있다.
 
 ## 2. 반드시 지킬 것
 
@@ -29,7 +29,7 @@
 | `fixed` | LangChain `CharacterTextSplitter` | chunk size |
 | `recursive` | LangChain `RecursiveCharacterTextSplitter` | chunk size |
 | `semantic` | LangChain `SemanticChunker`(`langchain_experimental`) | 경계 백분위 |
-| `advanced_semantic_chunker` | 우리 구현 | **target**(평균 청크 토큰, β 이분 탐색) 또는 β, θ(상한), min_tokens(하한) |
+| `semantic_lumber` | 우리 구현 | θ(그룹 상한, 기본 700토큰), α(크기 균형 세기, 기본 0.5) |
 
 - `header`(MarkdownHeaderTextSplitter)는 **제외**한다(2026-10-12): 제목 인식 품질이 고르지 않고(vectara 계층 오류, allganize는 모든 제목이 같은 수준, docx 소제목이 문단으로 들어감) LongBench에는 제목이 없다. 구조 기반 청킹과의 비교가 빠진다는 점은 한계로 적는다.
 - LumberChunker처럼 문단 단위 기준선(문단 하나 = 청크 하나)을 추가할지는 A3에서 정한다.
@@ -61,27 +61,26 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 | 그림 캡션 | 남김(원래 위치). 그림 안 글자는 지움 |
 | 각주 | 문서 끝 |
 
-파일: `{doc_id, dataset, lang, title, fmt, source, n_pages, n_paras, n_tokens, text, paras[{kind, pages, block_ids}], log}`, 지운 블록은 `<doc_id>.dropped.json`. `paras`는 `text`를 빈 줄로 나눈 문단과 순서대로 대응하고 평가·추적용이다(kind: para/list/toc/caption/footnote/table/heading/references, 수식·코드는 v5에서 문단 안으로 들어감). **청커는 `text`만 쓴다.** 문장이 필요한 청커(semantic, advanced_semantic_chunker)는 같은 공용 문장 함수로 `text`를 나눈다(`src/preprocess/sentences.py`의 함수: 영어 nltk + 학술 약어 + 보정, 한국어 Kiwi + 구조 표시; 청커 쪽 공용 함수는 A3에서 만든다). LongBench(HotpotQA·NarrativeQA 책 14편)는 clean_text를 만들지 않고 `src/preprocess/longbench.py`가 원본 jsonl의 context를 그대로 청커 입력으로, input·answers를 질문·정답으로 읽는다(GovReport는 2026-10-17 삭제).
+파일: `{doc_id, dataset, lang, title, fmt, source, n_pages, n_paras, n_tokens, text, paras[{kind, pages, block_ids}], log}`, 지운 블록은 `<doc_id>.dropped.json`. `paras`는 `text`를 빈 줄로 나눈 문단과 순서대로 대응하고 평가·추적용이다(kind: para/list/toc/caption/footnote/table/heading/references, 수식·코드는 v5에서 문단 안으로 들어감). **청커는 `text`만 쓴다.** 문장이 필요한 청커(semantic, semantic_lumber의 거대 문단)는 같은 공용 문장 함수로 `text`를 나눈다(`src/preprocess/sentences.py`의 함수: 영어 nltk + 학술 약어 + 보정, 한국어 Kiwi + 구조 표시; 청커 쪽 공용 함수는 A3에서 만든다). LongBench(HotpotQA·NarrativeQA 책 14편)는 clean_text를 만들지 않고 `src/preprocess/longbench.py`가 원본 jsonl의 context를 그대로 청커 입력으로, input·answers를 질문·정답으로 읽는다(GovReport는 2026-10-17 삭제).
 
-### `advanced_semantic_chunker` (`src/chunking/advanced_semantic.py`, 2026-10-17)
+### `semantic_lumber` (`src/chunking/semantic_lumber.py`, 2026-10-27)
 
 ```
-단위      chunking.sentences.split_structured: 문장(표·수식은 한 단위) + 앞 구분(\n\n / \n / 공백) + 제목 여부
-점수      Σ_청크 흩어짐 + β·(청크 수) − b·(빈 줄 문단 시작에서 자른 수)          ← 작을수록 좋음
-          흩어짐([i, j)) = n·(1 − ‖평균 벡터‖²) = n − ‖Σe‖²/n                  ← Embed-KCPD(arXiv 2601.18788) 코사인 커널 비용
-제약      min_tokens ≤ 청크 토큰 ≤ θ (θ보다 큰 단위 하나는 혼자 허용), 제목 줄 바로 뒤에서 자르지 않음
-탐색      동적 계획법 best[j] = min_i best[i] + 흩어짐([i, j)) + β − b·[i가 문단 시작]   (i는 θ 안에 드는 범위만)
-β         target(평균 청크 토큰)에 맞도록 문서마다 이분 탐색(라벨 없음) 또는 고정값, b = bonus_frac·β (기본 0.5)
-청크 글   단위를 원래 앞 구분으로 다시 이음(문단·제목 줄 형식 유지)
+단위      문단('\n\n') 하나 = 단위 하나. θ를 넘는 문단(표·수식만 있는 문단 제외)은 줄(접힌 줄은 이음) → θ 넘는 줄은 문장(preprocess.sentences.split)
+          → θ 넘는 문장·표·수식 문단은 단위 하나 그대로(= 혼자 청크). 제목 줄을 다음 줄에 붙이는 규칙은 쓰지 않음(사용자 결정)
+그룹      s부터 토큰 합이 θ를 처음 넘게 만드는 단위 m까지 [s, m]
+점수      자리 j마다 (1 − cos(앞 [s, j), 뒤 [j, m])) × [앞 토큰 × 뒤 토큰 / 그룹 토큰]^α, 덩어리 벡터 = 단위 벡터의 토큰 가중 평균
+자르기    점수가 가장 큰 자리에서 항상 자르고 그 자리부터 다시. 겹침·최소 크기 없음
+청크 글   원문을 단위 시작 위치에서 그대로 잘라 낸 부분(공백·줄바꿈 그대로)
 ```
 
 | 요소 | 결정 |
 |---|---|
-| 판단 방식 | 문서 전체 최적화. 앞에서부터 처음 변화에서 자르던 옛 판(LumberChunker 틀 + Max–Min / 중심 벡터 μ−0.5σ)은 2026-10-17 파일럿에서 HotpotQA 패시지 경계 재현율 0.27~0.31(새 판 b=0은 0.75), 문서 안 검색도 새 판 이하라서 지웠다(`tests/chunking/out/compare_v2_first_run.md`, 코드는 git 기록) |
-| 구조 사용 | 빈 줄 문단 경계 보너스 b와 제목 뒤 절단 금지. **b = 0·제목 규칙 없음 판을 절제 실험으로 함께 보고**한다. HotpotQA는 패시지 사이에 빈 줄이 없어(패시지 안 절 사이에만 있음) 보너스가 패시지 경계 재현율을 0.75 → 0.29로 낮췄다(한계로 적음) |
-| 크기 | 같은 조건 비교를 위해 target으로 평균 크기를 기준 청커와 맞춘다. 값(target, θ, min_tokens, bonus_frac)은 개발 문서에서 정하고 실제 실행 전 사용자 확인 |
-| 파일럿 임시 값 | θ 550, min_tokens 100, target 200, bonus_frac 0.5 |
-| 계산량 | 150편(vectara 50·docx 40·HotpotQA 60)에 약 130초(β 이분 탐색 18회 포함, 단위 임베딩 제외) |
+| 판단 방식 | LumberChunker의 Gemini 판단 대신 코사인. 크기 균형 항이 없으면 한쪽이 문단 1개인 양 끝 자리가 늘 뽑혀서 넣었다(Ward 기준과 같은 꼴). α 0은 양 끝 쏠림, 1은 앞쪽 경계를 놓쳐 0.5(`tests/chunking/split_variants.py`, 2026-10-21) |
+| θ | 700토큰(bge-m3). 데이터셋별 θ·α 튜닝은 A6에서 개발 문서로 |
+| 검증 | 표본 128편(vectara 60·docx 30·allganize 15·HotpotQA 20·NarrativeQA 3): 원문 보존, θ 초과 청크는 단위 하나짜리뿐, 거대 문단 없는 문서는 시험판과 청크가 같음(`tests/chunking/lumber_units.py`, `out/lumber_units.md`) |
+| 옛 판 | 동적 계획법 판(KCPD + 문단 보너스 + β 이분 탐색, HotpotQA 패시지 경계 재현율 0.75)은 2026-10-27 교체. 검색 비교(`tests/chunking/lumber_vs_recursive.md`)는 코사인 lumber 판으로 진행해 왔다 |
+| 한계 | NarrativeQA 접힌 줄 다음 줄이 대문자로 시작하면 거대 문단을 줄로 나눌 때 문장 가운데서 끊길 수 있음(표본 1곳), 보호된 참고문헌 거대 문단은 띄어 쓴 머리글자('P .')에서 문장이 갈릴 수 있음 |
 
 ## 4. 파이프라인
 
@@ -89,7 +88,7 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 
 ```
 원본 → 전처리(Docling → data/meta_text_v2 → data/clean_text: 문서 하나 = 긴 텍스트 하나)
-     → advanced_semantic_chunker의 크기·보너스 값 찾기(개발 문서) + 청커별 청킹
+     → semantic_lumber의 θ·α 찾기(개발 문서) + 청커별 청킹
      → 임베딩(bge-m3 fp16) → FAISS 정확 검색 → top-k
      → 검색 품질 측정 + top-k를 넣은 생성(질의응답·요약) 품질 측정 → 지표화
 ```
@@ -107,7 +106,7 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
   2. 청크마다 자막 글 기준 글자 구간 [시작, 끝)을 구한다(`srt/spans.py`): 글자 단위 청커(fixed, recursive)는 LangChain `add_start_index=True`의 시작 위치, 단위(큐) 범위를 돌려주는 청커는 큐 구간을 이어서 계산.
   3. 청크 구간과 겹치는 큐 조각을 찾아 `[1] … [2] …` 번호를 붙여 번역하고, 번호로 다시 나눠 큐별로 합친다(잘린 큐는 앞뒤 조각 번역을 이어 붙인다). 원래 타임스탬프로 SRT를 저장한다.
   4. 참조 KO 큐를 시간 겹침(Jaccard)으로 정렬해 큐 단위로 채점한다.
-- 큐가 실제로 잘리는 것은 글자 단위 청커뿐이다. 큐 단위로 묶는 청커(advanced_semantic_chunker, 원본 min/max 엔진)는 경계가 항상 큐 경계라 조각이 큐 전체지만 같은 매핑 코드로 처리한다.
+- 큐가 실제로 잘리는 것은 글자 단위 청커뿐이다. 큐 단위로 묶는 청커(semantic_lumber, 원본 min/max 엔진)는 경계가 항상 큐 경계라 조각이 큐 전체지만 같은 매핑 코드로 처리한다.
 - 원본 알고리즘(min/max 의미 분할 DP, smart)은 **수정하지 않고** 가져다 쓴다. min/max 토큰은 LLM 입력 상한·부하 분산 용도다.
 - 옛 코드는 `/root/jupyter/LLM_chunking_legacy/`에서 읽고 `src/`로 옮겨 온다(import하지 않는다): srt 전처리·렌더·원본 알고리즘은 `src/srt/`, `src/chunking/sizectl/`, `src/chunking/v1/`; 번역·매핑·정렬·채점은 `legacy/src/srt/mapper.py`, `subtitle_translate.py`, `timestamp_align.py`, `legacy/src/comet_score.py`.
 - 평가 후보: chrF, BLEU, BERTScore(참조 KO 자막), Gemma 판정, CometKiwi(`.venv-eval`, 모델 확보 시).
@@ -128,7 +127,7 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 | R0 | **완료(2026-10-12)**: 코드·문서·옛 산출물을 모두 지우고 빈 폴더 구조에서 다시 시작. 환경, `AGENTS.md`, `CLAUDE.md`, requirements, `data/raw·processed(현 meta_text)·qa·manifests`만 남김 |
 | A1 | 모델 로딩: bge-m3 fp16, 토크나이저, Gemma 4비트 |
 | A2 | **완료(2026-10-17)**: 데이터셋 등록, 전처리 v2 이식, 문장 나누기 도구 결정(A2-3), LongBench 단위(A2-4), clean_text v4 형식(stage2에 합침). 남은 것: LongBench clean_text 형식 |
-| A3 | 청킹: fixed → recursive → semantic → advanced_semantic_chunker(파일럿) |
+| A3 | 청킹: fixed → recursive → semantic → semantic_lumber(2026-10-27 src 이식) |
 | A4 | 인덱싱: 청크 → 임베딩 → FAISS, 캐시 |
 | A5 | QA 세트(docx는 Claude 생성 + Gemma 검증) → 지표를 하나씩 추가 |
 | A6 | 크기·파라미터 튜닝(개발 문서) → 평가 실행 → 분석 |
@@ -144,11 +143,11 @@ src/
                                 clean_text(clean_text 형식 정리), sentences(문장 나누기 함수), longbench(LongBench 원본 읽기)
 
   chunking/                     ── 청커 (오프셋을 모른다). 청커마다 파일 하나, 입력은 문서 텍스트(pdf·docx는 clean_text의 text, LongBench는 원본 context)
-    sentences.py                  공용 문장 분리(semantic·advanced_semantic만): 빈 줄 = 문단, 표·수식은 한 단위, 줄(접힌 줄은 이음) → preprocess.sentences.split
+    sentences.py                  공용 문장 분리(semantic의 문장, semantic_lumber의 문단·줄): 빈 줄 = 문단, 표·수식은 한 단위, 줄(접힌 줄은 이음) → preprocess.sentences.split
     fixed.py                      LangChain CharacterTextSplitter, 글자 수(기본 separator='' = 순수 고정 길이)
     recursive.py                  LangChain RecursiveCharacterTextSplitter 기본 그대로(글자 수)
     semantic.py                   LangChain SemanticChunker 기본 그대로, 문장 분리만 sentences.split_text
-    advanced_semantic.py          문서 전체 동적 계획법(KCPD 코사인 비용 + 문단 보너스 + θ·min 제약 + 제목 규칙), β는 target 크기로 이분 탐색, 크기는 bge-m3 토큰
+    semantic_lumber.py            LumberChunker 틀 + 코사인·크기 균형 자르기(θ 700, α 0.5), θ 넘는 문단은 줄 → 문장 단위, 크기는 bge-m3 토큰
     embeddings.py                 bge-m3 encode, LangChain Embeddings 감싸기
     sizectl/                      srt 원본 min/max 엔진 → 단위 번호 범위 (옛 코드 이식, 수정 없이)
 
@@ -214,7 +213,8 @@ source env.sh                                   # HF 캐시·PYTHONPATH 고정, 
 
 ## 11. 미결정 사항
 
-- advanced_semantic_chunker의 target·θ·min_tokens·bonus_frac(개발 문서), 문단 보너스 자리(빈 줄 vs 제목 줄 앞)
+- semantic_lumber의 데이터셋별 θ·α(개발 문서)
+- 문장 분리에서 문장 안 수식(`$$ … $$`) 보호(2026-10-27 보류: vectara 수식 든 문단의 약 22%에서 수식 안이 갈림. `$$` 밖 수식(글자 층으로 바꾼 수식, 문장 속 기호)은 표시가 없어 보호 불가)
 - 청크 초반 오판으로 생기는 작은 청크 대책(필요할 때)
 - 기준 청커의 크기 값(공통 기본값으로 둘지, 같은 튜닝 예산을 줄지), 문단 단위 기준선 추가 여부(A3)
 - 제목처럼 보이는 짧은 줄까지 붙일지(2안, A2-2 통계 후), 문장 나누기 도구(A2-3 검증 후)

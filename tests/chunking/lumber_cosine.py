@@ -14,7 +14,7 @@
   late   그룹 글('\\n\\n'로 이음)을 한 번에 넣고 문단 범위 토큰 출력의 평균(정규화). [CLS]는 첫 문단, [SEP]는 마지막 문단 평균에 넣음
          (Late Chunking 원문 4.1절). 그룹이 바뀔 때마다 다시 인코딩
   neigh  '앞 문단 + 문단 + 뒤 문단'을 이어 인코딩한 [CLS]
-참고: minsim = 이웃 문단 코사인 최저 자리(variants.lumber_min_sim과 같은 판단), gemma = 원본(out/lumber_gemma_v5, NarrativeQA는 out/lumber_gemma)
+참고: minsim = 이웃 문단 코사인 최저 자리(lumber_common.lumber_min_sim과 같은 판단), gemma = 원본(out/lumber_gemma_v5, NarrativeQA는 out/lumber_gemma)
 재는 것
   같은 그룹 일치율: Gemma가 판단한 그룹을 그대로 주고 같은 자리를 고르는 비율(정확히 / ±1문단)
   자유 실행: Gemma 경계 재현·정밀·F1(문단 경계 번호, ±1 허용 포함), 청크 크기, 잘못된 자리 절단
@@ -37,7 +37,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
-import compare as C  # noqa: E402
+import lumber_common as C  # noqa: E402
 import lumber_gemma as G  # noqa: E402
 from v4_v5_lumber import bad_rate, qa_sets, safe_encoder  # noqa: E402
 from chunking.sentences import paragraphs  # noqa: E402

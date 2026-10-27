@@ -2,7 +2,7 @@
 
 원래 알고리즘 그대로: 문장마다 앞뒤 buffer_size 문장을 이어 임베딩 → 이웃 문장 사이 코사인 거리 → 거리가 문서 안 분포의
 breakpoint_threshold_amount(기본 백분위 95)보다 큰 곳에서 자름 → 문장을 공백으로 이어 청크. 청크 크기 상한은 없다.
-원래 문장 분리('(?<=[.?!])\\s+' 정규식)는 advanced_semantic과 같은 단위를 쓰려고 바꿔 끼운다(2026-10-16 결정).
+원래 문장 분리('(?<=[.?!])\\s+' 정규식)는 공용 문장 분리(표·수식은 한 단위, 문단·줄 경계 존중)로 바꿔 끼운다(2026-10-16 결정).
 """
 from chunking.embeddings import as_langchain
 from chunking.sentences import split_text

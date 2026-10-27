@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
-import compare as C  # noqa: E402
+import lumber_common as C  # noqa: E402
 from lumber_a import size_search, valleys  # noqa: E402
 from narrative_lumber import answer_scores, ans_words  # noqa: E402
 from v4_v5_lumber import qa_sets, safe_encoder  # noqa: E402

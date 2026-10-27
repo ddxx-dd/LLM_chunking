@@ -5,7 +5,7 @@
 알고리즘(θ = 550 bge-m3 토큰, 단위 = 빈 줄 문단)
   gemma   원본 LumberChunker(tests/chunking/lumber_gemma.py, 논문 부록 B 프롬프트). 개발 문서 vectara 10 + docx 10.
           v4 결과는 out/lumber_gemma/를 쓰고, v5는 새로 돌려 out/lumber_gemma_v5/에 둔다(있으면 건너뜀)
-  cosine  문단 단위 코사인 lumber(tests/chunking/variants.lumber_min_sim): θ까지 모아 이웃 문단 코사인 최저 자리에서 자름.
+  cosine  문단 단위 코사인 lumber(tests/chunking/lumber_common.lumber_min_sim): θ까지 모아 이웃 문단 코사인 최저 자리에서 자름.
           표본 vectara 50 + docx 40(compare.py와 같은 seed 0 표본)
 재는 것
   청크 크기(bge-m3 토큰), 잘못된 자리 절단 비율(앞 청크가 문장 끝 없이 끝나거나 다음 청크가 소문자·where·'$$'로 시작하는 경계의 비율)
@@ -28,10 +28,10 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tests" / "clean_text"))
-import compare as C  # noqa: E402
+import lumber_common as C  # noqa: E402
 import lumber_gemma as G  # noqa: E402
 import v5 as V5  # noqa: E402
-import variants as Vr  # noqa: E402
+import lumber_common as Vr  # noqa: E402
 from chunking.embeddings import default_encode  # noqa: E402
 from chunking.sentences import paragraphs  # noqa: E402
 from common.models import make_token_counter  # noqa: E402

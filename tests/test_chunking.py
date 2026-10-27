@@ -1,4 +1,4 @@
-"""chunking: 문장 분리와 청커 4종(모델 없이 가짜 임베딩으로 돈다)."""
+"""chunking: 문장 분리와 청커 4종(fixed, recursive, semantic, semantic_lumber; 모델 없이 가짜 임베딩으로 돈다)."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,8 +7,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chunking import advanced_semantic, fixed, recursive, semantic  # noqa: E402
-from chunking.sentences import split_structured, split_text, split_units  # noqa: E402
+from chunking import fixed, recursive, semantic, semantic_lumber  # noqa: E402
+from chunking.sentences import split_text, split_units  # noqa: E402
 
 NS = lambda t: "".join(t.split())
 TOPICS = {"cat": 0, "dog": 0, "pet": 0, "stock": 1, "market": 1, "price": 1, "rain": 2, "cloud": 2}
@@ -57,13 +57,6 @@ class TestSentences(unittest.TestCase):
         out = split_text("Has he any objection to make to them which would justify him in\noverturning them? Was he not brought up\nby them?")
         self.assertEqual(out, ["Has he any objection to make to them which would justify him in overturning them?", "Was he not brought up by them?"])
 
-    def test_structured_matches_split_text(self):
-        text = "Title line\nBody one. Body two.\n\n| t | u |\n| - | - |\n\nLast para."
-        items = split_structured(text)
-        self.assertEqual([u for u, _, _ in items], split_text(text))
-        self.assertEqual([s for _, s, _ in items], ["", "\n", " ", "\n\n", "\n\n"])
-        self.assertEqual([h for _, _, h in items], [True, False, False, False, False])
-
     def test_text_preserved(self):
         text = "Title line\nBody one. Body two.\n\n| t | u |\n| - | - |\n\nLast para."
         self.assertEqual(NS("".join(split_text(text))), NS(text))
@@ -90,60 +83,45 @@ class TestSemantic(unittest.TestCase):
         self.assertTrue(out[0].endswith("Every pet needs care.") and out[1].startswith("The stock market"))
 
 
-class TestAdvancedSemantic(unittest.TestCase):
-    def run_(self, text, theta=100, **kw):
-        kw.setdefault("beta", 0.3)
-        return advanced_semantic.chunk(text, fake_encode, count_words, theta, return_ranges=True, **kw)
+class TestSemanticLumber(unittest.TestCase):
+    PARAS = ["The cat is a pet.", "A dog is a pet too.", "My cat and dog play.", "Every pet needs care.",
+             "The stock market fell today.", "Stock price moves daily.", "The market price rose again."]
 
-    def test_cuts_only_at_topic_change(self):
-        chunks, units, ranges = self.run_(PETS + " " + MARKET)
+    def run_(self, text, theta=30, **kw):
+        return semantic_lumber.chunk(text, fake_encode, count_words, theta=theta, return_ranges=True, **kw)
+
+    def test_cuts_at_topic_change(self):
+        chunks, units, ranges = self.run_("\n\n".join(self.PARAS))
         self.assertEqual(ranges, [(0, 4), (4, 7)])
-        self.assertEqual(chunks[0], PETS)
+        self.assertEqual(chunks[0], "\n\n".join(self.PARAS[:4]))
 
-    def test_beta_is_price_of_a_cut(self):
-        # β가 아주 작으면 한 단위씩, 아주 크면 한 덩어리
-        _, units, small = self.run_(PETS + " " + MARKET, beta=1e-4)
-        _, _, large = self.run_(PETS + " " + MARKET, beta=50)
-        self.assertEqual(len(small), len(units))
-        self.assertEqual(large, [(0, len(units))])
+    def test_text_is_original_slice(self):
+        text = "Pets\nThe cat is a pet.  A dog\nis a pet too.\n\n\nThe stock market fell today.Stock price moves daily."
+        chunks, _, _ = self.run_(text, theta=8)
+        self.assertTrue(all(c in text for c in chunks))
+        self.assertEqual(NS("".join(chunks)), NS(text))
 
     def test_theta_caps_chunk(self):
-        _, units, ranges = self.run_(PETS, theta=10, beta=50)
+        chunks, units, ranges = self.run_("\n\n".join(self.PARAS * 3), theta=12)
         toks = count_words(units)
-        self.assertTrue(all(sum(toks[i:j]) <= 10 or j - i == 1 for i, j in ranges))
-        self.assertEqual([i for i, _ in ranges][1:], [j for _, j in ranges][:-1])          # 빈틈·겹침 없이 이어짐
-        self.assertEqual(ranges[-1][1], len(units))
+        self.assertTrue(all(sum(toks[i:j]) <= 12 or j - i == 1 for i, j in ranges))
+        self.assertEqual([i for i, _ in ranges][1:], [j for _, j in ranges][:-1])
+        self.assertEqual((ranges[0][0], ranges[-1][1]), (0, len(units)))
 
-    def test_unit_bigger_than_theta_alone(self):
-        _, units, ranges = self.run_("A cat and a dog and a pet sat together today. A cat.", theta=3)
-        self.assertEqual(ranges[0], (0, 1))
+    def test_big_paragraph_split_into_lines_then_sentences(self):
+        big = "Section title\n" + " ".join(self.PARAS)                     # 한 문단, 32낱말
+        units = [u for u, _ in semantic_lumber.make_units(big + "\n\nShort end.", count_words, theta=20)]
+        self.assertEqual(units, ["Section title"] + self.PARAS + ["Short end."])
+        small = semantic_lumber.make_units(big, count_words, theta=100)
+        self.assertEqual(len(small), 1)                                     # θ 안이면 문단 그대로
 
-    def test_min_tokens(self):
-        # 주제가 바뀌어도 앞 청크가 min_tokens보다 작으면 자르지 않는다
-        _, _, ranges = self.run_(PETS + " " + MARKET, min_tokens=25)
-        self.assertGreater(ranges[0][1], 4)
-
-    def test_no_cut_after_heading_and_format_kept(self):
-        text = "Pets\nThe cat is a pet. A dog is a pet too.\n\nMarket\nThe stock market fell today. Stock price moves daily."
-        chunks, units, ranges = self.run_(text, beta=1e-4)
-        self.assertNotIn(1, [i for i, _ in ranges])                  # 'Pets' 바로 뒤에서 자르지 않음
-        self.assertTrue(chunks[0].startswith("Pets\nThe cat"))
-        whole, _, _ = self.run_(text, beta=50, theta=1000)
-        self.assertEqual(whole, [text])                              # 이어 붙이면 원문 형식 그대로
-
-    def test_paragraph_bonus(self):
-        # 같은 주제 두 문단: 보너스가 크면 문단 경계에서 자른다
-        text = "The cat is a pet. A dog is a pet too.\n\nMy cat and dog play. Every pet needs care."
-        _, _, r0 = self.run_(text, beta=0.5, bonus_frac=0.0, theta=1000)
-        _, _, r1 = self.run_(text, beta=0.5, bonus_frac=0.99, theta=1000)
-        self.assertEqual(r0, [(0, 4)])
-        self.assertEqual(r1, [(0, 2), (2, 4)])
-
-    def test_target_size_search(self):
-        text = " ".join([PETS, MARKET] * 4)
-        chunks, units, ranges = advanced_semantic.chunk(text, fake_encode, count_words, 100, target=20, return_ranges=True)
-        avg = sum(count_words(units)) / len(ranges)
-        self.assertLess(abs(avg - 20), 8)
+    def test_big_table_and_formula_kept_whole(self):
+        table = "Table 1\n| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
+        text = "The cat is a pet.\n\n" + table + "\n\n$$ " + "x + " * 20 + "y $$\n\nThe market price rose."
+        chunks, units, ranges = self.run_(text, theta=15)
+        self.assertIn(table, units)
+        self.assertIn(table, chunks)                                         # θ를 넘는 표는 혼자 청크
+        self.assertTrue(any(c.startswith("$$") and c.endswith("$$") for c in chunks))
 
 
 if __name__ == "__main__":
