@@ -32,13 +32,6 @@ def fill(order, texts, toks, budget):
 
 
 def score(ds, gold, got_text, doc_g, doc_norm):
-    if ds == "hotpotqa":
-        ans = [" " + " ".join(words(a)) + " " for a in gold]
-        ans = [a for a in ans if a.strip() and a in doc_norm]
-        if not ans:
-            return None
-        g = " " + " ".join(words(got_text)) + " "
-        return float(any(a in g for a in ans))
     eg = grams(words(gold)) & doc_g
     return len(eg & grams(words(got_text))) / len(eg) if eg else None
 

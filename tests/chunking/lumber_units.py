@@ -94,7 +94,7 @@ def main():
     for ds, lang, n in (("vectara", "en", 60), ("docx_corpus", "en", 30), ("allganize", "ko", 15)):
         fs = [f for f in sorted((ROOT / "data" / "clean_text" / ds).glob("*.json")) if not f.name.endswith(".dropped.json")]
         docs += [(ds, lang, f.stem, json.loads(f.read_text(encoding="utf-8"))["text"]) for f in rnd.sample(fs, n)]
-    for ds, n in (("hotpotqa", 20), ("narrativeqa", 3)):
+    for ds, n in (("narrativeqa", 3),):  # HotpotQA 20편은 2026-10-27 삭제(검증 당시엔 포함)
         docs += [(ds, "en", b["doc_id"], b["text"]) for b in rnd.sample(longbench.documents(ds), n)]
     L = [f"# lumber + 거대 문단 단위 나누기 검증 (θ {THETA}, α {ALPHA})", ""]
     agg = {}

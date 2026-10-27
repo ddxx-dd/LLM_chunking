@@ -39,7 +39,7 @@ def pools():
             x = json.loads(f.read_text(encoding="utf-8"))
             xs += [(f.stem, p) for p, m in zip(x["text"].split("\n\n"), x["paras"]) if m["kind"] in ("para", "list", "references", "caption", "footnote")]
         P[ds] = xs
-    for ds in ("narrativeqa", "hotpotqa"):
+    for ds in ("narrativeqa",):  # 검증(out/pm_eval.md)은 HotpotQA 포함, 2026-10-27 원본 삭제
         P[ds] = [(b["id"] if "id" in b else str(i), p) for i, b in enumerate(longbench.documents(ds)) for p in re.split(r"\n\s*\n", b["text"]) if p.strip()]
     return P
 

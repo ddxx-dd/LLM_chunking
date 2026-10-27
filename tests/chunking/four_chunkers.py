@@ -7,7 +7,7 @@
   recursive chunk_size 4,000자, overlap 200자(RecursiveCharacterTextSplitter 초기값)
   semantic  백분위 95, buffer_size 1(SemanticChunker 초기값), 문장 분리만 공용 함수
   semantic_lumber θ 700, α 0.5
-문서: vectara 2(2401.03305v2 + 표·수식·거대 문단이 있는 문서 1), docx 2, allganize 2, HotpotQA 2, NarrativeQA 1(가장 짧은 책), 시드 0
+문서: vectara 2(2401.03305v2 + 표·수식·거대 문단이 있는 문서 1), docx 2, allganize 2, NarrativeQA 1(가장 짧은 책), 시드 0
 출력: tests/chunking/out/four_chunkers/<데이터셋>__<doc_id>/<청커>.txt  (청크마다 '===== [번호/개수] 토큰 · 글자 =====' 머리줄 + 청크 원문)
       원문은 같은 폴더 _source.txt
 """
@@ -41,7 +41,6 @@ def pick_docs(count):
             docs.append(("vectara", "en", f.stem, t)); break
     for ds, lang in (("docx_corpus", "en"), ("allganize", "ko")):
         docs += [(ds, lang, f.stem, load(ds, f)["text"]) for f in rnd.sample(files(ds), 2)]
-    docs += [("hotpotqa", "en", b["doc_id"], b["text"]) for b in rnd.sample(longbench.documents("hotpotqa"), 2)]
     nq = min(longbench.documents("narrativeqa"), key=lambda b: len(b["text"]))
     docs.append(("narrativeqa", "en", nq["doc_id"], nq["text"]))
     return docs

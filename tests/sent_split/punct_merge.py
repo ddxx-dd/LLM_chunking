@@ -9,7 +9,7 @@
   + 앞 문장이 말줄임표('. .', '…')로 끝나고 다음 문장이 대문자로 시작하지 않으면 붙임(1차 시험: '→ . . ‖ x nq q of G'처럼 경계가 말줄임표 끝으로 옮겨지기만 함)
 검사
   1 판정 자료(tests/sent_split/out/v2_labels.json, 사람이 후보 경계마다 진짜인지 표시): 지금 vs 보정의 정밀도·재현율·F1
-  2 코퍼스(vectara·docx·NarrativeQA·HotpotQA 문단 무작위 N개씩): 보정으로 사라지는 경계 수와 그 자리 전부 분류(뒤 조각 첫 글자) + 예시
+  2 코퍼스(vectara·docx·NarrativeQA 문단(검증 당시엔 HotpotQA 포함, 2026-10-27 삭제) 무작위 N개씩): 보정으로 사라지는 경계 수와 그 자리 전부 분류(뒤 조각 첫 글자) + 예시
 출력: tests/sent_split/out/punct_merge.md
 """
 import json
@@ -107,7 +107,7 @@ def corpus(L):
             x = json.loads(f.read_text(encoding="utf-8"))
             P += [p for p, m in zip(x["text"].split("\n\n"), x["paras"]) if m["kind"] in ("para", "list", "references", "caption", "footnote")]
         pools[ds] = P
-    for ds in ("narrativeqa", "hotpotqa"):
+    for ds in ("narrativeqa",):
         pools[ds] = [p for b in longbench.documents(ds) for p in re.split(r"\n\s*\n", b["text"]) if p.strip()]
     L += ["## 2 코퍼스에서 보정으로 사라지는 경계", "", "| 데이터셋 | 문단 | 지금 경계 | 사라지는 경계 | 사라지는 경계의 뒤 조각 첫 글자 · 옮겨진 경계 · 새 경계 |", "|---|---|---|---|---|"]
     ex = {}

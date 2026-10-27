@@ -7,7 +7,7 @@ fixed      청크 ≤ 4,000자, 이웃 청크 겹침 ≤ 200자(글자 단위라
 recursive  청크 ≤ 4,000자, 겹침 ≤ 200자, 경계가 구분자 우선순위를 따름: 경계 자리 원문 구분자 분포(\\n\\n / \\n / 공백 / 글자 중간)
 semantic   청크 = 연속 문장을 공백으로 이은 것, 자른 수 = 문장 사이 거리 중 95 백분위 초과 개수(LangChain 내부 계산을 다시 해서 비교)
 lumber     청크 = 원문 잘라 낸 부분, θ 초과 청크는 단위 하나짜리(표·수식 문단·긴 문장)
-문서: 데이터셋마다 무작위(vectara 30, docx 30, allganize 20, HotpotQA 30, NarrativeQA 5), 시드 1
+문서: 데이터셋마다 무작위(vectara 30, docx 30, allganize 20, NarrativeQA 5), 시드 1 (HotpotQA는 2026-10-27 삭제)
 출력: tests/chunking/out/four_check.md
 """
 import json
@@ -92,7 +92,7 @@ def main():
     for ds, lang, n in (("vectara", "en", 30), ("docx_corpus", "en", 30), ("allganize", "ko", 20)):
         fs = [f for f in sorted((ROOT / "data" / "clean_text" / ds).glob("*.json")) if not f.name.endswith(".dropped.json")]
         docs += [(ds, lang, f.stem, json.loads(f.read_text(encoding="utf-8"))["text"]) for f in rnd.sample(fs, n)]
-    for ds, n in (("hotpotqa", 30), ("narrativeqa", 5)):
+    for ds, n in (("narrativeqa", 5),):
         docs += [(ds, "en", b["doc_id"], b["text"]) for b in rnd.sample(longbench.documents(ds), n)]
     R = {}
     for ds, lang, d, text in docs:

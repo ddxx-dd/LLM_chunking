@@ -25,9 +25,8 @@ DATASETS = {
     "allganize": {"fmt": "pdf", "lang": "ko", "raw": "allganize_pdf"},
     "docx_corpus": {"fmt": "docx", "lang": "en", "raw": "docx_corpus"},
 }
-# 트랙 A LongBench 데이터셋(원본 data/raw/longbench/<이름>.jsonl을 src/preprocess/longbench.py가 그대로 읽는다)
+# 트랙 A LongBench 데이터셋(원본 data/raw/longbench/<이름>.jsonl을 src/preprocess/longbench.py가 그대로 읽는다). HotpotQA는 2026-10-27, GovReport는 2026-10-17 삭제
 LONGBENCH = {
-    "hotpotqa": {"task": "qa", "lang": "en"},
     "narrativeqa": {"task": "qa", "lang": "en"},
 }
 REPORT_FILE = "_report.json"             # 전처리 폴더 안의 실행 보고서(문서가 아님). doc_id가 '_'로 시작하는 문서도 있으니 이름 전체로 거른다

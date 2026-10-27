@@ -61,7 +61,7 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 | 그림 캡션 | 남김(원래 위치). 그림 안 글자는 지움 |
 | 각주 | 문서 끝 |
 
-파일: `{doc_id, dataset, lang, title, fmt, source, n_pages, n_paras, n_tokens, text, paras[{kind, pages, block_ids}], log}`, 지운 블록은 `<doc_id>.dropped.json`. `paras`는 `text`를 빈 줄로 나눈 문단과 순서대로 대응하고 평가·추적용이다(kind: para/list/toc/caption/footnote/table/heading/references, 수식·코드는 v5에서 문단 안으로 들어감). **청커는 `text`만 쓴다.** 문장이 필요한 청커(semantic, semantic_lumber의 거대 문단)는 같은 공용 문장 함수로 `text`를 나눈다(`src/preprocess/sentences.py`의 함수: 영어 nltk + 학술 약어 + 보정, 한국어 Kiwi + 구조 표시; 청커 쪽 공용 함수는 A3에서 만든다). LongBench(HotpotQA·NarrativeQA 책 14편)는 clean_text를 만들지 않고 `src/preprocess/longbench.py`가 원본 jsonl의 context를 그대로 청커 입력으로, input·answers를 질문·정답으로 읽는다(GovReport는 2026-10-17 삭제).
+파일: `{doc_id, dataset, lang, title, fmt, source, n_pages, n_paras, n_tokens, text, paras[{kind, pages, block_ids}], log}`, 지운 블록은 `<doc_id>.dropped.json`. `paras`는 `text`를 빈 줄로 나눈 문단과 순서대로 대응하고 평가·추적용이다(kind: para/list/toc/caption/footnote/table/heading/references, 수식·코드는 v5에서 문단 안으로 들어감). **청커는 `text`만 쓴다.** 문장이 필요한 청커(semantic, semantic_lumber의 거대 문단)는 같은 공용 문장 함수로 `text`를 나눈다(`src/preprocess/sentences.py`의 함수: 영어 nltk + 학술 약어 + 보정, 한국어 Kiwi + 구조 표시; 청커 쪽 공용 함수는 A3에서 만든다). LongBench(NarrativeQA 책 14편; HotpotQA는 2026-10-27, GovReport는 2026-10-17 삭제)는 clean_text를 만들지 않고 `src/preprocess/longbench.py`가 원본 jsonl의 context를 그대로 청커 입력으로, input·answers를 질문·정답으로 읽는다(GovReport는 2026-10-17 삭제).
 
 ### `semantic_lumber` (`src/chunking/semantic_lumber.py`, 2026-10-27)
 
@@ -78,13 +78,13 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 |---|---|
 | 판단 방식 | LumberChunker의 Gemini 판단 대신 코사인. 크기 균형 항이 없으면 한쪽이 문단 1개인 양 끝 자리가 늘 뽑혀서 넣었다(Ward 기준과 같은 꼴). α 0은 양 끝 쏠림, 1은 앞쪽 경계를 놓쳐 0.5(`tests/chunking/split_variants.py`, 2026-10-21) |
 | θ | 700토큰(bge-m3). 데이터셋별 θ·α 튜닝은 A6에서 개발 문서로 |
-| 검증 | 표본 128편(vectara 60·docx 30·allganize 15·HotpotQA 20·NarrativeQA 3): 원문 보존, θ 초과 청크는 단위 하나짜리뿐, 거대 문단 없는 문서는 시험판과 청크가 같음(`tests/chunking/lumber_units.py`, `out/lumber_units.md`) |
+| 검증 | 표본 128편(vectara 60·docx 30·allganize 15·HotpotQA 20(이후 삭제)·NarrativeQA 3): 원문 보존, θ 초과 청크는 단위 하나짜리뿐, 거대 문단 없는 문서는 시험판과 청크가 같음(`tests/chunking/lumber_units.py`, `out/lumber_units.md`) |
 | 옛 판 | 동적 계획법 판(KCPD + 문단 보너스 + β 이분 탐색, HotpotQA 패시지 경계 재현율 0.75)은 2026-10-27 교체. 검색 비교(`tests/chunking/lumber_vs_recursive.md`)는 코사인 lumber 판으로 진행해 왔다 |
 | 한계 | NarrativeQA 접힌 줄 다음 줄이 대문자로 시작하면 거대 문단을 줄로 나눌 때 문장 가운데서 끊길 수 있음(표본 1곳), 보호된 참고문헌 거대 문단은 띄어 쓴 머리글자('P .')에서 문장이 갈릴 수 있음 |
 
 ## 4. 파이프라인
 
-### 트랙 A: 검색·생성 (`src/rag/`) — pdf, docx, LongBench
+### 트랙 A: 검색·생성 (`src/rag/`) — pdf(vectara·allganize), docx, NarrativeQA(LongBench), GutenQA(예정)
 
 ```
 원본 → 전처리(Docling → data/meta_text_v2 → data/clean_text: 문서 하나 = 긴 텍스트 하나)
@@ -221,6 +221,6 @@ source env.sh                                   # HF 캐시·PYTHONPATH 고정, 
 - 제목처럼 보이는 짧은 줄까지 붙일지(2안, A2-2 통계 후), 문장 나누기 도구(A2-3 검증 후)
 - pdf 재변환 대조와 cuDNN 수리(A2-5, 가상환경 변경 허락 필요)
 - 검색·생성(요약) 지표 집합과 k
-- LongBench 평가 방식(샘플별 검색 / 합친 인덱스), 다운로드 허용
+- NarrativeQA 역할(검색 보조 / 요약 평가용), GutenQA 다운로드(허락 후)·책 단위 개발/평가 분할, 검색 범위(코퍼스 전체 / 문서 안)
 - docx QA v2의 창 길이·문서당 질문 수·근거 형식
 - srt 번역 평가에서 CometKiwi 사용 가능 여부

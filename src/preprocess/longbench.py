@@ -1,11 +1,10 @@
 """LongBench 원본 읽기: data/raw/longbench/<이름>.jsonl → 문서 목록과 질문 목록(파일로 따로 만들지 않는다).
 
 원문을 그대로 쓴다(2026-10-17 사용자 결정: "공평성을 위해 최대한 원문을 그대로"). 청커 입력은 원본 context 그대로
-(HotpotQA의 'Passage N:' 줄과 마침표 뒤 빠진 공백 'inmates.It'도 그대로). 지표는 원본의 input(질문)·answers로 잰다.
-  hotpotqa     질문마다 자기 문맥(방해 패시지 포함) → 문서 200편, doc_id = 원본 _id
+(접힌 줄·빠진 공백도 그대로). 지표는 원본의 input(질문)·answers로 잰다.
   narrativeqa  같은 문맥이 질문마다 반복된다(200줄, 문서 20편) → 문서 단위로 한 번만. 영화 대본 6편(HTML 태그가 섞인 문서)은 쓰지 않는다
                → 책 14편·137문제. doc_id = 처음 나온 순서의 'nqa00'~'nqa19'(대본 포함 20편 기준이라 번호가 바뀌지 않음)
-GovReport는 2026-10-17 사용자 결정으로 제외·삭제.
+GovReport(2026-10-17)·HotpotQA(2026-10-27)는 사용자 결정으로 제외·원본 삭제.
 """
 import json
 import re
@@ -28,8 +27,6 @@ def _records(name):
 
 def _doc_id(name, recs):
     """원본 줄 → doc_id."""
-    if name == "hotpotqa":
-        return {r["_id"]: r["_id"] for r in recs}
     ids = {}
     for r in recs:
         ids.setdefault(r["context"], f"nqa{len(ids):02d}")
