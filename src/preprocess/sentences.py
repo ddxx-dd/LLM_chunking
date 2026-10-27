@@ -6,6 +6,7 @@ LongBench 문장 나누기(preprocess/longbench.py)와 앞으로 만들 청커 �
 도구 선택(2026-10-15 비교, tests/sent_split): 영어 nltk punkt + 학술 약어(F1 97.2%, 논문 96%),
   한국어 Kiwi + 개조식 구조 표시 앞 자르기(F1 87%; Kiwi만 79%, SaT 85%, spaCy 51%).
   - 글자가 하나도 없는 조각('(1)', '2')은 다음 문장 앞에 붙인다(마지막이면 앞 문장 뒤).
+  - 영어 보정 0: 문장부호(',' '.' ';' ':' ')' ']')로 시작하는 조각·말줄임표 중간 조각은 앞 문장에 붙인다(2026-10-27).
   - 영어 보정: 정리·절 라벨만 있는 문장('Proof.', 'Lemma 2.1.', '4.2.')은 다음 문장 앞에 붙이고,
     짧은 약어('i.i.d.', 'w.r.t.', 'etc.', 'P.C.')로 끝난 문장 뒤 소문자로 시작하는 문장은 합친다.
 """
@@ -56,7 +57,33 @@ EN_ABBR_END = re.compile(r"(?:\b(?:etc|i\.e|e\.g|a\.k\.a|s\.t|r\.h\.s|l\.h\.s|w\
                          r"|(?:^|[\s(\[])(?:[A-Za-z]\.){1,3})[)\],]?$", re.I)
 
 
+# 영어 보정 0(2026-10-27): nltk가 문장부호 앞에서 자른 조각을 앞 문장에 붙인다(clean_text의 ' ,' ' .' 공백은 그대로 두고 분리 결과를 고침).
+#   ', 48(8):2661' (약어 'Math.' 뒤) / '. . , N }' (수식 말줄임표) → 통째로 앞 문장에.
+#   머리 뒤에 새 문장이 오면('. . Given this view', '... His', ': 40  This is') 머리만 앞 문장에 붙이고 나머지는 새 문장.
+#   앞 문장이 말줄임표로 끝나고 다음이 새 문장 첫머리가 아니면('1 , . . . Z n') 붙인다. 대문자 한 글자('Z n', 'H q')는 수식 변수로 본다.
+#   보류 표본 19,870문단에서 두 판이 갈리는 717곳 전수 판정: 지금만 맞음 8 / 보정만 맞음 709(tests/sent_split/out/pm_eval.md)
+EN_NEW_START = r"[A-Z][a-z]|I\s+[a-z]{2}|I['’]|[\"“'(]"
+EN_LEAD = re.compile(r"^[,.;:)\]]")
+EN_HEAD_THEN_NEW = re.compile(r"^((?:\.\s*)+|…\s*|[:;]\s*\d{1,4}(?:[-–]\d{1,4})?\s+)(?=" + EN_NEW_START + ")")
+EN_ELLIPSIS_END = re.compile(r"(?:\.\s*\.|…)\s*$")
+
+
+def merge_lead(sents):
+    out = []
+    for s in sents:
+        m = EN_HEAD_THEN_NEW.match(s) if out else None
+        if m and s[m.end():].strip():
+            out[-1] = out[-1] + " " + m.group(1).strip()
+            out.append(s[m.end():])
+        elif out and (EN_LEAD.match(s) or (EN_ELLIPSIS_END.search(out[-1]) and not re.match(EN_NEW_START, s))):
+            out[-1] = out[-1] + " " + s
+        else:
+            out.append(s)
+    return out
+
+
 def fix_en(sents):
+    sents = merge_lead(sents)
     out, carry = [], ""
     for s in sents:
         if carry:

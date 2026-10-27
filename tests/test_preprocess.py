@@ -293,5 +293,38 @@ class TestV6(unittest.TestCase):
         self.assertEqual(s, "$$ x = 1 . \\\\ $$")
 
 
+class TestSentenceLeadMerge(unittest.TestCase):
+    """영어 보정 0(2026-10-27): 문장부호로 시작하는 조각은 앞 문장에, 머리 뒤 새 문장은 살린다."""
+
+    def sp(self, t):
+        from preprocess.sentences import split
+        return split(t, "en")
+
+    def test_ref_abbrev(self):
+        s = self.sp("Weighted persistent homology. Rocky Mountain J. Math. , 48(8):2661-2687, 2018.")
+        self.assertFalse(any(x[0] in ",.;:)]" for x in s))
+        self.assertTrue(s[-1].endswith("Math. , 48(8):2661-2687, 2018."))
+
+    def test_author_initials(self):
+        self.assertEqual(self.sp("Dillon, F.R. , & Rojas, P. (2010, January)."), ["Dillon, F.R. , & Rojas, P. (2010, January)."])
+
+    def test_math_ellipsis(self):
+        s = self.sp("This holds for all j = 1 , . . . , d . Using (4.29), there exists an increment.")
+        self.assertEqual(len(s), 2)
+        self.assertTrue(s[1].startswith("Using"))
+
+    def test_math_variable(self):
+        self.assertEqual(len(self.sp("Suppose Z 1 , . . . Z n are exchangeable random variables.")), 1)
+
+    def test_head_then_new(self):
+        s = self.sp("They inflicted vengeance without discrimination. ... It was the first stain upon civilization.")
+        self.assertEqual(len(s), 2)
+        self.assertTrue(s[1].startswith("It was"))
+
+    def test_keep_true_boundary(self):
+        self.assertEqual(len(self.sp("Poor Jak.... I'm really sorry for dat man.")), 2)
+        self.assertEqual(len(self.sp("Consider the nodes X and Y . Consequently, our starting point differs.")), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
