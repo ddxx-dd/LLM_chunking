@@ -96,7 +96,7 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
      → 임베딩(bge-m3 fp16) → FAISS 정확 검색 → top-k
      → 검색 품질 측정 + top-k를 넣은 생성(질의응답·요약) 품질 측정 → 지표화
 ```
-- 청크는 **문자열**로 다룬다. 오프셋(`start/end`)은 쓰지 않는다.
+- 청크는 **문자열**로 다룬다. 청커는 오프셋을 모른다. 예외(2026-10-28): 근거 검색 채점(청크 구간과 근거 spans의 겹침) 때문에 **청킹이 끝난 뒤** chunks.py가 청크 글을 원문에서 차례로 찾아 `start/end`를 붙인다.
 - **평가 지표(2026-10-27 확정, Qu et al. 2025의 문서 → 근거 → 생성 틀)**
   - 크기 규칙: 모든 청커 최대 θ토큰(bge-m3), 겹침 0. θ는 개발 문서에서 semantic_lumber로 고르고, semantic은 백분위로 평균 크기를 lumber에 맞춘다
   - 검색 범위: 모든 데이터셋을 코퍼스 전체 검색(데이터셋 하나 = 인덱스 하나). GutenQA 책 안 검색(LumberChunker 방식 Recall/DCG@k)은 부록
@@ -143,8 +143,8 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 | A2 | **완료(2026-10-17)**: 데이터셋 등록, 전처리 v2 이식, 문장 나누기 도구 결정(A2-3), LongBench 단위(A2-4), clean_text v4 형식(stage2에 합침). 남은 것: LongBench clean_text 형식 |
 | A3 | **완료(2026-10-27)**: 청커 4종(fixed → recursive → semantic → semantic_lumber), 5개 데이터셋 알고리즘 검사(`tests/chunking/four_check.py`). 보류: 문장 안 수식 보호, 문단 단위 기준선 |
 | A4 | 데이터셋 모으기·QA 정리: GutenQA 받기(허락 후)·로더, 추가 텍스트 QA(Natural Questions 후보)·NarrativeQA 역할 결정, vectara 참고문헌 근거 4개 제외, docx 근거 위치(옛 meta_text 기준) → clean_text, allganize 정답 판정(근거 없음, 쪽 번호만), tune/eval 분할 확인 |
-| A5 | `src/rag/`: datasets(로더, 방해 문서 포함) → chunks.py·scripts/chunk.py(청크 캐시) → index.py(bge-m3 → FAISS, 데이터셋 하나 = 인덱스 하나) → metrics.py(정답 청크 판정·지표·문서 단위 부트스트랩) → scripts/run.py → tune.py |
-| A6 | 크기 값 확정(실행 직전 사용자 확인) → 검색 평가 전체 실행 → 분석·수정 → (선택) 절제 실험 |
+| A5 | `src/rag/` 공용 부품(2026-10-28 구조): datasets.py(문서 = clean_text, manifest corpus_excluded 반영 / 질문 = excluded 아님, split, evidence.spans·groups) → chunks.py(청커 4종, 최대 θ토큰·겹침 0, 청크 저장 data/chunks + 청킹 뒤 원문 위치 start·end를 붙임) → index.py(bge-m3 → FAISS, 데이터셋 하나 = 인덱스 하나, data/index 캐시) → metrics.py(문서 Hit@5·MRR@10, 근거 F1@5·MRR@10, 문서 단위 부트스트랩). 검증은 표본 검수 대신 단위 테스트(가짜 임베딩) + 실행 중 자동 검사(청크 위치 = 청크 글, 수 기록, 어긋나면 멈춤) |
+| A6 | ① `scripts/tune.py`(src/rag/tune.py): 개발(tune) 질문만으로 θ 후보(예: 300/500/700/1,000)마다 청킹 → 인덱스 → 근거 F1@5, 가장 좋은 θ와 semantic 백분위(평균 크기가 lumber와 비슷한 값)를 **한 번** 골라 configs/sizes.json에 고정(후보 값은 실행 전 사용자 확인, 결과표 검수). ② `scripts/run.py`: 고정 값으로 데이터셋 × 청커 4종 청킹 → 인덱스 → 평가(eval 질문) → results/ 결과표. ③ 분석·수정 → (선택) 절제 실험 |
 | A7 | 생성·요약 평가(검색 평가 뒤 세부 결정, 2026-10-28 방향): ① 검색 기반 답변 - 같은 토큰 예산(예: 2,000)의 상위 청크로 Gemma가 답 → 정답 일치(LLM 판정)·충실성, 네 데이터셋 모두. ② 문서 요약(RFP 본 질문) - **vectara**: 초록을 뺀 본문 → 청커별 분할 → 청크마다 Gemma 요약 → 요약을 묶어 다시 요약하기를 하나가 될 때까지(계층 병합, BooookScore) → 최종 요약을 **저자 초록**과 비교(초록 핵심 사실 완전성, ROUGE·BERTScore 보조) + 원문 대비 충실성·병합 일관성. 평가 문서 일부(예: 100편). 보조: docx·allganize는 문서별 QA 정답을 핵심 사실로 정보 보존 비율. 선택: NarrativeQA 원래 줄거리 요약(허락 필요). 같은 Gemma·프롬프트·병합 방식 |
 | B1–B6 | srt: 점검 → 청킹 → 번역 → 재병합·정렬 → 평가 → 실험 (A5 이후 시작) |
 | Z | README(설치·실행·재현), 지표 정의서, 트러블슈팅, 한계 |
@@ -172,7 +172,7 @@ src/
     index.py                      청크 → 임베딩 → FAISS 정확 검색, 캐시
     metrics.py                    검색 지표 (단계별로 하나씩 추가)
     judge.py                      Gemma 판정, 생성(질의응답·요약) 품질
-    tune.py                       θ 격자 튜닝, 문서 단위 부트스트랩
+    tune.py                       개발 질문으로 θ·semantic 백분위를 한 번 골라 configs/sizes.json에 고정(scripts/tune.py), 이후 scripts/run.py가 그 값으로 전체 실행
     datasets/                     docx, vectara, allganize, LongBench 로더
 
   srt/                          ── 트랙 B: 오프셋은 여기에만
@@ -196,7 +196,7 @@ docs/ papers/   설계 문서 / 참고 논문 PDF(git에 올리지 않음)
 
 | 트랙 | 청크 기록 |
 |---|---|
-| rag | `{chunk_id, doc_id, text, n_tokens}` |
+| rag | `{chunk_id, doc_id, text, n_tokens, start, end}` (start·end는 청킹 뒤 붙인 원문 위치, 근거 채점용) |
 | srt | `{chunk_id, movie, text, start, end, cue_from, cue_to}` — `start/end`는 렌더된 자막 글 기준 글자 위치 |
 
 - LangChain 청커는 모두 `add_start_index`로 시작 위치를 받을 수 있다(`SemanticChunker`도 지원, `langchain_experimental` 0.4.2에서 확인). 트랙 B에서만 쓴다.
