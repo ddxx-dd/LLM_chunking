@@ -1,0 +1,241 @@
+# docx QA 근거 점검
+
+## ① 추출형·표 support (210문제)
+
+정답 낱말 중 support에 있는 비율: 중앙 1.00, 0.5 미만 25, 0.3 미만 16 / 정답 숫자가 support에 없는 문제 8
+
+### 낮은 것(낱말 0.5 미만 또는 숫자 빠짐)
+
+- **dq-0074** (extractive) 낱말 0.00, 빠진 숫자 []
+  - Q: According to the Children's Society figure quoted in the young people's health course, what proportion of young people aged 5–16 have a diagnosable mental disorder?
+  - A: 1 in 6.
+  - support: Evidence suggests 1 in 6 young people (aged 5–16 years) have a diagnosable mental disorder.
+- **dq-0106** (extractive) 낱말 0.00, 빠진 숫자 []
+  - Q: Who can receive the Treasurer's delegated authority to sign indemnity instruments for approved lenders?
+  - A: To the Minister.
+  - support: (b)	the power to execute an instrument indemnifying an approved lender under section 34.
+- **dq-0131** (table) 낱말 0.00, 빠진 숫자 []
+  - Q: Which part of the First Home Owner Grant Amendment Act 2003 is recorded as commencing on 9 Mar 2001?
+  - A: Section 5(5).
+  - support: s. 5(5): 9 Mar 2001 (see s. 2(3))
+- **dq-0166** (table) 낱말 0.00, 빠진 숫자 []
+  - Q: For mechanical analog computers, what is the maximum allowable field-test variation in money-value computations for unit prices from $0.25 per liter to $0.75 per liter?
+  - A: ± 2¢.
+  - support: | $0.25/liter or  $1.00/gallon | $0.75/liter or  $3.00/gallon | 1¢ or 2¢ | ± 1¢ | ± 2¢ |
+- **dq-0329** (table) 낱말 0.00, 빠진 숫자 []
+  - Q: In the 2024-25 Return to Work Pathways Program listing of NSW local government areas, is Albury City Council classed as metropolitan or regional, rural and remote?
+  - A: Metropolitan.
+  - support: | Albury City Council | Armidale Regional Council |
+- **dq-0367** (table) 낱말 0.00, 빠진 숫자 []
+  - Q: Which GrantSolutions roles can submit applications and amendments?
+  - A: The Authorizing Official and the Principal Investigator/Program Director.
+  - support: | Submit Applications, Amendments | X | X |  |  |  |
+- **dq-0006** (extractive) 낱말 0.12, 빠진 숫자 []
+  - Q: When does the Commission's expert contract treat an e-mailed communication as received by the parties?
+  - A: On the day it is dispatched, provided it was sent to the e-mail addresses stated in the contract.
+  - support: Electronic communication is considered to have been received by the parties on the day of dispatch of that communication
+- **dq-0119** (table) 낱말 0.12, 빠진 숫자 []
+  - Q: Which collection area has no garden organic verge collection in either 2025 or 2026?
+  - A: Area 11, which is listed as N/A for both garden organic verge collections.
+  - support: | **11** | Week starting 29 September | N/A | Week starting 27 April | N/A |
+- **dq-0311** (extractive) 낱말 0.15, 빠진 숫자 ['13', '14']
+  - Q: By which school year should commissioners ensure planning starts for a young person's move from children's to adults' services?
+  - A: By school year 9 (aged 13 to 14 years), or immediately if the young person enters children's services after year 9.
+  - support: start planning their transition by school year 9
+- **dq-0164** (table) 낱말 0.17, 빠진 숫자 []
+  - Q: How is the metric ton represented in the single-case lower and single-case upper forms for SI units on equipment made before 2008 with limited character sets?
+  - A: As "tne" in the single-case lower form and "TNE" in the single-case upper form.
+  - support: | metric ton | t | t | tne | TNE |
+- **dq-0241** (extractive) 낱말 0.20, 빠진 숫자 []
+  - Q: Who makes the final decision on which applicants receive Suburban University Study Hubs funding?
+  - A: The Minister for Education, acting on the department's recommendations.
+  - support: The Minister will make the final decisions regarding successful funding recipients.
+- **dq-0042** (extractive) 낱말 0.25, 빠진 숫자 []
+  - Q: Roughly how many chemicals does one school Laboratory Manager say they are required to know about at their school?
+  - A: A little over 400 chemicals, including their uses, classifications, hazards, tracking requirements, safe storage and safe disposal.
+  - support: we have a little over 400 chemicals at our school which I'm required to know about.
+- **dq-0313** (extractive) 낱말 0.25, 빠진 숫자 []
+  - Q: How often should transition planning from children's to adults' services be reviewed at minimum?
+  - A: At least annually, and more often for some young people depending on their needs.
+  - support: Transition planning should be reviewed at least annually
+- **dq-0333** (extractive) 낱말 0.25, 빠진 숫자 []
+  - Q: How were markers told to treat material relevant to one question that appeared in a student's answer to another question in the critical reading?
+  - A: They were told to credit that material, because the critical reading was to be marked as a whole.
+  - support: markers were instructed to credit this material.
+- **dq-0326** (table) 낱말 0.26, 빠진 숫자 []
+  - Q: What does the evidence-based criterion require of a full grant application for the Return to Work Pilot Program?
+  - A: A clear, well-refined problem statement about the needs of women in the priority cohort facing complex economic barriers, and a service model supported by evidence or leading practice.
+  - support: | 6.Evidence based | - The application has a clear and well-refined problem statement
+- **dq-0400** (extractive) 낱말 0.29, 빠진 숫자 []
+  - Q: Which article of the International Covenant on Civil and Political Rights does the 2018 honours determination engage?
+  - A: Article 17, on freedom from arbitrary or unlawful interference with privacy.
+  - support: PID 2018 engages Article 17 of the International Covenant on Civil and Political Rights (ICCPR).
+- **dq-0144** (extractive) 낱말 0.33, 빠진 숫자 []
+  - Q: What is a core desire in the five-step economics of emotions model?
+  - A: The desire, among the leading and derivative desires, that contributes the most to increasing the emotion of satisfaction.
+  - support: The desire that contributes the most to this increase in satisfaction is thus termed the core desire.
+- **dq-0402** (extractive) 낱말 0.33, 빠진 숫자 ['30', '40']
+  - Q: What share of orders entered into the Australian market are generated by algorithmic trading and not captured by current short sale reporting?
+  - A: About 60–70% of orders, so current reports reflect only about 30–40% of orders.
+  - support: they are not conducive towards timely reporting of 60–70% of orders entered into the market (those generated using algorithmic trading)
+- **dq-0384** (extractive) 낱말 0.36, 빠진 숫자 ['002', '100', '102']
+  - Q: At which diffraction angles do the XRD patterns of the Ni@1T-MoS2 electrocatalyst show clear characteristic peaks?
+  - A: At around 10.35°, 32.84° and 35.70°, corresponding to the (002), (100) and (102) planes of hexagonal MoS2.
+  - support: The XRD patterns of Ni@1T-MoS 2 electrocatalyst show clear characteristic diffraction peaks at around 10.35°, 32.84°, and 35.70°
+- **dq-0113** (extractive) 낱말 0.43, 빠진 숫자 []
+  - Q: For how long must higher education providers keep verification material for HERDC research income data?
+  - A: For a minimum of five years, to facilitate any audit by or on behalf of the department.
+  - support: HEPs must retain verification material for a minimum of five years
+- **dq-0129** (extractive) 낱말 0.43, 빠진 숫자 ['000', '20']
+  - Q: What offence arises if someone fails to follow an authorised investigator's request on entry to premises?
+  - A: The person commits an offence, punishable by a penalty of $20 000.
+  - support: A person who does not comply with an authorised investigator’s request under this section commits an offence.
+- **dq-0351** (extractive) 낱말 0.43, 빠진 숫자 []
+  - Q: What does the StellarTrek do when a user selects a map that is not in its memory?
+  - A: It downloads the map over Wi-Fi, which can take several minutes.
+  - support: If you select a map that is not in your StellarTrek’s memory, the device will download it over Wi-Fi.
+- **dq-0379** (extractive) 낱말 0.43, 빠진 숫자 []
+  - Q: Why is the photocatalytic activity of the manganese-incorporated covalent organic framework Mn−TTA-COF quite low?
+  - A: Mainly because the CO ligand in the manganese catalyst is eliminated upon light illumination, so the catalyst lasts only a short time.
+  - support: which mainly results from the elimination of the CO ligand in the Mn MC upon light illumination
+- **dq-0258** (extractive) 낱말 0.44, 빠진 숫자 []
+  - Q: How many participants was the NDIS expected to reach by July 2019, and what share of the full Scheme did that represent?
+  - A: 438,000 participants, 96% of the full Scheme, assuming all bilateral agreements are signed.
+  - support: reaching 438,000 by July 2019 (96% of Full Scheme)
+- **dq-0330** (extractive) 낱말 0.46, 빠진 숫자 ['1000', '6']
+  - Q: What is the maximum total length of student responses in the School Assessment type of the English course?
+  - A: One to five responses totalling a maximum of 5000 words, where 6 minutes of an oral or multimodal response equals 1000 words.
+  - support: students produce one to five responses (to a maximum of 5000 words)
+- **dq-0248** (extractive) 낱말 0.50, 빠진 숫자 ['2019', '2023']
+  - Q: What minimum share of candidates reached the literacy and numeracy standards on their first LANTITE attempt in each year from 2019 to 2023?
+  - A: At least 90% in every year from 2019 to 2023.
+  - support: at least 90% of test candidates met the literacy and numeracy standards in their first year of attempting the LANTITE
+- **dq-0419** (extractive) 낱말 0.62, 빠진 숫자 ['17']
+  - Q: Which two rights does the Higher Education Provider Amendment (Support for Students Policy) Guidelines engage?
+  - A: The right to education under Article 13 of the ICESCR and the right to privacy under Article 17 of the ICCPR.
+  - support: the right to education in Article 13 of the International Covenant on Economic, Social and Cultural Rights (ICESCR); and
+- **dq-0232** (extractive) 낱말 0.86, 빠진 숫자 ['20']
+  - Q: How many of the 20 faculty participants in the Research Sprints longitudinal study agreed to take part?
+  - A: 19 of the 20 (95%), on the condition that their responses would be de-identified.
+  - support: and 19 (95%) accepted on the condition that their responses would be de-identified
+
+## ② 서술형 QA 생성 구간 (212문제)
+
+정답 낱말 중 구간에 있는 비율: 중앙 0.88, 0.7 미만 13 / 구간 밖(문서 다른 곳)에만 있는 정답 낱말이 3개 이상 33 / 구간 밖에만 있는 정답 숫자가 있는 문제 1 / block_ids 대신 support 주변을 쓴 문제 0
+
+### 확인할 것(구간 0.7 미만, 구간 밖 낱말 3개 이상, 구간 밖 숫자)
+
+- **dq-0222** 구간 0.56 / 문서 0.89, 구간 밖에만 있는 낱말 ['example', 'often', 'saying'], 숫자 [], block_ids 구간 1282자
+  - Q: What did students tend to do with responsibility for piracy practices when they described them in focus groups?
+  - A: They often shifted responsibility to someone else, for example saying a cousin or someone they know did it.
+- **dq-0101** 구간 0.62 / 문서 0.85, 구간 밖에만 있는 낱말 ['against', 'previous', 'since'], 숫자 [], block_ids 구간 1811자
+  - Q: What does the author argue is the pre-condition to the bright side of children's creativity?
+  - A: The nasty side of creativity, since each generation tends to behave iconoclastically against the information the previous one accumulated.
+- **dq-0057** 구간 0.63 / 문서 0.95, 구간 밖에만 있는 낱말 ['giving', 'observation', 'peer', 'recognising', 'teachers', 'wanted'], 숫자 [], block_ids 구간 1034자
+  - Q: Besides portfolio benefits, what intrinsic motivation did some students describe for taking part in peer observed teaching?
+  - A: They wanted to develop as teachers early, recognising that teaching will be a crucial part of their future career in medicine, and saw peer observation as giving a different perspective on areas to improve.
+- **dq-0109** 구간 0.64 / 문서 0.76, 구간 밖에만 있는 낱말 ['commit', 'crimes', 'otherwise'], 숫자 [], block_ids 구간 2465자
+  - Q: What conditions must a participant's conduct meet for the participant to be protected from criminal responsibility during an authorised covert operation?
+  - A: The conduct must be authorised and in accordance with the operation's authority, must not induce or encourage others to commit crimes they otherwise would not, must not be likely to cause death, serious injury or a sexual offence, and, for a civilian participant, must follow a law enforcement officer's instructions.
+- **dq-0016** 구간 0.65 / 문서 0.94, 구간 밖에만 있는 낱말 ['argued', 'like', 'many', 'since', 'using'], 숫자 [], block_ids 구간 2602자
+  - Q: Why did the interviewed NGO member resist avoiding the word 'woman' in the services the organisation provides?
+  - A: They argued that talking to women in language they understand is more accessible, since many of the women using the services do not have English as a first language, and phrases like 'people with uteruses' are clumsy.
+- **dq-0152** 구간 0.65 / 문서 0.74, 구간 밖에만 있는 낱말 ['strengths', 'weaknesses'], 숫자 [], block_ids 구간 2932자
+  - Q: What is decided and recorded at the first planning conference about the case theory and the work to follow?
+  - A: The team fixes a provisional initial case theory on lines of attack or defence, strengths, weaknesses and issues, records it concisely in writing, identifies the work to be produced with who is responsible and when, and circulates a written report afterwards.
+- **dq-0078** 구간 0.67 / 문서 0.87, 구간 밖에만 있는 낱말 ['adds', 'defines', 'feeling'], 숫자 [], block_ids 구간 2472자
+  - Q: How does the Oxford English Dictionary define wellbeing, and what broader aspects does the course discussion add?
+  - A: The OED defines it as 'the state of being comfortable, healthy, or happy', and the discussion adds life satisfaction, a sense of purpose and feeling in control.
+- **dq-0182** 구간 0.67 / 문서 0.73, 구간 밖에만 있는 낱말 ['example'], 숫자 [], block_ids 구간 1792자
+  - Q: How does the author use the Supreme Court to illustrate that some social groups' membership conditions depend on human judgment?
+  - A: The Court's membership conditions are what they are partly because people judged they should be, not because nature forced them, so they could have been different, for example by requiring US citizenship.
+- **dq-0038** 구간 0.68 / 문서 0.79, 구간 밖에만 있는 낱말 ['taking', 'used'], 숫자 [], block_ids 구간 2787자
+  - Q: How were participants recruited for the study of Korean emerging adults with developmental disabilities and their parents?
+  - A: Recruitment began through social connections at local parent organizations' events, and snowball sampling was used to reach additional participants recommended by those already taking part.
+- **dq-0265** 구간 0.68 / 문서 0.89, 구간 밖에만 있는 낱말 ['others', 'own', 'prices', 'providers'], 숫자 [], block_ids 구간 968자
+  - Q: Does the NDIS fund vacancies in a participant's shared living arrangement?
+  - A: No. It funds supported independent living based on the participant's own support needs, not the arrangements of others sharing the support, and providers should not raise prices or claim extra funds to cover vacancies.
+- **dq-0297** 구간 0.69 / 문서 0.81, 구간 밖에만 있는 낱말 ['up', 'while'], 숫자 [], block_ids 구간 1877자
+  - Q: Which support category for participants with a hearing impairment grew fastest in payments, and how much did total payments rise?
+  - A: Core – Community grew fastest, up 54% from $24.6 million to $37.8 million, while total payments rose 20% from $192.4 million to $231.5 million.
+- **dq-0401** 구간 0.69 / 문서 0.81, 구간 밖에만 있는 낱말 ['makes', 'possible', 'reducing'], 숫자 [], block_ids 구간 2651자
+  - Q: What benefits does the Australian short selling disclosure regime aim to deliver for investors and the market regulator?
+  - A: It shows the level of short selling in stocks, explains share price movements, signals possible overvaluation, shows sales that will need to be reversed, makes investors more willing to participate by reducing uncertainty, and helps the regulator identify market manipulation.
+- **dq-0285** 구간 0.69 / 문서 0.89, 구간 밖에만 있는 낱말 ['affected', 'except', 'generally', 'give', 'help', 'keep', 'supported'], 숫자 [], block_ids 구간 1816자
+  - Q: What must a victim survivor meet to qualify for a Flexible Support Package, and who is generally excluded?
+  - A: They must have been affected by ongoing family violence, plan to leave the abuser or have them removed, be supported by a MARAM-prescribed practitioner who can give continuous support, have a recent MARAM risk assessment and safety plan, and have a case management plan showing how the package would help; those who wish to keep living with the perpetrator are generally excluded, except those living with adolescents who use violence and Aboriginal victim survivors.
+- **dq-0067** 구간 0.70 / 문서 0.90, 구간 밖에만 있는 낱말 ['cannot', 'previous', 'returns', 'shown'], 숫자 [], block_ids 구간 1561자
+  - Q: What happens to a taximeter's fare indications after a power interruption that lasts longer than three seconds?
+  - A: The fare and extras return to the previously displayed indications and cannot advance until the taximeter is cleared; the previous fare is shown for at most one minute, after which it clears and the taximeter returns to the vacant condition.
+- **dq-0090** 구간 0.70 / 문서 0.85, 구간 밖에만 있는 낱말 ['because', 'students', 'using'], 숫자 [], block_ids 구간 1921자
+  - Q: Why should students studying from home allow extra time in their schedule?
+  - A: Because it can take longer to ask questions and get answers from tutors and peers at home; extra time lets students resolve problems without using time meant for other tasks.
+- **dq-0342** 구간 0.70 / 문서 0.90, 구간 밖에만 있는 낱말 ['opposed', 'said', 'supported', 'take'], 숫자 [], block_ids 구간 1108자
+  - Q: How did the stances of the main Democratic and Republican contenders in the 2016 election differ on private prisons?
+  - A: Sanders and Clinton opposed the practice and said they would no longer take donations from the industry, whereas Trump supported more privatisation and he and allied committees received hundreds of thousands of dollars from it.
+- **dq-0380** 구간 0.70 / 문서 0.90, 구간 밖에만 있는 낱말 ['catalysts', 'framework', 'improve', 'supporting'], 숫자 [], block_ids 구간 1927자
+  - Q: What do the authors conclude about embedding the manganese catalyst in a framework compared with using it alone, and which hypothesis does that support?
+  - A: The stability and efficiency of the manganese moiety are much higher inside the framework than in its homogeneous form, supporting the hypothesis that a COF can serve as a platform to improve homogeneous catalysts by placing them in a heterogeneous matrix.
+- **dq-0156** 구간 0.71 / 문서 0.86, 구간 밖에만 있는 낱말 ['cannot', 'conditions', 'first', 'non'], 숫자 [], block_ids 구간 2318자
+  - Q: When may the Minerals Research Institute end someone's financial assistance, and what must it do first in the non-conviction cases?
+  - A: It may terminate by written notice if the person is convicted of an offence under the Act, has failed to comply with the Act or the assistance conditions, or cannot complete the funded activity; in the non-conviction cases it must first give written notice of the proposal and reasons, allow at least 14 days for written submissions, and consider them.
+- **dq-0031** 구간 0.72 / 문서 0.88, 구간 밖에만 있는 낱말 ['away', 'toward', 'whether', 'work'], 숫자 [], block_ids 구간 2699자
+  - Q: What does the exploratory review conclude about the value of building educators' mathematical understanding for students with disabilities?
+  - A: Deeper mathematical understanding is associated with more substantive pedagogy, and this research shifts the deficit focus away from students with disabilities toward broader factors such as educators' understanding, though future work must test whether it leads to more just practices.
+- **dq-0015** 구간 0.72 / 문서 0.89, 구간 밖에만 있는 낱말 ['conflicts', 'people', 'usually'], 숫자 [], block_ids 구간 1713자
+  - Q: Why does the article say private changing cubicles sit uneasily with policies on safety?
+  - A: Creating private spaces may seem to protect people, but that assumption conflicts with the policy principle that safety is usually improved by the presence of others, including people not personally known.
+- **dq-0286** 구간 0.72 / 문서 0.83, 구간 밖에만 있는 낱말 ['application', 'apply', 'possible'], 숫자 [], block_ids 구간 2518자
+  - Q: What must providers account for when a Flexible Support Package is sought for an Aboriginal victim survivor still living with the perpetrator, and where should the application go?
+  - A: They must consider the perpetrator's coercive control, the likelihood of misuse of funds or supports, possible coercion of the victim survivor to apply for the perpetrator's benefit, which supports are easiest to misappropriate, and ongoing risk assessment; the application should go to an ACCO FSP provider for culturally safe assessment unless the victim survivor prefers a mainstream provider.
+- **dq-0250** 구간 0.73 / 문서 0.86, 구간 밖에만 있는 낱말 ['descended', 'drawn', 'while'], 숫자 [], block_ids 구간 2593자
+  - Q: How does the biblical drama's centre of attention differ between its Old Testament and New Testament parts?
+  - A: The Old Testament part centres on the people of Israel, descended from the patriarchs Abraham, Isaac and Jacob, while the New Testament part centres on Jesus and a growing group of followers that becomes the church, drawn from many nations.
+- **dq-0255** 구간 0.74 / 문서 0.89, 구간 밖에만 있는 낱말 ['competitive', 'expected', 'facilitating', 'full'], 숫자 [], block_ids 구간 2218자
+  - Q: How is the NDIA's market stewardship role expected to differ during the transition period, and what does it include?
+  - A: It will be more active, facilitating the marketplace and acting as a catalyst for basic market infrastructure, including information provision, setting prices and pricing policy, demand signalling and supporting competitive, innovative suppliers, with responsibilities expected to evolve after full deployment.
+- **dq-0386** 구간 0.75 / 문서 0.88, 구간 밖에만 있는 낱말 ['acid', 'changes', 'metallic'], 숫자 [], block_ids 구간 1392자
+  - Q: How does the nickel spectrum change in alkaline electrolyte as potential is applied, and what does the new edge feature indicate?
+  - A: With no potential the white line strengthens without any oxidation state change, 0 V changes little, and a catalytic potential of -0.76 V changes the spectrum markedly with a new edge feature at 8.333 keV, lower than in acid and consistent with metallic Ni0.
+- **dq-0310** 구간 0.77 / 문서 1.00, 구간 밖에만 있는 낱말 ['ages', 'versus', 'while'], 숫자 [], block_ids 구간 1466자
+  - Q: How does paid employment among participants with ASD compare with all participants in each age band?
+  - A: For ages 15 to 24, 15% of participants with ASD have a paid job versus 17% overall, while for ages 25 and over it is 28% versus 25%.
+- **dq-0167** 구간 0.77 / 문서 0.94, 구간 밖에만 있는 낱말 ['multi', 'need', 'new', 'return', 'stop', 'systems'], 숫자 [], block_ids 구간 1557자
+  - Q: How do the zero-set-back interlock requirements differ between electronic meters and stationary retail motor-fuel devices?
+  - A: For electronic stationary and vehicle-mounted meters the interlock must stop a new delivery until the indicating and recording elements return to zero; for retail motor-fuel devices it must also keep the nozzle from being hung until the starting lever is shut off and the interlock engaged, and multi-dispenser systems need an automatic control valve in each dispenser.
+- **dq-0299** 구간 0.79 / 문서 0.95, 구간 밖에만 있는 낱말 ['housemates', 'raised', 'whether'], 숫자 [], block_ids 구간 1209자
+  - Q: What should monitoring of an NDIS individualised living arrangement check on?
+  - A: Whether supports help the participant be more independent and meet goals, whether they are happy and feel safe at home, whether issues can be raised, whether there are problems with housemates or support workers, and whether needs or goals have changed.
+- **dq-0087** 구간 0.79 / 문서 0.90, 구간 밖에만 있는 낱말 ['added', 'including', 'numbers'], 숫자 [], block_ids 구간 1763자
+  - Q: What did the D12 Bike Bus scheme involve and how was it paid for, and how are requests for school warden crossings assessed?
+  - A: The scheme added cycle tracks and a quiet street route including junction tightening and a cycle track along Limekiln Lane, costing over €2 million funded by the NTA; warden crossing requests are assessed case by case on factors such as traffic volume and speed and pedestrian numbers.
+- **dq-0125** 구간 0.80 / 문서 1.00, 구간 밖에만 있는 낱말 ['automatically', 'sales', 'suspended', 'transfers'], 숫자 [], block_ids 구간 2148자
+  - Q: What happens if a conservation bank's annual report is not received on time, and when is the resulting suspension lifted?
+  - A: Credit sales and transfers are automatically suspended from the 30th day the report is past due, and the suspension is lifted within 10 calendar days after a complete annual report is received.
+- **dq-0215** 구간 0.80 / 문서 1.00, 구간 밖에만 있는 낱말 ['feel', 'run', 'student'], 숫자 [], block_ids 구간 2297자
+  - Q: Why does the author think patients value medical students learning clinical procedures at a student-run free clinic?
+  - A: Because student-run free clinics are a unique care model in which patients can provide value for the learner, so patients feel they are giving back.
+- **dq-0290** 구간 0.81 / 문서 0.95, 구간 밖에만 있는 낱말 ['gain', 'stay', 'suitable'], 숫자 [], block_ids 구간 2792자
+  - Q: What kinds of NDIS supports can help a person move from school to work?
+  - A: Supports to build work skills, work out suitable work, gain on-the-job experience, customise a job role, get a job including educating the employer, learn the job through on-the-job coaching, and stay productive and keep the job.
+- **dq-0205** 구간 0.81 / 문서 1.00, 구간 밖에만 있는 낱말 ['involving', 'supporting', 'taking'], 숫자 [], block_ids 구간 1924자
+  - Q: What are the four parts of the children's pain-management framework explained in the animation?
+  - A: Creating knowledgeable, confident practitioners; supporting staff with relevant protocols; involving parents as partners; and taking an individual approach to each child and family.
+- **dq-0355** 구간 0.81 / 문서 0.91, 구간 밖에만 있는 낱말 ['aimed', 'service', 'users'], 숫자 [], block_ids 구간 2685자
+  - Q: What messages should a secondary care smokefree communications strategy convey, and who should it be aimed at?
+  - A: It should be aimed at service users and their parents or carers, staff, visitors and the wider local population, with clear messages about keeping buildings and grounds smokefree, the health benefits, the profession's duty to provide a safe environment, how to get stop smoking support, and that staff should not smoke during working hours or when recognisable as staff.
+- **dq-0338** 구간 0.81 / 문서 0.93, 구간 밖에만 있는 낱말 ['every', 'lets', 'out'], 숫자 [], block_ids 구간 2976자
+  - Q: What is the Summary Care Record described in the GP practice privacy notice and what does it contain?
+  - A: Every patient registered with a GP has one unless they opted out; it lets healthcare professionals away from the usual practice access information for safer care and fewer prescribing errors, and contains core information on allergies, medications and past reactions.
+- **dq-0034** 구간 0.83 / 문서 0.87, 구간 밖에만 있는 낱말 ['given'], 숫자 ['85'], block_ids 구간 2168자
+  - Q: What childhood and treatment histories did the 26 people interviewed about mental health disability report?
+  - A: 85% (22 of 26) recalled at least one adverse childhood experience and 20 described two or more; all were hospitalised and involuntarily medicated, 10 were restrained and given shock therapy, and all were told they would be disabled for life.
+- **dq-0086** 구간 0.84 / 문서 0.97, 구간 밖에만 있는 낱말 ['funded', 'given', 'road', 'through'], 숫자 [], block_ids 구간 2059자
+  - Q: How was the Safe Routes to School programme developed and funded, and what is the delivery status of the scheme for Riverview ETNS?
+  - A: It was developed by the NTA and Green-Schools and is funded annually by the NTA through allocations to road authorities; Riverview ETNS was approved in Round 1, surveyed, given an outline plan in June 2022, and its works were folded into the Wellington Lane Active Travel Cycle scheme for delivery in 2026/2027.
+- **dq-0362** 구간 0.85 / 문서 1.00, 구간 밖에만 있는 낱말 ['allocates', 'fees', 'including'], 숫자 [], block_ids 구간 1827자
+  - Q: How do the funding responsibilities of the Student Fee Board's campus allocation committees differ from the facilities committee at Commonwealth campuses?
+  - A: Campus allocation committees allocate fees for student activities, recreation and services, while the Commonwealth Facilities Allocation Committee allocates fees for facilities requests, including large- and small-scale projects.
+- **dq-0407** 구간 0.88 / 문서 0.97, 구간 밖에만 있는 낱말 ['communication', 'stakeholder', 'tax'], 숫자 [], block_ids 구간 3981자
+  - Q: What issues should officials address when planning and designing a grant opportunity?
+  - A: They should settle the rationale and expected outcomes, operational objectives, stakeholder communication, risk, value with relevant money, eligibility criteria, decision makers, accountability, application and selection process, performance measures, funding strategy and agreement, tax and accounting treatment, documentation, legal and policy matters and governance.

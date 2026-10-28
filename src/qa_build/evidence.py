@@ -152,6 +152,26 @@ def locate(text, piece):
     return None if k < 0 else (idx[k], idx[k + len(q) - 1] + 1)
 
 
+def para_ranges(text, para_ids):
+    """clean_text 문단 번호들 → 원문 글자 구간 [(시작, 끝)] (문단은 '\n\n'으로 나뉜다)."""
+    out, pos, want = [], 0, set(para_ids)
+    for i, p in enumerate(text.split("\n\n")):
+        if i in want:
+            out.append((pos, pos + len(p)))
+        pos += len(p) + 2
+    return out
+
+
+def locate_in(text, piece, ranges):
+    """piece 위치를 후보 구간(ranges) 안에서 먼저 찾고, 없으면 문서 전체에서 찾는다. (위치, 구간 안에서 찾았나).
+    같은 문장이 문서 앞부분(초록·목차 등)에도 있으면 문서 전체 검색은 엉뚱한 첫 위치를 잡는다(2026-10-28 dq-0147에서 발견)."""
+    for a, b in ranges:
+        p = locate(text[a:b], piece)
+        if p:
+            return (a + p[0], a + p[1]), True
+    return locate(text, piece), False
+
+
 def sample(llm, prompt, seed):
     import torch
     tok, model = llm
@@ -161,6 +181,30 @@ def sample(llm, prompt, seed):
     with torch.no_grad():
         out = model.generate(**ids, max_new_tokens=MAX_NEW, do_sample=True, temperature=TEMP, top_p=1.0)
     return tok.decode(out[0, ids["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+
+
+def sample_many(llm, prompt, n, seed):
+    """한 번에 n개 샘플(num_return_sequences). 메모리가 모자라면 n을 반씩 줄여 나눠 뽑는다. 반환: 글 n개."""
+    import torch
+    tok, model = llm
+    ids = tok.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=True,
+                                  return_tensors="pt", return_dict=True).to(model.device)
+    out, k, step = [], 0, n
+    while len(out) < n:
+        m = min(step, n - len(out))
+        torch.manual_seed(seed + k)
+        try:
+            with torch.no_grad():
+                g = model.generate(**ids, max_new_tokens=MAX_NEW, do_sample=True, temperature=TEMP, top_p=1.0, num_return_sequences=m)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if step == 1:
+                raise
+            step = max(1, step // 2)
+            continue
+        out += [tok.decode(x[ids["input_ids"].shape[1]:], skip_special_tokens=True).strip() for x in g]
+        k += 1
+    return out
 
 
 def parse(raw, n):
@@ -184,13 +228,24 @@ def parse(raw, n):
     return ids
 
 
-def extract(llm, text, cand, question, answer, lang="ko"):
+def extract(llm, text, cand, question, answer, lang="ko", batch=False, ranges=()):
     """한 질문의 근거 → 기록 dict(근거 글, 묶음, 추가 머리 행, 투표, 원문 위치, 회차별 선택). 근거가 없으면 evidence = []."""
     ans = split(answer, lang)
     prompt = PROMPT[lang].format(context="\n".join(f"[{i + 1}] {c['text']}" for i, c in enumerate(cand)), question=question,
                                  answer="\n".join(f"<{i + 1}> {s}" for i, s in enumerate(ans)))
     votes, runs, failed = Counter(), [], 0
-    for k in range(MAX_TRIES):                 # 해석 못 한 회차는 다음 시드로 다시 뽑아 해석된 회차 RUNS개를 채운다(2026-10-28: 300토큰에서 JSON이 잘린 2문제)
+    if batch:                                  # 한 번에 5개 생성(2026-10-28 docx부터). 해석 실패분만큼 다음 시드로 더 뽑는다
+        k = 0
+        while len(runs) < RUNS and k < MAX_TRIES:
+            for raw in sample_many(llm, prompt, RUNS - len(runs), SEED + 100 * k):
+                ids = parse(raw, len(cand))
+                if ids is None:
+                    failed += 1
+                    continue
+                runs.append(sorted(ids))
+                votes.update(ids)
+            k += 1
+    for k in range(MAX_TRIES if not batch else 0):                 # 해석 못 한 회차는 다음 시드로 다시 뽑아 해석된 회차 RUNS개를 채운다(2026-10-28: 300토큰에서 JSON이 잘린 2문제)
         if len(runs) == RUNS:
             break
         ids = parse(sample(llm, prompt, SEED + k), len(cand))
@@ -201,11 +256,11 @@ def extract(llm, text, cand, question, answer, lang="ko"):
         votes.update(ids)
     picked = [i for i in sorted(votes) if votes[i] >= KEEP]
     ev, groups, added = with_headers(cand, picked)
-    spans = {i: locate(text, cand[i - 1]["text"]) for i in ev}
+    spans = {i: locate_in(text, cand[i - 1]["text"], ranges)[0] for i in ev}
     lost = [i for i in ev if spans[i] is None]
     ev = [i for i in ev if spans[i] is not None]
     groups = [g for g in groups if all(j in ev for j in g)]
     return {"evidence": [cand[i - 1]["text"] for i in ev], "groups": [[ev.index(j) for j in g] for g in groups],
             "added_header": [ev.index(j) for j in added if j in ev], "votes": [votes.get(i, 0) for i in ev],
             "spans": [list(spans[i]) for i in ev], "cand_ids": ev, "not_located": len(lost), "runs": runs,
-            "dropped_low_votes": {i: votes[i] for i in sorted(votes) if votes[i] < KEEP}, "n_candidates": len(cand), "prompt_chars": len(prompt), "parse_failed": failed}
+            "dropped_low_votes": {i: votes[i] for i in sorted(votes) if votes[i] < KEEP}, "n_candidates": len(cand), "prompt_chars": len(prompt), "parse_failed": failed, "batch": batch}

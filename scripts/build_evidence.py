@@ -7,7 +7,8 @@
            이미 뽑은 질문은 건너뛴다(중간에 멈춰도 이어서). QA 파일은 건드리지 않는다.
 --apply:   검수가 끝난 작업 파일을 data/qa/<데이터셋>.jsonl에 넣는다(Gemma 다시 안 돌림). evidence = {kind: sentences, text, groups, ...},
            근거가 없는 질문은 excluded = '근거 문장을 찾지 못함(Gemma 5회 중 4회 이상 뽑힌 원문 문장 없음)'.
-후보 범위: allganize = 정답 쪽(gold_page) ±1쪽, docx_corpus = QA 생성 구간(block_ids), 추출형·표는 support 그대로(표는 머리 행 규칙), 서술형만 Gemma.
+후보 범위: allganize = 정답 쪽(gold_page) ±1쪽(Gemma 5번 차례로), docx_corpus = QA 생성 구간(block_ids, 어긋나면 support 주변) 모든 질문 Gemma
+  (한 번에 5개 생성: 5문제 시험에서 순차와 근거 같고 11배 빠름) + support가 빠지면 보충.
 docx 반영 때 원래 근거(span: start·end·block_ids·text·support)는 evidence.source_span에 그대로 남긴다.
 """
 import argparse
@@ -22,11 +23,18 @@ from qa_build import evidence as E  # noqa: E402
 
 NO_EVIDENCE = "근거 문장을 찾지 못함(Gemma 5회 중 4회 이상 뽑힌 원문 문장 없음)"
 SCOPE = {"allganize": {"lang": "ko", "paras": lambda doc, r: E.page_paras(doc, r["gold_page"], 1), "scope": "정답 쪽 ±1쪽",
-                       "gemma": lambda r: True},
-         # docx: QA를 만들 때 쓴 구간(evidence.block_ids → clean_text 문단, 연결 안 되면 support 주변 ±2문단). 추출형·표는 support 그대로
-         # (표는 머리 행 규칙), 서술형만 Gemma(support는 목록 앞 문장뿐인 경우가 많음) + Gemma 근거에 support가 빠졌으면 support를 넣음
-         "docx_corpus": {"lang": "en", "paras": lambda doc, r: E.block_paras(doc, r["evidence"]["block_ids"]) or E.around(doc, r["evidence"]["support"]),
-                         "scope": "QA 생성 구간(block_ids)", "gemma": lambda r: r["qtype"] == "abstractive"}}
+                       "gemma": lambda r: True, "batch": False},
+         # docx(2026-10-28 (A)): 모든 질문을 QA를 만들 때 쓴 구간 안에서 Gemma(한 번에 5개 생성) + Gemma 근거에 support가 빠졌으면 support를 넣음.
+         # 구간 = evidence.block_ids → clean_text 문단(그 안에 support가 있을 때만), 아니면 support 주변 ±2문단(block_ids가 어긋난 3문제).
+         # (추출형도 support가 정답 일부만 담은 경우가 있어 support만 쓰지 않음: tests/qa_build/out/docx_check.md)
+         "docx_corpus": {"lang": "en", "paras": lambda doc, r: _docx_window(doc, r), "scope": "QA 생성 구간(block_ids)",
+                         "gemma": lambda r: True, "batch": True}}
+
+
+def _docx_window(doc, r):
+    ev = r["evidence"] if r["evidence"].get("kind") == "span" else r["evidence"]["source_span"]
+    win = E.block_paras(doc, ev["block_ids"])
+    return win if any(E.locate(p, ev["support"]) for p, _ in win) else E.around(doc, ev["support"])
 
 
 def paths(ds):
@@ -55,13 +63,16 @@ def extract(ds, qids):
         if not sc["gemma"](r):
             rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": "support", **E.from_support(doc, r["evidence"]["support"]), "n_candidates": 0}
         else:
-            cand = E.candidates(sc["paras"](doc, r), sc["lang"])
-            rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"], **E.extract(llm, doc["text"], cand, r["question"], r["answer"], sc["lang"])}
-            sup = (r.get("evidence") or {}).get("support") if isinstance(r.get("evidence"), dict) else None
+            paras = sc["paras"](doc, r)
+            cand = E.candidates(paras, sc["lang"])
+            rng = E.para_ranges(doc["text"], [i for _, i in paras])
+            rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"],
+                   **E.extract(llm, doc["text"], cand, r["question"], r["answer"], sc["lang"], batch=sc["batch"], ranges=rng)}
+            sup = (r["evidence"].get("support") or r["evidence"].get("source_span", {}).get("support")) if isinstance(r.get("evidence"), dict) else None
             if sup:
                 rec["support_covered"] = E.covers(doc["text"], rec["spans"], sup)
                 if not rec["support_covered"] and E.locate(doc["text"], sup):
-                    rec["evidence"].append(sup); rec["spans"].append(list(E.locate(doc["text"], sup)))
+                    rec["evidence"].append(sup); rec["spans"].append(list(E.locate_in(doc["text"], sup, rng)[0]))
                     rec["groups"].append([len(rec["evidence"]) - 1]); rec["votes"].append(0); rec["support_added"] = True
         with open(work, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -87,23 +98,52 @@ def review(ds, n_sample=20):
         out += [f"- ({'support' if v is None else ('support 보충' if v == 0 and w.get('support_added') and i == len(w['evidence']) - 1 else f'{v}/{E.RUNS}')}"
                 f"{', 머리 행 규칙' if i in w['added_header'] else ''}) {t}" for i, (t, v) in enumerate(zip(w["evidence"], vs))]
         return out + ([f"- 묶음 {w['groups']}"] if w["evidence"] else ["- **근거 없음**"]) + [""]
-    L += [f"## 근거 없음 ({len(none)})", ""]
-    for w in none:
-        L += block(w)
+    added = [w for w in W if w.get("support_added")]
     retried = [w for w in W if w.get("parse_failed")]
+    L += [f"## 원래 support를 보충한 질문 ({len(added)}) - Gemma 근거에 support가 없어 규칙으로 넣음(마지막 줄)", ""]
+    for w in added:
+        r = Q[w["qid"]]
+        sup = r["evidence"].get("support") or r["evidence"].get("source_span", {}).get("support", "")
+        L += block(w)[:-1] + [f"- 원래 support: {sup}", f"- Gemma 회차별 선택 {w['runs']}", ""]
     L += [f"## 출력 해석 실패를 다시 뽑아 채운 질문 ({len(retried)})", ""]
     for w in retried:
         L += block(w)[:-1] + [f"- 해석 실패 {w['parse_failed']}회차, 해석된 회차별 선택 {w['runs']}", ""]
+    L += [f"## 근거 없음 ({len(none)})", ""]
+    for w in none:
+        L += block(w)
     rest = [w for w in W if w["evidence"]]
     tables = [w for w in rest if w["added_header"]]
     pick = random.Random(0).sample(rest, min(n_sample, len(rest)))
     pick += [w for w in tables if w not in pick][:3]
-    pick = [w for w in pick if w not in retried]
+    pick = [w for w in pick if w not in retried and w not in added]
     L += [f"## 무작위 검수 {len(pick)}개(표 질문 포함)", ""]
     for w in pick:
         L += block(w)
     md.write_text("\n".join(L), encoding="utf-8")
     print("검수 파일", md, flush=True)
+
+
+def relocate(ds):
+    """작업 파일의 근거 위치를 후보 구간 안에서 다시 찾는다(Gemma 다시 안 돌림). 반환: 바뀐 질문 [(qid, 근거 번호, 옛 위치, 새 위치, 글)]."""
+    qa_path, work, _ = paths(ds)
+    Q = {r["qid"]: r for r in load_jsonl(qa_path)}
+    W = load_jsonl(work)
+    sc, changed = SCOPE[ds], []
+    for w in W:
+        r = Q[w["qid"]]
+        doc = json.loads((CLEAN_DIR / ds / f"{r['doc_id']}.json").read_text(encoding="utf-8"))
+        rng = E.para_ranges(doc["text"], [i for _, i in sc["paras"](doc, r)])
+        new, inside = [], []
+        for t in w["evidence"]:
+            p, ok = E.locate_in(doc["text"], t, rng)
+            new.append(list(p) if p else None)
+            inside.append(ok)
+        for k, (a, b) in enumerate(zip(w["spans"], new)):
+            if a != b:
+                changed.append((w["qid"], k, a, b, w["evidence"][k]))
+        w["spans"], w["spans_in_scope"] = new, inside
+    work.write_text("".join(json.dumps(w, ensure_ascii=False) + "\n" for w in W), encoding="utf-8")
+    return changed
 
 
 def apply(ds):
@@ -118,8 +158,9 @@ def apply(ds):
         w = W[r["qid"]]
         if w["evidence"]:
             old = r.get("evidence") if isinstance(r.get("evidence"), dict) else {}
-            method = w.get("method") or f"Gemma 샘플링 {E.RUNS}회 중 {E.KEEP}회 이상, {w['scope']}, 표 머리 행 규칙" + (", support 보충" if w.get("support_added") else "")
-            r["evidence"] = {"kind": "sentences", "text": w["evidence"], "groups": w["groups"], "added_header": w["added_header"],
+            method = w.get("method") or (f"Gemma 샘플링 {E.RUNS}회 중 {E.KEEP}회 이상" + (" (한 번에 5개 생성)" if w.get("batch") else "")
+                                         + f", {w['scope']}, 표 머리 행 규칙" + (", support 보충" if w.get("support_added") else ""))
+            r["evidence"] = {"kind": "sentences", "text": w["evidence"], "spans": w["spans"], "groups": w["groups"], "added_header": w["added_header"],
                              "votes": w["votes"], "method": method, **({"source_span": old} if old.get("kind") == "span" else {})}
         else:
             r["excluded"] = NO_EVIDENCE
@@ -133,12 +174,18 @@ def main():
     ap.add_argument("--extract", action="store_true")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--review", action="store_true")
+    ap.add_argument("--relocate", action="store_true")
     ap.add_argument("--qids", default="")
     a = ap.parse_args()
     if a.extract:
         extract(a.dataset, set(filter(None, a.qids.split(","))))
     elif a.apply:
         apply(a.dataset)
+    elif a.relocate:
+        ch = relocate(a.dataset)
+        print(f"위치가 바뀐 근거 {len(ch)}개, 질문 {len({c[0] for c in ch})}개", flush=True)
+        for q, k, a0, b0, t in ch:
+            print(f"  {q} 근거 {k}: {a0} → {b0} | {t[:90]}", flush=True)
     elif a.review:
         review(a.dataset)
 
