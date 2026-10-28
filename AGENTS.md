@@ -145,7 +145,7 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 | A4 | 데이터셋 모으기·QA 정리: GutenQA 받기(허락 후)·로더, 추가 텍스트 QA(Natural Questions 후보)·NarrativeQA 역할 결정, vectara 참고문헌 근거 4개 제외, docx 근거 위치(옛 meta_text 기준) → clean_text, allganize 정답 판정(근거 없음, 쪽 번호만), tune/eval 분할 확인 |
 | A5 | `src/rag/`: datasets(로더, 방해 문서 포함) → chunks.py·scripts/chunk.py(청크 캐시) → index.py(bge-m3 → FAISS, 데이터셋 하나 = 인덱스 하나) → metrics.py(정답 청크 판정·지표·문서 단위 부트스트랩) → scripts/run.py → tune.py |
 | A6 | 크기 값 확정(실행 직전 사용자 확인) → 검색 평가 전체 실행 → 분석·수정 → (선택) 절제 실험 |
-| A7 | 요약 평가(검색 평가 뒤 다시 설계): 문서 전체 요약(Map-Reduce·Refine) + 질문 기반 요약, Gemma 같은 조건 |
+| A7 | 생성·요약 평가(검색 평가 뒤 세부 결정, 2026-10-28 방향): ① 검색 기반 답변 - 같은 토큰 예산(예: 2,000)의 상위 청크로 Gemma가 답 → 정답 일치(LLM 판정)·충실성, 네 데이터셋 모두. ② 문서 요약(RFP 본 질문) - **vectara**: 초록을 뺀 본문 → 청커별 분할 → 청크마다 Gemma 요약 → 요약을 묶어 다시 요약하기를 하나가 될 때까지(계층 병합, BooookScore) → 최종 요약을 **저자 초록**과 비교(초록 핵심 사실 완전성, ROUGE·BERTScore 보조) + 원문 대비 충실성·병합 일관성. 평가 문서 일부(예: 100편). 보조: docx·allganize는 문서별 QA 정답을 핵심 사실로 정보 보존 비율. 선택: NarrativeQA 원래 줄거리 요약(허락 필요). 같은 Gemma·프롬프트·병합 방식 |
 | B1–B6 | srt: 점검 → 청킹 → 번역 → 재병합·정렬 → 평가 → 실험 (A5 이후 시작) |
 | Z | README(설치·실행·재현), 지표 정의서, 트러블슈팅, 한계 |
 
