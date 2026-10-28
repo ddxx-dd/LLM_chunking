@@ -326,5 +326,36 @@ class TestSentenceLeadMerge(unittest.TestCase):
         self.assertEqual(len(self.sp("Consider the nodes X and Y . Consequently, our starting point differs.")), 2)
 
 
+class TestGutenQA(unittest.TestCase):
+    """GutenQA 책 텍스트(장 제목 ⓑ, 공백 정리)와 근거 판정(2026-10-27)."""
+
+    def rows(self):
+        return [{"Chunk ID": 0, "Chapter": "CHAPTER I.", "Chunk": "First para."},
+                {"Chunk ID": 1, "Chapter": "CHAPTER I.", "Chunk": "  Second\n\n  para.  "},
+                {"Chunk ID": 2, "Chapter": "CHAPTER II.\nThe Storm", "Chunk": "Third para."},
+                {"Chunk ID": 3, "Chapter": "", "Chunk": "Fourth para."}]
+
+    def test_book_text(self):
+        from preprocess import gutenqa as G
+        text, paras, log = G.book_text(self.rows())
+        self.assertEqual(text, "CHAPTER I.\nFirst para.\n\nSecond\npara.\n\nCHAPTER II.\nThe Storm\nThird para.\n\nFourth para.")
+        self.assertEqual(len(text.split("\n\n")), len(paras))
+        self.assertEqual([m["heading"] for m in paras], [True, False, True, False])
+        self.assertEqual((log["장 제목 줄"], log["문단 공백 정리"]), (2, 1))
+
+    def test_has_evidence(self):
+        from preprocess import gutenqa as G
+        text = "He said, “We are highwaymen.”\n\nWe stop  stages."
+        self.assertTrue(G.has_evidence(text, "we are HIGHWAYMEN.”  we stop stages"))      # 대소문자·공백·문단 경계는 무시
+        self.assertFalse(G.has_evidence(text, 'We are highwaymen." We stop stages'))      # 따옴표가 다르면 판정 안 함
+        self.assertFalse(G.has_evidence(text, "We are highwaymen We stop stages"))        # 문장부호가 빠지면 판정 안 함
+
+    def test_split(self):
+        from preprocess import gutenqa as G
+        s = G.split_of(list(range(100)))
+        self.assertEqual(sum(v == "tune" for v in s.values()), 20)
+        self.assertEqual(s, G.split_of(list(range(100))))                                  # 시드 고정
+
+
 if __name__ == "__main__":
     unittest.main()

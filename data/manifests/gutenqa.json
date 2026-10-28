@@ -1,0 +1,104 @@
+{
+ "dataset": "gutenqa",
+ "license": "MIT",
+ "downloaded": "2026-10-27",
+ "files": [
+  {
+   "repo": "LumberChunker/GutenQA_Paragraphs",
+   "revision": "90464394a3a21e60ba0b85e26dce92c26b3b5fad",
+   "file": "GutenQA_paragraphs.parquet",
+   "saved_as": "GutenQA_paragraphs.parquet",
+   "bytes": 26088557,
+   "sha256": "b69836c0b0d9f44fde8e19dfc5d43bef28c2cbaef7e31ebc3d6e770b08aee0a6"
+  },
+  {
+   "repo": "LumberChunker/GutenQA_Paragraphs",
+   "revision": "90464394a3a21e60ba0b85e26dce92c26b3b5fad",
+   "file": "README.md",
+   "saved_as": "README_paragraphs.md",
+   "bytes": 9948,
+   "sha256": "d2b1bb9006a9271104202452f6a3600c4ba871611f8cc2f0d5a8e43c52f3e261"
+  },
+  {
+   "repo": "LumberChunker/GutenQA",
+   "revision": "5f0f6f10d92a819f8efac7c10c0c983033bbe430",
+   "file": "questions.parquet",
+   "saved_as": "questions.parquet",
+   "bytes": 528586,
+   "sha256": "7d5b9ab95cfd78afa606e77c84d67ff12f0235978d9ab9b03f483af7952ff516"
+  },
+  {
+   "repo": "LumberChunker/GutenQA",
+   "revision": "5f0f6f10d92a819f8efac7c10c0c983033bbe430",
+   "file": "README.md",
+   "saved_as": "README_questions.md",
+   "bytes": 13446,
+   "sha256": "077f61d0db610a1370b19d4e95cbc94c17865fe31f4f7472e2994be02cb8676d"
+  }
+ ],
+ "source": "https://huggingface.co/datasets/LumberChunker/GutenQA_Paragraphs, https://huggingface.co/datasets/LumberChunker/GutenQA (questions.parquet만)",
+ "not_downloaded": [
+  "gutenqa_chunks.parquet (논문 Gemini LumberChunker 청크, 사용자 결정으로 받지 않음)",
+  "GutenQA.parquet"
+ ],
+ "check_2026_10_27": {
+  "paragraphs": 248307,
+  "books": 100,
+  "questions": 3000,
+  "questions_per_book": 30,
+  "chunk_id_gaps": 0,
+  "empty_paragraphs": 0,
+  "paragraphs_with_newline": 838,
+  "paragraphs_with_nbsp": 14499,
+  "paragraphs_over_10k_chars": 27,
+  "words_total": 12127681,
+  "words_per_book_median": 83443,
+  "evidence_match": {
+   "exact_ignore_case_space": 2646,
+   "after_quote_dash_normalize": 6,
+   "after_ignoring_punctuation": 292,
+   "not_found": 56
+  }
+ },
+ "prepared_2026_10_27": {
+  "script": "scripts/prepare_gutenqa.py (규칙: src/preprocess/gutenqa.py)",
+  "clean_text": "data/clean_text/gutenqa/guten00..guten99.json (장이 바뀌는 문단 앞에 장 제목 줄 4,457개, 공백 정리 문단 151·장 제목 2)",
+  "qa": {
+   "file": "data/qa/gutenqa.jsonl",
+   "questions": 3000,
+   "used": 2646,
+   "excluded": 354,
+   "rule": "소문자·공백 정리 후 근거 문자열이 책 텍스트에 그대로 포함(논문 규칙 + 공백 정리)",
+   "heading_changed_judgement": 0
+  },
+  "split": {
+   "seed": 0,
+   "tune_books": [
+    "guten05",
+    "guten12",
+    "guten17",
+    "guten27",
+    "guten32",
+    "guten33",
+    "guten36",
+    "guten38",
+    "guten45",
+    "guten49",
+    "guten51",
+    "guten53",
+    "guten61",
+    "guten62",
+    "guten64",
+    "guten65",
+    "guten74",
+    "guten79",
+    "guten96",
+    "guten97"
+   ],
+   "used_questions": {
+    "eval": 2118,
+    "tune": 528
+   }
+  }
+ }
+}

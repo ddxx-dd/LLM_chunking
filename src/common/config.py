@@ -29,4 +29,9 @@ DATASETS = {
 LONGBENCH = {
     "narrativeqa": {"task": "qa", "lang": "en"},
 }
+# 트랙 A 텍스트 데이터셋(문단이 이미 나뉜 원본 → src/preprocess/<이름>.py가 clean_text와 QA를 만든다)
+TEXT_DATASETS = {
+    "gutenqa": {"fmt": "txt", "lang": "en", "raw": "gutenqa",
+                "paragraphs": "GutenQA_paragraphs.parquet", "questions": "questions.parquet"},
+}
 REPORT_FILE = "_report.json"             # 전처리 폴더 안의 실행 보고서(문서가 아님). doc_id가 '_'로 시작하는 문서도 있으니 이름 전체로 거른다

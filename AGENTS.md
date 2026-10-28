@@ -41,6 +41,10 @@
 형식(v5, 2026-10-19): v4(Vectara 공식 코퍼스 = Open RAG Benchmark의 Mistral OCR 텍스트와 비교해 정함, 비교 도구 `tests/clean_text/ref_compare.py`)를 만든 뒤
 `src/preprocess/paragraphs.py`가 문단을 의미상 다시 묶는다(사용자 결정: 공식 형식보다 문단을 깔끔하게 나누는 것을 우선). 공식 코퍼스 대비 본문 재현 98.4%, 잡음 2.1%,
 순서 98.2%, 문단 시작 재현·정밀 64.3%·79.4%(v4 74.0%·78.9%, 수식·목록을 합쳐서 예상된 하락). 시험 구현·규칙별 검사는 `tests/clean_text/v5.py`, `tests/clean_text/out/v5/`.
+**GutenQA(2026-10-27 추가, 기록 `data/manifests/gutenqa.json`)**: HF `LumberChunker/GutenQA_Paragraphs`·`GutenQA`(questions)를 커밋 고정으로 `data/raw/gutenqa/`에 받음(논문 Lumber 청크는 받지 않음).
+책 하나 = 문단을 `\n\n`으로 이은 텍스트(문단은 저자가 나눈 그대로, 공백만 정리), 장이 바뀌는 문단 앞에 `장 제목\n`(ⓑ). QA 3,000개 중 근거 문자열이 원문과 글자가 달라
+논문 규칙(소문자·공백 정리 후 그대로 포함)으로 판정할 수 없는 354개는 excluded → 사용 2,646(개발 20권 528 / 평가 80권 2,118, random.Random(0)).
+
 **v6(2026-10-27 교체, 결정 기록 `tests/clean_text/out/v6_decisions.md`)**: 거대 문단(θ 700토큰 초과)을 줄이려고 ① 참고문헌을 항목마다 문단(연도 있는 줄이 절반 미만인
 참고문헌 문단은 보호, 쪼개진 조각은 앞 항목에), ② 오류 수식 정리(고리 반복·잘린 수식 → 원본 글자 층, 띄어 쓴 `\intertext` 지움; 정상 수식은 LaTeX), ③ 목차 줄 지우기 T2는
 docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원칙: 목차가 덜 지워져도 본문은 절대 지우지 않음), ④ 표는 그대로. vectara 거대 문단 3,978 → 2,557(토큰 비율
@@ -84,7 +88,7 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 
 ## 4. 파이프라인
 
-### 트랙 A: 검색·생성 (`src/rag/`) — pdf(vectara·allganize), docx, NarrativeQA(LongBench), GutenQA(예정)
+### 트랙 A: 검색·생성 (`src/rag/`) — pdf(vectara·allganize), docx, GutenQA(텍스트 소설 100권), NarrativeQA(요약 평가 후보)
 
 ```
 원본 → 전처리(Docling → data/meta_text_v2 → data/clean_text: 문서 하나 = 긴 텍스트 하나)
@@ -146,7 +150,8 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 src/
   common/                       설정, 모델 로딩(bge-m3·Gemma), 공용 텍스트 함수(문장 나누기 등)
   preprocess/                   전처리: sources(문서 목록), docling_blocks(Docling 변환·블록), stage1(1차), stage2(2차 → clean_text),
-                                clean_text(clean_text 형식 정리), sentences(문장 나누기 함수), longbench(LongBench 원본 읽기)
+                                clean_text(clean_text 형식 정리), sentences(문장 나누기 함수), longbench(LongBench 원본 읽기),
+                                gutenqa(GutenQA parquet → clean_text·QA, 근거 판정 has_evidence; 실행 scripts/prepare_gutenqa.py)
 
   chunking/                     ── 청커 (오프셋을 모른다). 청커마다 파일 하나, 입력은 문서 텍스트(pdf·docx는 clean_text의 text, LongBench는 원본 context)
     sentences.py                  공용 문장 분리(semantic의 문장, semantic_lumber의 문단·줄): 빈 줄 = 문단, 표·수식은 한 단위, 줄(접힌 줄은 이음) → preprocess.sentences.split
