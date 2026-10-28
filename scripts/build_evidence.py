@@ -1,0 +1,149 @@
+"""근거 문장 만들기(src/qa_build/evidence.py): 뽑기 → 검수 → 반영 두 단계.
+
+  source env.sh && .venv311/bin/python -W ignore scripts/build_evidence.py --dataset allganize --extract [--qids q1,q2]
+  source env.sh && .venv311/bin/python -W ignore scripts/build_evidence.py --dataset allganize --apply
+
+--extract: 사용 질문(excluded 아님)마다 Gemma로 근거를 뽑아 results/qa_build/<데이터셋>_evidence.jsonl(+ 검수용 _review.md)에만 쓴다.
+           이미 뽑은 질문은 건너뛴다(중간에 멈춰도 이어서). QA 파일은 건드리지 않는다.
+--apply:   검수가 끝난 작업 파일을 data/qa/<데이터셋>.jsonl에 넣는다(Gemma 다시 안 돌림). evidence = {kind: sentences, text, groups, ...},
+           근거가 없는 질문은 excluded = '근거 문장을 찾지 못함(Gemma 5회 중 4회 이상 뽑힌 원문 문장 없음)'.
+후보 범위: allganize = 정답 쪽(gold_page) ±1쪽, docx_corpus = QA 생성 구간(block_ids), 추출형·표는 support 그대로(표는 머리 행 규칙), 서술형만 Gemma.
+docx 반영 때 원래 근거(span: start·end·block_ids·text·support)는 evidence.source_span에 그대로 남긴다.
+"""
+import argparse
+import json
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from common.config import CLEAN_DIR, QA_DIR, RESULTS_DIR  # noqa: E402
+from qa_build import evidence as E  # noqa: E402
+
+NO_EVIDENCE = "근거 문장을 찾지 못함(Gemma 5회 중 4회 이상 뽑힌 원문 문장 없음)"
+SCOPE = {"allganize": {"lang": "ko", "paras": lambda doc, r: E.page_paras(doc, r["gold_page"], 1), "scope": "정답 쪽 ±1쪽",
+                       "gemma": lambda r: True},
+         # docx: QA를 만들 때 쓴 구간(evidence.block_ids → clean_text 문단, 연결 안 되면 support 주변 ±2문단). 추출형·표는 support 그대로
+         # (표는 머리 행 규칙), 서술형만 Gemma(support는 목록 앞 문장뿐인 경우가 많음) + Gemma 근거에 support가 빠졌으면 support를 넣음
+         "docx_corpus": {"lang": "en", "paras": lambda doc, r: E.block_paras(doc, r["evidence"]["block_ids"]) or E.around(doc, r["evidence"]["support"]),
+                         "scope": "QA 생성 구간(block_ids)", "gemma": lambda r: r["qtype"] == "abstractive"}}
+
+
+def paths(ds):
+    out = RESULTS_DIR / "qa_build"
+    out.mkdir(parents=True, exist_ok=True)
+    return QA_DIR / f"{ds}.jsonl", out / f"{ds}_evidence.jsonl", out / f"{ds}_review.md"
+
+
+def load_jsonl(p):
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
+
+
+def extract(ds, qids):
+    from common.models import load_llm
+    qa_path, work, _ = paths(ds)
+    R = [r for r in load_jsonl(qa_path) if not r.get("excluded")]
+    if qids:
+        R = [r for r in R if r["qid"] in qids]
+    done = {x["qid"] for x in load_jsonl(work)}
+    todo = [r for r in R if r["qid"] not in done]
+    print(f"{ds}: 사용 질문 {len(R)}, 이미 뽑음 {len(R) - len(todo)}, 이번에 뽑을 것 {len(todo)}", flush=True)
+    sc = SCOPE[ds]
+    llm = load_llm() if any(sc["gemma"](r) for r in todo) else None
+    for n, r in enumerate(todo):
+        doc = json.loads((CLEAN_DIR / ds / f"{r['doc_id']}.json").read_text(encoding="utf-8"))
+        if not sc["gemma"](r):
+            rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": "support", **E.from_support(doc, r["evidence"]["support"]), "n_candidates": 0}
+        else:
+            cand = E.candidates(sc["paras"](doc, r), sc["lang"])
+            rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"], **E.extract(llm, doc["text"], cand, r["question"], r["answer"], sc["lang"])}
+            sup = (r.get("evidence") or {}).get("support") if isinstance(r.get("evidence"), dict) else None
+            if sup:
+                rec["support_covered"] = E.covers(doc["text"], rec["spans"], sup)
+                if not rec["support_covered"] and E.locate(doc["text"], sup):
+                    rec["evidence"].append(sup); rec["spans"].append(list(E.locate(doc["text"], sup)))
+                    rec["groups"].append([len(rec["evidence"]) - 1]); rec["votes"].append(0); rec["support_added"] = True
+        with open(work, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        print(f"[{n + 1}/{len(todo)}] {r['qid']} 후보 {rec['n_candidates']} 근거 {len(rec['evidence'])} 머리 행 {len(rec['added_header'])} "
+              f"위치 못 찾음 {rec['not_located']}", flush=True)
+    review(ds)
+
+
+def review(ds, n_sample=20):
+    qa_path, work, md = paths(ds)
+    Q = {r["qid"]: r for r in load_jsonl(qa_path)}
+    W = [w for w in load_jsonl(work) if w["qid"] in Q and not Q[w["qid"]].get("excluded")]     # QA에서 제외된 질문은 검수에서 뺀다
+    none = [w for w in W if not w["evidence"]]
+    lost = sum(w["not_located"] for w in W)
+    L = [f"# {ds} 근거 문장 검수", "", f"뽑은 질문 {len(W)}, 근거 없음 {len(none)}, 원문 위치를 못 찾아 버린 근거 {lost}, "
+         f"머리 행 규칙 적용 질문 {sum(bool(w['added_header']) for w in W)}", ""]
+
+    def block(w):
+        r = Q[w["qid"]]
+        out = [f"### {w['qid']} ({r.get('qtype')}, 정답 쪽 {r.get('gold_page')}, 후보 {w['n_candidates']})", "",
+               f"- 질문: {r['question']}", f"- 정답: {r['answer']}", ""]
+        vs = w["votes"] or [None] * len(w["evidence"])
+        out += [f"- ({'support' if v is None else ('support 보충' if v == 0 and w.get('support_added') and i == len(w['evidence']) - 1 else f'{v}/{E.RUNS}')}"
+                f"{', 머리 행 규칙' if i in w['added_header'] else ''}) {t}" for i, (t, v) in enumerate(zip(w["evidence"], vs))]
+        return out + ([f"- 묶음 {w['groups']}"] if w["evidence"] else ["- **근거 없음**"]) + [""]
+    L += [f"## 근거 없음 ({len(none)})", ""]
+    for w in none:
+        L += block(w)
+    retried = [w for w in W if w.get("parse_failed")]
+    L += [f"## 출력 해석 실패를 다시 뽑아 채운 질문 ({len(retried)})", ""]
+    for w in retried:
+        L += block(w)[:-1] + [f"- 해석 실패 {w['parse_failed']}회차, 해석된 회차별 선택 {w['runs']}", ""]
+    rest = [w for w in W if w["evidence"]]
+    tables = [w for w in rest if w["added_header"]]
+    pick = random.Random(0).sample(rest, min(n_sample, len(rest)))
+    pick += [w for w in tables if w not in pick][:3]
+    pick = [w for w in pick if w not in retried]
+    L += [f"## 무작위 검수 {len(pick)}개(표 질문 포함)", ""]
+    for w in pick:
+        L += block(w)
+    md.write_text("\n".join(L), encoding="utf-8")
+    print("검수 파일", md, flush=True)
+
+
+def apply(ds):
+    qa_path, work, _ = paths(ds)
+    W = {w["qid"]: w for w in load_jsonl(work)}
+    R = load_jsonl(qa_path)
+    use = [r for r in R if not r.get("excluded")]
+    missing = [r["qid"] for r in use if r["qid"] not in W]
+    if missing:
+        raise SystemExit(f"아직 뽑지 않은 질문 {len(missing)}개: {missing[:5]} …")
+    for r in use:
+        w = W[r["qid"]]
+        if w["evidence"]:
+            old = r.get("evidence") if isinstance(r.get("evidence"), dict) else {}
+            method = w.get("method") or f"Gemma 샘플링 {E.RUNS}회 중 {E.KEEP}회 이상, {w['scope']}, 표 머리 행 규칙" + (", support 보충" if w.get("support_added") else "")
+            r["evidence"] = {"kind": "sentences", "text": w["evidence"], "groups": w["groups"], "added_header": w["added_header"],
+                             "votes": w["votes"], "method": method, **({"source_span": old} if old.get("kind") == "span" else {})}
+        else:
+            r["excluded"] = NO_EVIDENCE
+    qa_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in R), encoding="utf-8")
+    print(f"반영: 근거 {sum(bool(W[r['qid']]['evidence']) for r in use)}, 근거 없어 제외 {sum(not W[r['qid']]['evidence'] for r in use)}", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", required=True, choices=sorted(SCOPE))
+    ap.add_argument("--extract", action="store_true")
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--review", action="store_true")
+    ap.add_argument("--qids", default="")
+    a = ap.parse_args()
+    if a.extract:
+        extract(a.dataset, set(filter(None, a.qids.split(","))))
+    elif a.apply:
+        apply(a.dataset)
+    elif a.review:
+        review(a.dataset)
+
+
+if __name__ == "__main__":
+    main()
+    import os
+    os._exit(0)

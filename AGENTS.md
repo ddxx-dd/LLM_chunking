@@ -101,7 +101,10 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
   - 크기 규칙: 모든 청커 최대 θ토큰(bge-m3), 겹침 0. θ는 개발 문서에서 semantic_lumber로 고르고, semantic은 백분위로 평균 크기를 lumber에 맞춘다
   - 검색 범위: 모든 데이터셋을 코퍼스 전체 검색(데이터셋 하나 = 인덱스 하나). GutenQA 책 안 검색(LumberChunker 방식 Recall/DCG@k)은 부록
   - 문서 검색: Hit@5, MRR@10 (정답 문서의 청크가 처음 나온 순위) · 근거 검색: F1@5(토큰 단위), MRR@10 (근거 문장을 담은 청크가 처음 나온 순위)
-  - 근거 = 원문 그대로의 문장(GutenQA Chunk Must Contain, docx 구간, vectara·allganize는 넓은 구간 안에서 LLM 반복 추출 - HiChunk 방식, 확정 전)
+  - 근거 = 원문 그대로의 문장(evidence.kind = string/sentences, 표는 [머리 행, 행] 묶음 groups). GutenQA Chunk Must Contain, allganize는 정답 쪽 ±1쪽에서 Gemma 5회 중 4회(2026-10-28 완료, 146문제),
+    docx는 추출형·표 support 그대로 + 서술형만 QA 생성 구간에서 Gemma(진행 중), vectara는 절 안에서 Gemma(예정)
+  - 검색 코퍼스에서 뺄 문서는 data/manifests/<데이터셋>.json의 corpus_excluded(rag 데이터셋 로더가 반영). allganize: '3._향후_통화신용정책_방향'(다른 파일과 md5 같음).
+    allganize 원본 3편은 QA 작성 문서와 다른 파일(source_mismatch)이라 그 질문 16개 제외
   - 요약(A7): 완전성·충실성(FineSurE), 일관성(BooookScore)
 
 ### 트랙 B: 자막 번역 (`src/srt/`) — srt(영화 5편, EN/KO 쌍)
@@ -179,7 +182,7 @@ src/
     align.py                      EN/KO 시간 겹침 정렬 (legacy 이식)
     eval.py                       chrF/BLEU/BERTScore, 타임스탬프 무결성, CometKiwi(.venv-eval) (legacy 이식)
 
-  qa_build/                     docx QA 구축 도구
+  qa_build/                     QA 구축: evidence.py(넓은 근거 안에서 Gemma 5회 투표로 근거 문장, 표 머리 행 규칙, 원문 위치 locate). 실행 scripts/build_evidence.py --extract → 검수 → --apply
 
 scripts/        실행 CLI (preprocess, build_qa, chunk, run, tune, srt/…)
 tests/          unittest(모델·GPU 없이 돈다) + 검증 도구: clean_text/ref_compare.py(Vectara 정답 비교), sent_split/(문장 도구 판정 자료)

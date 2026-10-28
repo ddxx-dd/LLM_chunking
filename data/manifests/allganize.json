@@ -109,7 +109,8 @@
   "n_tables_docling": 2,
   "n_footnotes": 0,
   "chars_json": 6159,
-  "n_pages_docling": 6
+  "n_pages_docling": 6,
+  "source_mismatch": "원본 PDF가 QA 작성에 쓴 문서와 다름: 받은 파일이 보고서의 '개요' 첨부(6쪽, 매니페스트 13쪽)이고 '3._향후_통화신용정책_방향'과 md5가 같음(2026-10-28 확인)"
  },
  {
   "doc_id": "2024년_3월_3._향후_통화신용정책_방향",
@@ -123,7 +124,9 @@
   "n_tables_docling": 2,
   "n_footnotes": 0,
   "chars_json": 6159,
-  "n_pages_docling": 6
+  "n_pages_docling": 6,
+  "source_mismatch": "원본 PDF가 QA 작성에 쓴 문서와 다름: 받은 파일이 보고서의 '개요' 첨부(6쪽, 매니페스트 21쪽)이고 '2._통화신용정책_운영'과 md5가 같음(2026-10-28 확인)",
+  "corpus_excluded": "검색 코퍼스에서 뺌: '2._통화신용정책_운영'과 같은 파일(md5 fc54f888…)이라 같은 글이 두 문서로 들어가 문서 검색 정답을 가를 수 없음(2026-10-28)"
  },
  {
   "doc_id": "KIFVIP2013-10",
@@ -529,7 +532,8 @@
   "n_tables_docling": 6,
   "n_footnotes": 0,
   "chars_json": 12990,
-  "n_pages_docling": 14
+  "n_pages_docling": 14,
+  "source_mismatch": "원본 PDF가 QA 작성에 쓴 문서와 다름: 받은 파일이 '중소벤처기업부 업무보고(2026. 8. 4.)'(14쪽, 매니페스트 17쪽 '2024년 주요업무 추진계획')(2026-10-28 확인)"
  },
  {
   "doc_id": "2024년_행정안전부_업무계획",
