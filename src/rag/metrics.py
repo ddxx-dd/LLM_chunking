@@ -185,14 +185,14 @@ def save_scores(ds, name, scores, split="eval", root=RESULTS):
     return p
 
 
-def update_summary(ds, name, scores, split="eval", root=RESULTS, chunks_root=C.CHUNKS_DIR):
+def update_summary(ds, name, scores, split="eval", root=RESULTS, chunks_root=C.CHUNKS_DIR, extra=None):
     """results/retrieval/summary_<split>.json에 (데이터셋, 설정) 한 줄을 넣거나 바꾼다(git 추적 대상)."""
     p = Path(root) / f"summary_{split}.json"
     data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
     m = C.meta(ds.name, name, chunks_root)
     row = {"dataset": ds.name, "name": name, "chunker": m["chunker"], "params": m["params"],
            "chunk_tokens_mean": m["summary"]["tokens_mean"], "chunks": m["summary"]["chunks"], **summarize(scores),
-           "corpus_hash": m["corpus_hash"], "updated": datetime.now().isoformat(timespec="seconds")}
+           **(extra or {}), "corpus_hash": m["corpus_hash"], "updated": datetime.now().isoformat(timespec="seconds")}
     data = [r for r in data if (r["dataset"], r["name"]) != (ds.name, name)] + [row]
     data.sort(key=lambda r: (r["dataset"], r["name"]))
     p.parent.mkdir(parents=True, exist_ok=True)

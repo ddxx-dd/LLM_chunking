@@ -48,7 +48,15 @@ def main():
     encode, sem = None, None
     if any(c in ("semantic", "semantic_lumber") for c, _ in todo):
         from common.models import load_embedder, make_encode
-        encode = C.memo_encode(make_encode(load_embedder()))
+        from rag import index as I
+        base = make_encode(load_embedder())
+        splits = []
+
+        def safe(texts):                         # 긴 글부터 배치, 메모리 부족이면 그 배치만 반으로 나눠 다시(index.embed와 같은 방식)
+            V, n = I.embed(texts, base, log=log)
+            splits.append(n)
+            return V
+        encode = C.memo_encode(safe)
     if any(c == "semantic" for c, _ in todo):
         t1 = time.time()
         sem = T.SemanticCache(ds.docs, ds.lang, encode)
@@ -58,6 +66,8 @@ def main():
     for c in chunkers:
         for t in targets:
             T.fit(ds, c, t, meters[c], tpc, log=log)
+    if encode is not None:
+        log(f"임베딩 {len(encode.store):,}개, 메모리 부족으로 배치를 나눈 횟수 {sum(splits)}")
     log(f"\n{table(ds.name)}\n\n전체 {time.time() - t0:.0f}s, configs/sizes.json")
 
 
