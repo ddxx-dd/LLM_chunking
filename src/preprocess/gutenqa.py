@@ -8,7 +8,8 @@
   - 공백만 정리: 문단 안 빈 줄(94개) → 줄바꿈 하나, 문단 앞뒤 공백(60개) 지움. 그래야 '\\n\\n' 문단 = 원본 문단 1:1 (paras와 대응)
 근거 판정(has_evidence): 소문자 + 공백 정리 후 근거 문자열이 글자 그대로 포함되면 참. 논문 평가 코드(gold.lower() in chunk.lower())에
   공백 정리만 더했다(문단을 '\\n\\n'으로 이어 생긴 차이와 NBSP 때문에 판정이 갈리지 않게). 문장부호·따옴표 차이는 무시하지 않는다.
-QA: 원본 질문 3,000개를 data/qa/gutenqa.jsonl 형식으로 옮긴다(글은 그대로). 판정 불가 근거는 excluded에 이유,
+QA: 원본 질문 3,000개를 data/qa/gutenqa.jsonl 형식으로 옮긴다(글은 그대로). 판정 불가 근거·책 안에 여러 번 나오는 근거는 excluded에 이유,
+  사용 질문의 근거는 다른 데이터셋과 같은 형식 {kind: sentences, text: [근거], spans: [[시작, 끝]], groups: [[0]]},
   분할은 책 단위 random.Random(0)으로 20권 tune / 80권 eval.
 """
 import json
@@ -23,6 +24,7 @@ RAW = RAW_DIR / CFG["raw"]
 BLANK = re.compile(r"\n[^\S\n]*\n\s*")
 N_TUNE = 20
 EXCLUDE_NO_MATCH = "근거 문자열이 원문과 글자가 다름(논문 규칙: 소문자·공백 정리 후 그대로 포함되어야 함)"
+EXCLUDE_MANY = "근거 문자열이 책 안에 여러 번 나와 위치를 정할 수 없음({n}번, 2026-10-29)"
 
 
 def doc_id(book_id):
@@ -36,6 +38,15 @@ def norm(t):
 def has_evidence(text, evidence):
     """근거 문자열이 글 안에 그대로 있나(소문자·공백만 정리). 같은 책을 여러 번 보면 norm(text)를 미리 만들어 in으로 쓴다."""
     return norm(evidence) in norm(text)
+
+
+def locate_ci(text, piece):
+    """대소문자·공백을 무시하고 piece의 원문 위치 (시작, 끝), 없으면 None(근거 위치 spans용)."""
+    idx = [i for i, ch in enumerate(text) if not ch.isspace()]
+    flat = "".join(text[i] for i in idx).lower()
+    q = "".join(piece.split()).lower()
+    k = flat.find(q) if q else -1
+    return None if k < 0 else (idx[k], idx[k + len(q) - 1] + 1)
 
 
 def tidy(t):
@@ -90,14 +101,24 @@ def qa_records(docs):
     Q = _read("questions")
     ntext = {d["doc_id"]: norm(d["text"]) for d in docs}
     split = split_of(sorted({int(b) for b in Q["Book ID"]}))
+    text = {d["doc_id"]: d["text"] for d in docs}
     out = []
     for i, q in enumerate(Q.to_dict("records")):
         d = doc_id(q["Book ID"])
         ev = str(q["Chunk Must Contain"])
+        n = ntext[d].count(norm(ev))
+        evidence, excluded = {"kind": "string", "text": ev}, False
+        if n == 0:
+            excluded = EXCLUDE_NO_MATCH
+        elif n > 1:
+            excluded = EXCLUDE_MANY.format(n=n)
+        else:                                   # 다른 데이터셋과 같은 형식(근거 하나짜리 목록 + 원문 위치), 2026-10-29
+            sp = locate_ci(text[d], ev)
+            evidence = {"kind": "sentences", "text": [ev], "spans": [list(sp)], "groups": [[0]], "added_header": [], "votes": [],
+                        "method": "GutenQA Chunk Must Contain 그대로(소문자·공백 무시로 위치)"}
         out.append({"qid": f"{NAME}-{i:04d}", "dataset": NAME, "question": str(q["Question"]), "answer": str(q["Answer"]),
-                    "doc_id": d, "qtype": "extractive", "source": "text", "evidence": {"kind": "string", "text": ev},
-                    "paper_chunk_id": int(q["Chunk ID"]), "gold_page": None,
-                    "excluded": False if norm(ev) in ntext[d] else EXCLUDE_NO_MATCH, "split": split[int(q["Book ID"])]})
+                    "doc_id": d, "qtype": "extractive", "source": "text", "evidence": evidence,
+                    "paper_chunk_id": int(q["Chunk ID"]), "gold_page": None, "excluded": excluded, "split": split[int(q["Book ID"])]})
     return out
 
 
