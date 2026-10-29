@@ -1,0 +1,662 @@
+[
+ {
+  "dataset": "allganize",
+  "target": 256,
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 504
+  },
+  "name": "fixed_c504",
+  "mean": 258.2,
+  "error": 0.0086,
+  "within_tol": true,
+  "chunks": 1679,
+  "median": 268,
+  "p10": 167,
+  "p90": 308,
+  "max": 381,
+  "over_embed_max": 0,
+  "under_20": 0.0006,
+  "tries": [
+   [
+    345,
+    177.7
+   ],
+   [
+    740,
+    377.48
+   ],
+   [
+    542,
+    277.93
+   ],
+   [
+    443,
+    227.33
+   ],
+   [
+    492,
+    252.69
+   ],
+   [
+    517,
+    265.05
+   ],
+   [
+    504,
+    258.22
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 19.6,
+  "created": "2026-10-29T11:25:53"
+ },
+ {
+  "dataset": "allganize",
+  "target": 256,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 690
+  },
+  "name": "recursive_c690",
+  "mean": 256.7,
+  "error": 0.0027,
+  "within_tol": true,
+  "chunks": 1686,
+  "median": 278.0,
+  "p10": 106,
+  "p90": 374,
+  "max": 491,
+  "over_embed_max": 0,
+  "under_20": 0.0172,
+  "tries": [
+   [
+    444,
+    160.43
+   ],
+   [
+    1234,
+    507.45
+   ],
+   [
+    839,
+    319.68
+   ],
+   [
+    641,
+    239.28
+   ],
+   [
+    740,
+    277.65
+   ],
+   [
+    690,
+    256.73
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 5.1,
+  "created": "2026-10-29T11:27:00"
+ },
+ {
+  "dataset": "allganize",
+  "target": 256,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 85.6016
+  },
+  "name": "semantic_p85.6016",
+  "mean": 258.4,
+  "error": 0.0094,
+  "within_tol": true,
+  "chunks": 1675,
+  "median": 136,
+  "p10": 7,
+  "p90": 594,
+  "max": 5190,
+  "over_embed_max": 0,
+  "under_20": 0.1731,
+  "tries": [
+   [
+    50.0,
+    76.5
+   ],
+   [
+    99.0,
+    2516.63
+   ],
+   [
+    74.5,
+    148.14
+   ],
+   [
+    86.75,
+    279.09
+   ],
+   [
+    80.625,
+    193.85
+   ],
+   [
+    83.6875,
+    228.78
+   ],
+   [
+    85.2188,
+    251.66
+   ],
+   [
+    85.9844,
+    265.72
+   ],
+   [
+    85.6016,
+    258.42
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 17.5,
+  "created": "2026-10-29T11:27:30"
+ },
+ {
+  "dataset": "allganize",
+  "target": 256,
+  "chunker": "semantic_lumber",
+  "params": {
+   "theta": 388
+  },
+  "name": "lumber_t388",
+  "mean": 255.8,
+  "error": -0.0008,
+  "within_tol": true,
+  "chunks": 1692,
+  "median": 260.5,
+  "p10": 110,
+  "p90": 371,
+  "max": 1676,
+  "over_embed_max": 0,
+  "under_20": 0.0018,
+  "tries": [
+   [
+    256,
+    174.96
+   ],
+   [
+    640,
+    406.05
+   ],
+   [
+    448,
+    290.12
+   ],
+   [
+    352,
+    232.09
+   ],
+   [
+    400,
+    262.02
+   ],
+   [
+    376,
+    247.06
+   ],
+   [
+    388,
+    255.82
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 39.4,
+  "created": "2026-10-29T11:28:48"
+ },
+ {
+  "dataset": "allganize",
+  "target": 512,
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 1011
+  },
+  "name": "fixed_c1011",
+  "mean": 510.2,
+  "error": -0.0035,
+  "within_tol": true,
+  "chunks": 849,
+  "median": 535,
+  "p10": 319,
+  "p90": 606,
+  "max": 747,
+  "over_embed_max": 0,
+  "under_20": 0.0035,
+  "tries": [
+   [
+    691,
+    352.38
+   ],
+   [
+    1481,
+    741.53
+   ],
+   [
+    1086,
+    548.34
+   ],
+   [
+    888,
+    450.86
+   ],
+   [
+    987,
+    497.96
+   ],
+   [
+    1036,
+    524.49
+   ],
+   [
+    1011,
+    510.19
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 24.6,
+  "created": "2026-10-29T11:26:18"
+ },
+ {
+  "dataset": "allganize",
+  "target": 512,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 1245
+  },
+  "name": "recursive_c1245",
+  "mean": 513.5,
+  "error": 0.0029,
+  "within_tol": true,
+  "chunks": 843,
+  "median": 548,
+  "p10": 284,
+  "p90": 688,
+  "max": 882,
+  "over_embed_max": 0,
+  "under_20": 0.0047,
+  "tries": [
+   [
+    888,
+    340.83
+   ],
+   [
+    2469,
+    1101.41
+   ],
+   [
+    1678,
+    720.22
+   ],
+   [
+    1283,
+    529.81
+   ],
+   [
+    1085,
+    442.14
+   ],
+   [
+    1184,
+    483.09
+   ],
+   [
+    1233,
+    505.08
+   ],
+   [
+    1258,
+    518.39
+   ],
+   [
+    1245,
+    513.47
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 6.9,
+  "created": "2026-10-29T11:27:07"
+ },
+ {
+  "dataset": "allganize",
+  "target": 512,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 93.0664
+  },
+  "name": "semantic_p93.0664",
+  "mean": 515.9,
+  "error": 0.0076,
+  "within_tol": true,
+  "chunks": 839,
+  "median": 277,
+  "p10": 16,
+  "p90": 1354,
+  "max": 7888,
+  "over_embed_max": 0,
+  "under_20": 0.1132,
+  "tries": [
+   [
+    50.0,
+    76.5
+   ],
+   [
+    99.0,
+    2516.63
+   ],
+   [
+    74.5,
+    148.14
+   ],
+   [
+    86.75,
+    279.09
+   ],
+   [
+    92.875,
+    502.16
+   ],
+   [
+    95.9375,
+    832.42
+   ],
+   [
+    94.4062,
+    630.07
+   ],
+   [
+    93.6406,
+    558.53
+   ],
+   [
+    93.2578,
+    527.88
+   ],
+   [
+    93.0664,
+    515.92
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 23.4,
+  "created": "2026-10-29T11:27:53"
+ },
+ {
+  "dataset": "allganize",
+  "target": 512,
+  "chunker": "semantic_lumber",
+  "params": {
+   "theta": 824
+  },
+  "name": "lumber_t824",
+  "mean": 514.1,
+  "error": 0.0041,
+  "within_tol": true,
+  "chunks": 842,
+  "median": 530.0,
+  "p10": 212,
+  "p90": 762,
+  "max": 1676,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    512,
+    332.96
+   ],
+   [
+    1280,
+    752.79
+   ],
+   [
+    896,
+    543.79
+   ],
+   [
+    704,
+    441.24
+   ],
+   [
+    800,
+    503.32
+   ],
+   [
+    848,
+    531.76
+   ],
+   [
+    824,
+    514.08
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 19.7,
+  "created": "2026-10-29T11:29:08"
+ },
+ {
+  "dataset": "allganize",
+  "target": 1024,
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 2073
+  },
+  "name": "fixed_c2073",
+  "mean": 1026.2,
+  "error": 0.0021,
+  "within_tol": true,
+  "chunks": 422,
+  "median": 1092.0,
+  "p10": 618,
+  "p90": 1221,
+  "max": 1516,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    1382,
+    691.89
+   ],
+   [
+    2963,
+    1424.25
+   ],
+   [
+    2172,
+    1066.56
+   ],
+   [
+    1777,
+    881.98
+   ],
+   [
+    1974,
+    964.43
+   ],
+   [
+    2073,
+    1026.21
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 37.1,
+  "created": "2026-10-29T11:26:55"
+ },
+ {
+  "dataset": "allganize",
+  "target": 1024,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 2270
+  },
+  "name": "recursive_c2270",
+  "mean": 1020.9,
+  "error": -0.003,
+  "within_tol": true,
+  "chunks": 424,
+  "median": 1083.5,
+  "p10": 647,
+  "p90": 1271,
+  "max": 1593,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    1777,
+    762.07
+   ],
+   [
+    4938,
+    2186.13
+   ],
+   [
+    3357,
+    1513.47
+   ],
+   [
+    2567,
+    1148.15
+   ],
+   [
+    2172,
+    966.19
+   ],
+   [
+    2369,
+    1050.61
+   ],
+   [
+    2270,
+    1020.88
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 5.5,
+  "created": "2026-10-29T11:27:12"
+ },
+ {
+  "dataset": "allganize",
+  "target": 1024,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 96.7988
+  },
+  "name": "semantic_p96.7988",
+  "mean": 1020.9,
+  "error": -0.003,
+  "within_tol": true,
+  "chunks": 424,
+  "median": 557.0,
+  "p10": 35,
+  "p90": 2639,
+  "max": 10319,
+  "over_embed_max": 3,
+  "under_20": 0.066,
+  "tries": [
+   [
+    50.0,
+    76.5
+   ],
+   [
+    99.0,
+    2516.63
+   ],
+   [
+    74.5,
+    148.14
+   ],
+   [
+    86.75,
+    279.09
+   ],
+   [
+    92.875,
+    502.16
+   ],
+   [
+    95.9375,
+    832.42
+   ],
+   [
+    97.4688,
+    1261.99
+   ],
+   [
+    96.7031,
+    995.08
+   ],
+   [
+    97.0859,
+    1118.5
+   ],
+   [
+    96.8945,
+    1043.04
+   ],
+   [
+    96.7988,
+    1020.9
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 15.4,
+  "created": "2026-10-29T11:28:09"
+ },
+ {
+  "dataset": "allganize",
+  "target": 1024,
+  "chunker": "semantic_lumber",
+  "params": {
+   "theta": 1744
+  },
+  "name": "lumber_t1744",
+  "mean": 1033.1,
+  "error": 0.0089,
+  "within_tol": true,
+  "chunks": 419,
+  "median": 1113,
+  "p10": 362,
+  "p90": 1634,
+  "max": 1741,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    1024,
+    610.51
+   ],
+   [
+    2560,
+    1438.05
+   ],
+   [
+    1792,
+    1048.07
+   ],
+   [
+    1408,
+    807.56
+   ],
+   [
+    1600,
+    930.87
+   ],
+   [
+    1696,
+    986.0
+   ],
+   [
+    1744,
+    1033.06
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 19.7,
+  "created": "2026-10-29T11:29:28"
+ }
+]
