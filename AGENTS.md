@@ -100,7 +100,7 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 - **평가 지표(2026-10-27 확정, Qu et al. 2025의 문서 → 근거 → 생성 틀)**
   - 크기 규칙(2026-10-29 확정, MoC/Meta-Chunking식 평균 크기 맞추기): ① 개발 질문으로 semantic_lumber의 θ를 고른다 → ② 그 θ의 lumber 데이터셋별 평균 청크 토큰을 목표로 → ③ fixed chunk_size = 목표(bge-m3 토큰), recursive는 chunk_size, semantic은 백분위를 이분 탐색해 평균이 목표와 같게(알고리즘은 그대로), 겹침 모두 0. 결과표에 실제 평균 크기를 함께 적고, LangChain 기본값 그대로의 결과는 참고 줄. 이유: 지표가 상위 k개(F1@5·MRR@10) 기준이라 평균 크기가 다르면 크기 효과가 섞임(최대 크기만 같게 하면 fixed·recursive가 lumber보다 약 1.5배 큼)
   - 검색 범위: 모든 데이터셋을 코퍼스 전체 검색(데이터셋 하나 = 인덱스 하나). GutenQA 책 안 검색(LumberChunker 방식 Recall/DCG@k)은 부록
-  - 문서 검색: Hit@5, MRR@10 (정답 문서의 청크가 처음 나온 순위) · 근거 검색: F1@5(토큰 단위), MRR@10 (근거 문장을 담은 청크가 처음 나온 순위)
+  - 문서 검색: Hit@5, MRR@10 (정답 문서의 청크가 처음 나온 순위, Qu et al.) · 근거 검색: F1@5(bge-m3 토큰 단위 = Chroma 방식, 상위 5 청크의 합집합 기준, 다른 문서 청크는 근거 0), MRR@10 (근거 묶음 하나를 통째로 담은 청크가 처음 나온 순위 = LumberChunker 포함 규칙, 표는 머리 행+행이 한 청크에). R@5·P@5도 저장. 통계(신뢰구간·유의성)는 2026-10-29 사용자 결정으로 보류: 평균 점수만 먼저 낸다(나중에 하면 Koehn 2004 짝지은 부트스트랩 + Miller 2024처럼 문서 단위 재추출, 질문별 점수 파일로 다시 검색 없이 가능)
   - 근거 = 원문 그대로의 문장(evidence.kind = string/sentences, 표는 [머리 행, 행] 묶음 groups). GutenQA Chunk Must Contain, allganize는 정답 쪽 ±1쪽에서 Gemma 5회 중 4회(2026-10-28 완료, 146문제),
     docx는 모든 질문을 QA 생성 구간(block_ids, 어긋나면 support 주변)에서 Gemma 한 번에 5개 생성 + 원래 support 보충(2026-10-28 완료, 422문제;
     support만으로는 추출형도 정답 일부만 담는 경우가 있어서), vectara는 공식 절(Mistral OCR) → 우리 clean_text 범위(12낱말 표지, 안 되면 8낱말, 비교 tests/qa_build/vectara_align.py)
@@ -129,7 +129,7 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 ## 5. 공정한 비교 원칙
 
 - 모든 청커는 같은 깨끗한 텍스트, 같은 임베딩(bge-m3 fp16), 같은 검색기(FAISS 정확 검색), 같은 k, 같은 생성 모델·프롬프트를 쓴다.
-- θ는 **개발 문서**에서만 고르고, 평가는 겹치지 않는 문서로 한다. 통계는 문서 단위 부트스트랩.
+- θ는 **개발 문서**에서만 고르고, 평가는 겹치지 않는 문서로 한다. 통계(문서 단위 부트스트랩)는 보류(2026-10-29).
 - 청크 크기가 결과에 영향을 주므로 평균 청크 토큰과 top-k 총 토큰을 항상 함께 보고한다.
 - 자체 설계 값(근거 논문이 없는 상수)은 그렇다고 명시한다.
 
@@ -144,7 +144,7 @@ srt → 전처리(큐 + 타임스탬프) → 청커별 청킹 → 청크 단위 
 | A2 | **완료(2026-10-17)**: 데이터셋 등록, 전처리 v2 이식, 문장 나누기 도구 결정(A2-3), LongBench 단위(A2-4), clean_text v4 형식(stage2에 합침). 남은 것: LongBench clean_text 형식 |
 | A3 | **완료(2026-10-27)**: 청커 4종(fixed → recursive → semantic → semantic_lumber), 5개 데이터셋 알고리즘 검사(`tests/chunking/four_check.py`). 보류: 문장 안 수식 보호, 문단 단위 기준선 |
 | A4 | 데이터셋 모으기·QA 정리: GutenQA 받기(허락 후)·로더, 추가 텍스트 QA(Natural Questions 후보)·NarrativeQA 역할 결정, vectara 참고문헌 근거 4개 제외, docx 근거 위치(옛 meta_text 기준) → clean_text, allganize 정답 판정(근거 없음, 쪽 번호만), tune/eval 분할 확인 |
-| A5 | `src/rag/` 공용 부품(2026-10-28 구조): datasets.py(문서 = clean_text, manifest corpus_excluded 반영 / 질문 = excluded 아님, split, evidence.spans·groups) → chunks.py(청커 4종, 최대 θ토큰·겹침 0, 청크 저장 data/chunks + 청킹 뒤 원문 위치 start·end를 붙임) → index.py(bge-m3 → FAISS, 데이터셋 하나 = 인덱스 하나, data/index 캐시) → metrics.py(문서 Hit@5·MRR@10, 근거 F1@5·MRR@10, 문서 단위 부트스트랩). 검증은 표본 검수 대신 단위 테스트(가짜 임베딩) + 실행 중 자동 검사(청크 위치 = 청크 글, 수 기록, 어긋나면 멈춤) |
+| A5 | `src/rag/` 공용 부품(2026-10-28 구조): datasets.py(문서 = clean_text, manifest corpus_excluded 반영 / 질문 = excluded 아님, split, evidence.spans·groups) → chunks.py(청커 4종, 최대 θ토큰·겹침 0, 청크 저장 data/chunks + 청킹 뒤 원문 위치 start·end를 붙임) → index.py(bge-m3 → FAISS, 데이터셋 하나 = 인덱스 하나, data/index 캐시) → metrics.py(문서 Hit@5·MRR@10, 근거 F1@5·MRR@10, 부트스트랩은 보류). 검증은 표본 검수 대신 단위 테스트(가짜 임베딩) + 실행 중 자동 검사(청크 위치 = 청크 글, 수 기록, 어긋나면 멈춤) |
 | A6 | ① `scripts/tune.py`: 개발(tune) 질문으로 semantic_lumber θ 후보(예: 256/512/768/1,024, 실행 전 확인)마다 청킹 → 인덱스 → 근거 F1@5로 θ 선택(데이터셋별 또는 통일, 실행 전 결정) → lumber 평균 크기를 목표로 fixed·recursive chunk_size, semantic 백분위를 맞춤 → configs/sizes.json 고정(결과표 검수). ② `scripts/run.py`: 고정 값으로 데이터셋 × 청커 4종(+ 기본값 참고 줄) 청킹 → 인덱스 → 평가(eval 질문) → results/ 결과표. ③ 분석·수정 → (선택) 절제 실험 |
 | A7 | 생성·요약 평가(검색 평가 뒤 세부 결정, 2026-10-28 방향): ① 검색 기반 답변 - 같은 토큰 예산(예: 2,000)의 상위 청크로 Gemma가 답 → 정답 일치(LLM 판정)·충실성, 네 데이터셋 모두. ② 문서 요약(RFP 본 질문) - **vectara**: 초록을 뺀 본문 → 청커별 분할 → 청크마다 Gemma 요약 → 요약을 묶어 다시 요약하기를 하나가 될 때까지(계층 병합, BooookScore) → 최종 요약을 **저자 초록**과 비교(초록 핵심 사실 완전성, ROUGE·BERTScore 보조) + 원문 대비 충실성·병합 일관성. 평가 문서 일부(예: 100편). 보조: docx·allganize는 문서별 QA 정답을 핵심 사실로 정보 보존 비율. 선택: NarrativeQA 원래 줄거리 요약(허락 필요). 같은 Gemma·프롬프트·병합 방식 |
 | B1–B6 | srt: 점검 → 청킹 → 번역 → 재병합·정렬 → 평가 → 실험 (A5 이후 시작) |
