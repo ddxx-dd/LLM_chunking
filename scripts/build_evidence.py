@@ -14,6 +14,7 @@ docx 반영 때 원래 근거(span: start·end·block_ids·text·support)는 evi
 import argparse
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -28,7 +29,35 @@ SCOPE = {"allganize": {"lang": "ko", "paras": lambda doc, r: E.page_paras(doc, r
          # 구간 = evidence.block_ids → clean_text 문단(그 안에 support가 있을 때만), 아니면 support 주변 ±2문단(block_ids가 어긋난 3문제).
          # (추출형도 support가 정답 일부만 담은 경우가 있어 support만 쓰지 않음: tests/qa_build/out/docx_check.md)
          "docx_corpus": {"lang": "en", "paras": lambda doc, r: _docx_window(doc, r), "scope": "QA 생성 구간(block_ids)",
-                         "gemma": lambda r: True, "batch": True}}
+                         "gemma": lambda r: True, "batch": True},
+         # vectara(2026-10-28): 공식 절 → clean_text 범위(NG12 → NG8). 참고문헌 절이 근거면 제외, 범위를 못 찾으면 제외.
+         # 후보가 MAX_CAND를 넘으면 CHUNK개씩 나눠 각각 뽑고 합친다(Gemma 입력 길이 제한)
+         "vectara": {"lang": "en", "paras": lambda doc, r: E.section_paras(doc, _section(r)["text"]), "scope": "공식 절 → clean_text 범위(NG12→NG8)",
+                     "gemma": lambda r: True, "batch": True,
+                     "skip": lambda r: "근거 절이 참고문헌(공식 코퍼스 절 제목)" if E.REF_TITLE.match(_section(r)["text"].lstrip()) else None}}
+MAX_CAND, CHUNK = 150, 120
+NO_REGION = "공식 절을 우리 clean_text에서 찾지 못함(12·8낱말 표지 5개 미만)"
+
+
+def _section(r):
+    return r["evidence"] if r["evidence"].get("kind") == "section_text" else r["evidence"]["source_section"]
+
+
+def _merge(parts):
+    """후보 조각별 extract 결과 → 하나(근거·묶음 번호를 이어 붙임)."""
+    out = {"evidence": [], "groups": [], "added_header": [], "votes": [], "spans": [], "cand_ids": [], "not_located": 0, "runs": [],
+           "dropped_low_votes": {}, "n_candidates": 0, "prompt_chars": 0, "parse_failed": 0, "batch": True, "n_parts": len(parts)}
+    for off, rec in parts:
+        k = len(out["evidence"])
+        out["evidence"] += rec["evidence"]; out["votes"] += rec["votes"]; out["spans"] += rec["spans"]
+        out["groups"] += [[k + j for j in g] for g in rec["groups"]]
+        out["added_header"] += [k + j for j in rec["added_header"]]
+        out["cand_ids"] += [off + j for j in rec["cand_ids"]]
+        out["runs"].append(rec["runs"])
+        out["dropped_low_votes"].update({off + int(j): v for j, v in rec["dropped_low_votes"].items()})
+        for key in ("not_located", "n_candidates", "prompt_chars", "parse_failed"):
+            out[key] += rec[key]
+    return out
 
 
 def _docx_window(doc, r):
@@ -47,7 +76,16 @@ def load_jsonl(p):
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
 
 
-def extract(ds, qids):
+def _widen(doc, paras, k):
+    """후보 문단을 앞뒤 k문단씩 넓힌다(vectara: 수식 근처에서 표지가 끊겨 범위가 절 일부만 잡힌 질문, 2026-10-29)."""
+    if not paras or not k:
+        return paras
+    P = doc["text"].split("\n\n")
+    ids = [i for _, i in paras]
+    return [(P[i], i) for i in range(max(0, min(ids) - k), min(len(P), max(ids) + k + 1))]
+
+
+def extract(ds, qids, widen=0):
     from common.models import load_llm
     qa_path, work, _ = paths(ds)
     R = [r for r in load_jsonl(qa_path) if not r.get("excluded")]
@@ -60,14 +98,26 @@ def extract(ds, qids):
     llm = load_llm() if any(sc["gemma"](r) for r in todo) else None
     for n, r in enumerate(todo):
         doc = json.loads((CLEAN_DIR / ds / f"{r['doc_id']}.json").read_text(encoding="utf-8"))
-        if not sc["gemma"](r):
+        reason = sc.get("skip", lambda r: None)(r)
+        if reason:
+            rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"], "evidence": [], "exclude_reason": reason,
+                   "groups": [], "added_header": [], "votes": [], "spans": [], "not_located": 0, "runs": [], "n_candidates": 0}
+        elif not sc["gemma"](r):
             rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": "support", **E.from_support(doc, r["evidence"]["support"]), "n_candidates": 0}
         else:
-            paras = sc["paras"](doc, r)
+            paras = _widen(doc, sc["paras"](doc, r), widen)
             cand = E.candidates(paras, sc["lang"])
             rng = E.para_ranges(doc["text"], [i for _, i in paras])
-            rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"],
-                   **E.extract(llm, doc["text"], cand, r["question"], r["answer"], sc["lang"], batch=sc["batch"], ranges=rng)}
+            if not paras:
+                rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"], "evidence": [], "exclude_reason": NO_REGION,
+                       "groups": [], "added_header": [], "votes": [], "spans": [], "not_located": 0, "runs": [], "n_candidates": 0}
+            elif len(cand) > MAX_CAND:
+                parts = [(o, E.extract(llm, doc["text"], cand[o:o + CHUNK], r["question"], r["answer"], sc["lang"], batch=sc["batch"], ranges=rng))
+                         for o in range(0, len(cand), CHUNK)]
+                rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"] + (f" + 앞뒤 {widen}문단" if widen else ""), **_merge(parts)}
+            else:
+                rec = {"qid": r["qid"], "doc_id": r["doc_id"], "scope": sc["scope"] + (f" + 앞뒤 {widen}문단" if widen else ""),
+                       **E.extract(llm, doc["text"], cand, r["question"], r["answer"], sc["lang"], batch=sc["batch"], ranges=rng)}
             sup = (r["evidence"].get("support") or r["evidence"].get("source_span", {}).get("support")) if isinstance(r.get("evidence"), dict) else None
             if sup:
                 rec["support_covered"] = E.covers(doc["text"], rec["spans"], sup)
@@ -97,7 +147,7 @@ def review(ds, n_sample=20):
         vs = w["votes"] or [None] * len(w["evidence"])
         out += [f"- ({'support' if v is None else ('support 보충' if v == 0 and w.get('support_added') and i == len(w['evidence']) - 1 else f'{v}/{E.RUNS}')}"
                 f"{', 머리 행 규칙' if i in w['added_header'] else ''}) {t}" for i, (t, v) in enumerate(zip(w["evidence"], vs))]
-        return out + ([f"- 묶음 {w['groups']}"] if w["evidence"] else ["- **근거 없음**"]) + [""]
+        return out + ([f"- 묶음 {w['groups']}"] if w["evidence"] else [f"- **근거 없음** {w.get('exclude_reason', '')}"]) + [""]
     added = [w for w in W if w.get("support_added")]
     retried = [w for w in W if w.get("parse_failed")]
     L += [f"## 원래 support를 보충한 질문 ({len(added)}) - Gemma 근거에 support가 없어 규칙으로 넣음(마지막 줄)", ""]
@@ -108,14 +158,25 @@ def review(ds, n_sample=20):
     L += [f"## 출력 해석 실패를 다시 뽑아 채운 질문 ({len(retried)})", ""]
     for w in retried:
         L += block(w)[:-1] + [f"- 해석 실패 {w['parse_failed']}회차, 해석된 회차별 선택 {w['runs']}", ""]
-    L += [f"## 근거 없음 ({len(none)})", ""]
-    for w in none:
+    L += [f"## 근거 없음 ({len(none)}) - 범위·참고문헌으로 미리 제외한 것 먼저", ""]
+    for w in sorted(none, key=lambda w: not w.get("exclude_reason")):
         L += block(w)
+    parts = [w for w in W if w.get("n_parts", 1) > 1]
+    if parts:
+        L += [f"## 후보가 많아 조각으로 나눠 뽑은 질문 ({len(parts)})", ""]
+        for w in parts:
+            L += block(w)[:-1] + [f"- 조각 {w['n_parts']}개, 후보 {w['n_candidates']}", ""]
+    ref = re.compile(r"^\s*\[\d+\]\s+\S|^\s*[A-Z][A-Za-z\-']+,\s+(?:[A-Z]\.\s*){1,3}(?:,|and|&)|arXiv:\d{4}\.\d{4,5}|\bProc\.\s")
+    reflike = [w for w in W if w["evidence"] and sum(bool(ref.search(e)) for e in w["evidence"]) >= max(1, len(w["evidence"]) / 2)]
+    if reflike:
+        L += [f"## 근거 절반 이상이 참고문헌 항목 모양 ({len(reflike)})", ""]
+        for w in reflike:
+            L += block(w)
     rest = [w for w in W if w["evidence"]]
     tables = [w for w in rest if w["added_header"]]
     pick = random.Random(0).sample(rest, min(n_sample, len(rest)))
     pick += [w for w in tables if w not in pick][:3]
-    pick = [w for w in pick if w not in retried and w not in added]
+    pick = [w for w in pick if w not in retried and w not in added and w.get("n_parts", 1) == 1]
     L += [f"## 무작위 검수 {len(pick)}개(표 질문 포함)", ""]
     for w in pick:
         L += block(w)
@@ -161,9 +222,10 @@ def apply(ds):
             method = w.get("method") or (f"Gemma 샘플링 {E.RUNS}회 중 {E.KEEP}회 이상" + (" (한 번에 5개 생성)" if w.get("batch") else "")
                                          + f", {w['scope']}, 표 머리 행 규칙" + (", support 보충" if w.get("support_added") else ""))
             r["evidence"] = {"kind": "sentences", "text": w["evidence"], "spans": w["spans"], "groups": w["groups"], "added_header": w["added_header"],
-                             "votes": w["votes"], "method": method, **({"source_span": old} if old.get("kind") == "span" else {})}
+                             "votes": w["votes"], "method": method, **({"source_span": old} if old.get("kind") == "span" else {}),
+                             **({"source_section": old} if old.get("kind") == "section_text" else {})}
         else:
-            r["excluded"] = NO_EVIDENCE
+            r["excluded"] = w.get("exclude_reason") or NO_EVIDENCE
     qa_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in R), encoding="utf-8")
     print(f"반영: 근거 {sum(bool(W[r['qid']]['evidence']) for r in use)}, 근거 없어 제외 {sum(not W[r['qid']]['evidence'] for r in use)}", flush=True)
 
@@ -176,9 +238,10 @@ def main():
     ap.add_argument("--review", action="store_true")
     ap.add_argument("--relocate", action="store_true")
     ap.add_argument("--qids", default="")
+    ap.add_argument("--widen", type=int, default=0)
     a = ap.parse_args()
     if a.extract:
-        extract(a.dataset, set(filter(None, a.qids.split(","))))
+        extract(a.dataset, set(filter(None, a.qids.split(","))), a.widen)
     elif a.apply:
         apply(a.dataset)
     elif a.relocate:

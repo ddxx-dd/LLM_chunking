@@ -103,7 +103,8 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
   - 문서 검색: Hit@5, MRR@10 (정답 문서의 청크가 처음 나온 순위) · 근거 검색: F1@5(토큰 단위), MRR@10 (근거 문장을 담은 청크가 처음 나온 순위)
   - 근거 = 원문 그대로의 문장(evidence.kind = string/sentences, 표는 [머리 행, 행] 묶음 groups). GutenQA Chunk Must Contain, allganize는 정답 쪽 ±1쪽에서 Gemma 5회 중 4회(2026-10-28 완료, 146문제),
     docx는 모든 질문을 QA 생성 구간(block_ids, 어긋나면 support 주변)에서 Gemma 한 번에 5개 생성 + 원래 support 보충(2026-10-28 완료, 422문제;
-    support만으로는 추출형도 정답 일부만 담는 경우가 있어서), vectara는 공식 절 → clean_text 정렬 구간에서 Gemma(예정).
+    support만으로는 추출형도 정답 일부만 담는 경우가 있어서), vectara는 공식 절(Mistral OCR) → 우리 clean_text 범위(12낱말 표지, 안 되면 8낱말, 비교 tests/qa_build/vectara_align.py)
+    에서 Gemma(2026-10-29 완료, 2,010문제; 원래 절은 evidence.source_section). 제외 48: 정답 내용이 표시된 절에 없음 37, 범위를 넓혀도 근거 없음 5, 범위 못 찾음 5, 참고문헌 절 1.
     근거 위치 evidence.spans = clean_text 글자 위치(후보 구간 안에서 찾음: 같은 문장이 문서 앞쪽에도 있으면 첫 위치가 틀림). 평가는 이 위치를 그대로 쓴다
   - 검색 코퍼스에서 뺄 문서는 data/manifests/<데이터셋>.json의 corpus_excluded(rag 데이터셋 로더가 반영). allganize: '3._향후_통화신용정책_방향'(다른 파일과 md5 같음).
     allganize 원본 3편은 QA 작성 문서와 다른 파일(source_mismatch)이라 그 질문 16개 제외

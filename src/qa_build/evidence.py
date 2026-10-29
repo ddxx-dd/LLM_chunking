@@ -172,6 +172,63 @@ def locate_in(text, piece, ranges):
     return locate(text, piece), False
 
 
+# vectara: 공식 코퍼스 절(Mistral OCR 마크다운) → 우리 clean_text 범위(2026-10-28 비교 tests/qa_build/vectara_align.py: NG12가 가장 정확,
+# 실패하면 NG8; 99.8%에서 찾음). 낱말 = 영문자 2글자 이상, 공식 절의 $…$ 수식은 뺀다.
+_WORD = re.compile(r"[a-z]{2,}")
+_MATH = re.compile(r"\$\$.*?\$\$|\$[^$]*\$", re.S)
+REF_TITLE = re.compile(r"^#+\s*(references|bibliography|reference list|literature cited|works cited)\b", re.I)
+
+
+_IDX = {}          # 마지막 문서 하나의 (낱말 목록, n별 위치 표). 같은 문서의 질문이 이어지면 다시 만들지 않는다
+
+
+def _doc_index(text, n):
+    key = (hash(text), len(text))
+    if _IDX.get("key") != key:
+        _IDX.clear()
+        _IDX["key"] = key
+        _IDX["ct"] = [(m.group(0), m.start()) for m in _WORD.finditer(text.lower())]
+    if n not in _IDX:
+        pos, words = {}, [w for w, _ in _IDX["ct"]]
+        for i in range(len(words) - n + 1):
+            pos.setdefault(tuple(words[i:i + n]), []).append(i)
+        _IDX[n] = pos
+    return _IDX["ct"], _IDX[n]
+
+
+def _ng_region(sec, ct, n, pos):
+    L = len(sec)
+    if L < n:
+        return None
+    hits = sorted(p for i in range(L - n + 1) for p in pos.get(tuple(sec[i:i + n]), ()))
+    if len(hits) < 5:
+        return None
+    W, best, j = int(1.5 * L) + n, (0, 0, 0), 0
+    for i in range(len(hits)):
+        while hits[i] - hits[j] > W:
+            j += 1
+        if i - j + 1 > best[0]:
+            best = (i - j + 1, j, i)
+    return ct[hits[best[1]]][1], ct[hits[best[2]] + n - 1][1] + 1
+
+
+def section_paras(doc, section_text, ns=(12, 8)):
+    """공식 절 글 → 우리 clean_text에서 그 절에 해당하는 문단 [(글, 문단 번호)], 못 찾으면 []."""
+    text = doc["text"]
+    sec = _WORD.findall(_MATH.sub(" ", section_text.lower()))
+    for n in ns:
+        ct, pos = _doc_index(text, n)
+        g = _ng_region(sec, ct, n, pos)
+        if g:
+            P, pos, out = text.split("\n\n"), 0, []
+            for i, p in enumerate(P):
+                if pos + len(p) > g[0] and pos < g[1]:
+                    out.append((p, i))
+                pos += len(p) + 2
+            return out
+    return []
+
+
 def sample(llm, prompt, seed):
     import torch
     tok, model = llm
