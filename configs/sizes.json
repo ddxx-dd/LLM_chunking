@@ -658,5 +658,101 @@
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "seconds": 19.7,
   "created": "2026-10-29T11:29:28"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 256,
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 1107
+  },
+  "name": "fixed_c1107",
+  "mean": 253.9,
+  "error": -0.0082,
+  "within_tol": true,
+  "chunks": 13323,
+  "median": 248,
+  "p10": 221,
+  "p90": 298,
+  "max": 688,
+  "over_embed_max": 0,
+  "under_20": 0.0011,
+  "tries": [
+   [
+    775,
+    178.61
+   ],
+   [
+    1661,
+    378.27
+   ],
+   [
+    1218,
+    278.9
+   ],
+   [
+    996,
+    228.67
+   ],
+   [
+    1107,
+    253.89
+   ]
+  ],
+  "corpus_hash": "e1865da26b1e1031d24d50886d9b76b03d22dd640009a36bbda88f8124da6cdc",
+  "seconds": 313.8,
+  "created": "2026-10-29T11:59:02"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 512,
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 2270
+  },
+  "name": "fixed_c2270",
+  "mean": 513.2,
+  "error": 0.0023,
+  "within_tol": true,
+  "chunks": 6578,
+  "median": 507.0,
+  "p10": 452,
+  "p90": 602,
+  "max": 1322,
+  "over_embed_max": 0,
+  "under_20": 0.0017,
+  "tries": [
+   [
+    1551,
+    353.79
+   ],
+   [
+    3323,
+    743.3
+   ],
+   [
+    2437,
+    550.28
+   ],
+   [
+    1994,
+    452.56
+   ],
+   [
+    2215,
+    501.94
+   ],
+   [
+    2326,
+    526.06
+   ],
+   [
+    2270,
+    513.2
+   ]
+  ],
+  "corpus_hash": "e1865da26b1e1031d24d50886d9b76b03d22dd640009a36bbda88f8124da6cdc",
+  "seconds": 4008.0,
+  "created": "2026-10-29T13:05:50"
  }
 ]

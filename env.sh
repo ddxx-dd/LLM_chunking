@@ -5,3 +5,4 @@ export HF_HOME=/root/jupyter/LLM_chunking/.home/.cache/huggingface   # 모델 �
 export HF_HUB_OFFLINE=1          # 실험 중 네트워크 접근 차단(재현성·속도). 모델을 새로 받을 때만 0으로
 export TOKENIZERS_PARALLELISM=false
 export PYTHONPATH=/root/jupyter/LLM_chunking/src${PYTHONPATH:+:$PYTHONPATH}
+export PATH=/root/jupyter/LLM_chunking/.home/bin${PATH:+:$PATH}   # claude 실행기(.home을 HOME으로 고정, /root 오염 방지)
