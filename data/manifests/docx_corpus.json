@@ -8252,7 +8252,8 @@
   "footnote_count": 0,
   "docx_total_chars": 93976,
   "origin": "v3_distractor",
-  "expand_role": "qa"
+  "expand_role": "distractor",
+  "expand_note": "QA 문서로 정했으나 생성 질문 6개가 필터에서 모두 탈락 → 방해 문서(2026-11-05)"
  },
  {
   "file": "20890350_223b7676.docx",
@@ -15380,7 +15381,8 @@
   "docx_total_chars": 28489,
   "url": "https://docxcorp.us/documents/08c03901cf8e73729cb99bd44a7030175b3728a81c8a8972a962cc958e801e74.docx",
   "origin": "v4_expand",
-  "expand_role": "distractor"
+  "expand_role": "distractor",
+  "preprocess_excluded": "stage2 G1 깨진 문서 제외 → clean_text 없음(코퍼스에 안 들어감), 2026-11-05"
  },
  {
   "file": "MCKDIE_2912c7b5.docx",
