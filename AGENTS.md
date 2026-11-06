@@ -7,9 +7,10 @@
 긴 문서·자막을 어떻게 청킹하느냐가 **검색·생성(요약) 품질**과 **번역 품질**에 어떤 영향을 주는지 같은 조건에서 비교한다.
 비교 방식(검색 지표·문서 안 검색 과제)은 LumberChunker(Duarte et al., 2024, `papers/` 참고)를 참고한다.
 
-- 비교 대상: LangChain 기준 청커 3종(fixed, recursive, semantic) + 우리가 만드는 `semantic_lumber`(2026-10-27 옛 `advanced_semantic_chunker`를 대신함)
+- 비교 대상: LangChain 기준 청커 3종(fixed, recursive, semantic) + 우리가 만드는 `semantic_lumber`(2026-10-27 옛 `advanced_semantic_chunker`를 대신함) + `semantic_ward`(2026-11-06, 이웃 제약 Ward 병합)
 - **모든 청커는 같은 깨끗한 텍스트를 입력으로 받는다**(3절 입력 규칙). 청커 밖에서 만든 구조 정보(제목 계층·메타데이터)는 쓰지 않는다. semantic_lumber는 텍스트 안의 빈 줄(문단)·줄바꿈만 쓴다(recursive가 쓰는 것과 같은 정보).
 - `semantic_lumber`: LumberChunker 틀(문단을 θ까지 모아 내용이 바뀌는 곳에서 자르고 그 자리부터 다시)에서 LLM 판단을 **bge-m3 코사인 + 크기 균형**으로 바꿨다. 옛 동적 계획법 판(Embed-KCPD, 2026-10-17)은 git 기록에 있다.
+- `semantic_ward`: lumber와 같은 단위·임베딩에서, 이웃한 청크 중 합쳤을 때 흩어짐이 가장 적게 늘어나는 쌍부터 θ 안에서 합친다(아래에서 위로). lumber의 작은 조각(θ/2 미만 35%) 문제를 고치려고 tests에서 cos·rand·edge·ward 병합 순서를 비교한 뒤 ward를 골랐다(`tests/chunking/cosine_merge.py`).
 
 ## 2. 반드시 지킬 것
 
@@ -30,6 +31,7 @@
 | `recursive` | LangChain `RecursiveCharacterTextSplitter` | chunk size |
 | `semantic` | LangChain `SemanticChunker`(`langchain_experimental`) | 경계 백분위 |
 | `semantic_lumber` | 우리 구현 | θ(그룹 상한, 기본 700토큰), α(크기 균형 세기, 기본 0.5) |
+| `semantic_ward` | 우리 구현(이웃 제약 Ward + 크기 상한) | θ(청크 상한, 기본 700토큰) |
 
 - `header`(MarkdownHeaderTextSplitter)는 **제외**한다(2026-10-12): 제목 인식 품질이 고르지 않고(vectara 계층 오류, allganize는 모든 제목이 같은 수준, docx 소제목이 문단으로 들어감) LongBench에는 제목이 없다. 구조 기반 청킹과의 비교가 빠진다는 점은 한계로 적는다.
 - LumberChunker처럼 문단 단위 기준선(문단 하나 = 청크 하나)을 추가할지는 A3에서 정한다.
@@ -85,6 +87,26 @@ docx에만 + 보호 조건, v5 목차 문단도 보호 조건으로 지움(원�
 | 검증 | 표본 128편(vectara 60·docx 30·allganize 15·HotpotQA 20(이후 삭제)·NarrativeQA 3): 원문 보존, θ 초과 청크는 단위 하나짜리뿐, 거대 문단 없는 문서는 시험판과 청크가 같음(`tests/chunking/lumber_units.py`, `out/lumber_units.md`) |
 | 옛 판 | 동적 계획법 판(KCPD + 문단 보너스 + β 이분 탐색, HotpotQA 패시지 경계 재현율 0.75)은 2026-10-27 교체. 검색 비교(`tests/chunking/lumber_vs_recursive.md`)는 코사인 lumber 판으로 진행해 왔다 |
 | 한계 | NarrativeQA 접힌 줄 다음 줄이 대문자로 시작하면 거대 문단을 줄로 나눌 때 문장 가운데서 끊길 수 있음(표본 1곳), 보호된 참고문헌 거대 문단은 띄어 쓴 머리글자('P .')에서 문장이 갈릴 수 있음 |
+
+### `semantic_ward` (`src/chunking/semantic_ward.py`, 2026-11-06)
+
+```
+단위      semantic_lumber.make_units 그대로(문단, θ 넘는 문단은 줄 → 문장, 표·수식 문단은 한 단위), 단위마다 bge-m3(길이 1)
+시작      단위 하나 = 청크 하나
+병합      이웃한 두 청크 A, B 중 ΔE(A,B) = m_A·m_B/(m_A+m_B)·‖μ_A − μ_B‖² 가 가장 작은 쌍부터 합침
+          (m = 토큰 수, μ = 단위 벡터의 토큰 가중 평균; 최소 힙, 합친 뒤 양옆 쌍만 다시 계산, 동점은 왼쪽 먼저)
+멈춤      합치면 θ를 넘는 쌍은 영영 합치지 않음, 합칠 쌍이 없으면 끝 → 이웃 두 청크를 합치면 반드시 θ 초과(check_maximal), 크기 대체로 θ/2~θ
+청크 글   원문을 단위 시작 위치에서 잘라 낸 부분(lumber와 같음)
+```
+
+| 요소 | 결정 |
+|---|---|
+| 출처(같은 점) | 병합 기준 = Ward(1963) 최소 분산(식은 Murtagh & Legendre 2014의 식 (1)(2)), 이웃만 합치기 = CONISS(Grimm 1987)·adjclust(Ambroise et al. 2019) Algorithm 1, 힙 = adjclust. 문단을 이웃끼리 합쳐 글을 나누는 생각 = Yaari(1997, 코사인 = 우리 cos 판) |
+| 우리가 바꾼 점 | ① 관측 무게 = 토큰 수(Murtagh & Legendre가 정리한 질량 mᵢ 일반형, 원형 CONISS는 1) ② 트리를 끝까지 만들어 자르는(broken stick·slope heuristic, Yaari notch·cliff) 대신 **θ 넘는 병합 금지 + 합칠 쌍이 없으면 멈춤**(RAG 청크 크기 상한, 다른 청커와 같은 손잡이 하나로 평균 크기 맞춤). 이웃 제약에서 생길 수 있는 역전은 높이로 자르지 않으므로 상관없음 |
+| RAG 선행 연구와 차이(2026-11-06 확인) | Qu et al. 2025(군집 청커): single-linkage, 떨어진 문장도 묶음(위치 벌점 λ), 최대 크기 + 거리 임계값 0.5. Chroma ClusterSemanticChunker(2024): 청크 안 유사도 합 최대의 동적 계획법 + 최대 크기. 우리 판을 그대로 제안한 RAG 논문은 찾지 못했다(검색 한계 있음). 보고서에는 "새 알고리즘이 아니라 알려진 이웃 제약 Ward를 RAG에 맞게 고침, 기여는 같은 크기 조건의 병합 기준 비교"로 적는다(사용자 결정 (가)) |
+| θ | 기본 700토큰. 실험에서는 lumber처럼 목표 평균 크기에 맞춰 이분 탐색(처음 범위 목표의 1~2.5배, 평균 ≈ 0.73θ) |
+| 검증 | 단위 테스트 6개(`tests/test_chunking.py` TestSemanticWard: 주제 경계, 작은 조각 흡수(크기 가중), 원문 보존, θ 상한·연속·최대성, tests판과 무작위 200개 일치, 큰 표), 일부러 망가뜨린 3가지(크기 가중·θ 상한·순서) 모두 잡음. 실제 문서 285편 × θ 3개에서 tests판과 청크가 완전히 같음(`tests/chunking/ward_src_check.py`, `out/ward_src_check.md`) |
+| tests 실험 결과(평균 512, 옛 docx 294편) | 근거 MRR@10 docx 0.776(lumber 0.762, recursive 0.736), GutenQA 0.596(0.595, 0.571), F1·문서 MRR은 recursive 수준. vectara는 중단으로 미측정 → 실험 1에서 다시 |
 
 ## 4. 파이프라인
 
@@ -169,6 +191,7 @@ src/
     recursive.py                  LangChain RecursiveCharacterTextSplitter 기본 그대로(글자 수)
     semantic.py                   LangChain SemanticChunker 기본 그대로, 문장 분리만 sentences.split_text
     semantic_lumber.py            LumberChunker 틀 + 코사인·크기 균형 자르기(θ 700, α 0.5), θ 넘는 문단은 줄 → 문장 단위, 크기는 bge-m3 토큰
+    semantic_ward.py              이웃 제약 Ward 병합(θ 상한, 무게 = 토큰), 단위는 semantic_lumber.make_units
     embeddings.py                 bge-m3 encode, LangChain Embeddings 감싸기
     sizectl/                      srt 원본 min/max 엔진 → 단위 번호 범위 (옛 코드 이식, 수정 없이)
 

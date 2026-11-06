@@ -1,4 +1,4 @@
-"""chunking: 문장 분리와 청커 4종(fixed, recursive, semantic, semantic_lumber; 모델 없이 가짜 임베딩으로 돈다)."""
+"""chunking: 문장 분리와 청커 5종(fixed, recursive, semantic, semantic_lumber, semantic_ward; 모델 없이 가짜 임베딩으로 돈다)."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chunking import fixed, recursive, semantic, semantic_lumber  # noqa: E402
+from chunking import fixed, recursive, semantic, semantic_lumber, semantic_ward  # noqa: E402
 from chunking.sentences import split_text, split_units  # noqa: E402
 
 NS = lambda t: "".join(t.split())
@@ -122,6 +122,66 @@ class TestSemanticLumber(unittest.TestCase):
         self.assertIn(table, units)
         self.assertIn(table, chunks)                                         # θ를 넘는 표는 혼자 청크
         self.assertTrue(any(c.startswith("$$") and c.endswith("$$") for c in chunks))
+
+
+class TestSemanticWard(unittest.TestCase):
+    PARAS = TestSemanticLumber.PARAS
+
+    def run_(self, text, theta=30):
+        return semantic_ward.chunk(text, fake_encode, count_words, theta=theta, return_ranges=True)
+
+    def test_cuts_at_topic_change(self):
+        chunks, units, ranges = self.run_("\n\n".join(self.PARAS))
+        self.assertEqual(ranges, [(0, 4), (4, 7)])                          # 같은 주제끼리 먼저 합쳐지고, 둘을 합치면 θ 초과
+        self.assertEqual(chunks[0], "\n\n".join(self.PARAS[:4]))
+
+    def test_ward_absorbs_small_unlike_fragment(self):
+        """작은 조각(1토큰)이 큰 청크(8) 옆에 있으면, 더 비슷한 큰 쌍(8+4)보다 작은 조각을 먼저 흡수한다(크기 가중 = Ward의 성질).
+        코사인만 보면 (1, 2)가 더 비슷하다(cos 0.5 > 0)."""
+        emb = np.array([[0.0, 1.0], [1.0, 0.0], [0.5, -np.sqrt(3) / 2]])
+        # ΔE(0,1) = 1·8/9 · 2 = 1.78,  ΔE(1,2) = 8·4/12 · 1 = 2.67 → (0,1) 먼저. 그 뒤 (0..1)+(2)는 13 > θ 12
+        self.assertEqual(semantic_ward.merge_ranges([1, 8, 4], emb, theta=12), [(0, 2), (2, 3)])
+        emb2 = emb.copy()
+        emb2[2] = [np.cos(np.pi / 6), -np.sin(np.pi / 6)]                  # 오른쪽이 훨씬 비슷하면(cos 0.87, ΔE 0.71) 그쪽을 합친다
+        self.assertEqual(semantic_ward.merge_ranges([1, 8, 4], emb2, theta=12), [(0, 1), (1, 3)])
+
+    def test_text_is_original_slice(self):
+        text = "Pets\nThe cat is a pet.  A dog\nis a pet too.\n\n\nThe stock market fell today.Stock price moves daily."
+        chunks, _, _ = self.run_(text, theta=8)
+        self.assertTrue(all(c in text for c in chunks))
+        self.assertEqual(NS("".join(chunks)), NS(text))
+
+    def test_theta_cap_contiguous_and_maximal(self):
+        chunks, units, ranges = self.run_("\n\n".join(self.PARAS * 3), theta=12)
+        toks = count_words(units)
+        self.assertTrue(all(sum(toks[i:j]) <= 12 or j - i == 1 for i, j in ranges))
+        self.assertEqual([i for i, _ in ranges][1:], [j for _, j in ranges][:-1])
+        self.assertEqual((ranges[0][0], ranges[-1][1]), (0, len(units)))
+        semantic_ward.check_maximal(toks, ranges, 12)                      # 더 합칠 수 있는 이웃이 없다
+        self.assertGreater(len(ranges), 1)
+        with self.assertRaises(AssertionError):                             # θ가 아주 크면 이웃을 더 합칠 수 있으므로 검사에 걸려야 한다
+            semantic_ward.check_maximal(toks, ranges, 10 ** 6)
+
+    def test_same_as_tests_version_and_deterministic(self):
+        """tests/chunking/cosine_merge.py의 ward 판(실험에 쓴 코드)과 같은 범위를 낸다(무작위 입력 200개)."""
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "chunking"))
+        import cosine_merge as CM
+        rng = np.random.default_rng(0)
+        for _ in range(200):
+            n = int(rng.integers(1, 40))
+            toks = rng.integers(1, 60, n).tolist()
+            emb = rng.normal(size=(n, 6))
+            emb /= np.linalg.norm(emb, axis=1, keepdims=True)
+            theta = int(rng.integers(20, 200))
+            got = semantic_ward.merge_ranges(toks, emb, theta)
+            self.assertEqual(got, CM.merge_ranges(toks, emb, theta, "ward"))
+            self.assertEqual(got, semantic_ward.merge_ranges(toks, emb, theta))
+
+    def test_big_table_kept_whole_and_empty(self):
+        table = "Table 1\n| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
+        chunks, units, _ = self.run_("The cat is a pet.\n\n" + table + "\n\nThe market price rose.", theta=15)
+        self.assertIn(table, chunks)
+        self.assertEqual(semantic_ward.chunk("", fake_encode, count_words), [])
 
 
 if __name__ == "__main__":

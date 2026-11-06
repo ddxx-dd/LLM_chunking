@@ -1,7 +1,7 @@
 """실험 1 크기 맞추기: 데이터셋마다 네 청커의 평균 청크 크기를 목표(256·512·1,024 bge-m3 토큰)에 맞추고 최종 청크를 저장한다.
 
   source env.sh && .venv311/bin/python -W ignore scripts/tune.py --dataset allganize
-  옵션: --targets 256,512,1024  --chunkers fixed,recursive,semantic,semantic_lumber
+  옵션: --targets 256,512,1024  --chunkers fixed,recursive,semantic,semantic_lumber,semantic_ward
 
 결과: configs/sizes.json(데이터셋 × 목표 × 청커 → 손잡이 값·실제 평균·분포·시도 기록, git 추적), data/chunks/<데이터셋>/<설정>.jsonl
 이미 맞춘 것(같은 코퍼스)은 건너뛴다. 질문은 쓰지 않는다. 다음 단계: scripts/run.py
@@ -46,7 +46,7 @@ def main():
     todo = [(c, t) for c in chunkers for t in targets
             if not ((r := T.find(ds.name, t, c)) and r["corpus_hash"] == C.corpus_hash(ds.docs) and C.paths(ds.name, r["name"])[1].exists())]
     encode, sem = None, None
-    if any(c in ("semantic", "semantic_lumber") for c, _ in todo):
+    if any(c in C.NEEDS_ENCODE for c, _ in todo):
         from common.models import load_embedder, make_encode
         from rag import index as I
         base = make_encode(load_embedder())

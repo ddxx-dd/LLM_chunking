@@ -92,7 +92,7 @@ class TestFit(unittest.TestCase):
                 self.assertAlmostEqual(np.mean(saved), r["mean"], places=1)
                 self.assertTrue(r["within_tol"], r)
                 self.assertEqual(C.meta("x", r["name"], self.root / "c")["params"][T.KNOB[c]], r["params"][T.KNOB[c]])
-        self.assertEqual(len(T.load_sizes(self.sizes)), 4)
+        self.assertEqual(len(T.load_sizes(self.sizes)), len(T.CHUNKERS))
 
     def test_skip_and_rerun_on_corpus_change(self):
         r1 = self.fit("recursive", 60)

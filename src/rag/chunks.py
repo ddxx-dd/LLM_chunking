@@ -41,11 +41,12 @@ SPECS = {
     "recursive": {"chunk_size": None, "chunk_overlap": 0},
     "semantic": {"percentile": 95, "buffer_size": 1},
     "semantic_lumber": {"theta": 700, "alpha": 0.5},
+    "semantic_ward": {"theta": 700},
 }
-SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber"}
+SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward"}
 ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a"}
 SEP_NAME = {"": "char", "\n\n": "para", "\n": "line", " ": "space"}
-NEEDS_ENCODE = ("semantic", "semantic_lumber")
+NEEDS_ENCODE = ("semantic", "semantic_lumber", "semantic_ward")
 # LangChain 기본값 그대로(참고 줄): CharacterTextSplitter·RecursiveCharacterTextSplitter 4,000자 / 겹침 200, CharacterTextSplitter 구분자 '\n\n'
 LANGCHAIN_DEFAULTS = {
     "fixed": {"chunk_size": 4000, "chunk_overlap": 200, "separator": "\n\n"},
@@ -100,7 +101,7 @@ def overlapping(chunker, params):
 # ---------- 청커 부르기 ----------
 
 def split_doc(text, chunker, params, lang, encode=None, count=None):
-    """청커 4종을 같은 모양으로 부른다 → 청크 글 목록(청커가 낸 그대로)."""
+    """청커 5종을 같은 모양으로 부른다 → 청크 글 목록(청커가 낸 그대로)."""
     p = full_params(chunker, params)
     if chunker == "fixed":
         from chunking import fixed
@@ -113,9 +114,12 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
     if chunker == "semantic":
         from chunking import semantic
         return semantic.chunk(text, encode, lang, "percentile", p["percentile"], p["buffer_size"])
-    from chunking import semantic_lumber
     if count is None:
-        raise ValueError("semantic_lumber: count(토큰 세기 함수)가 필요함")
+        raise ValueError(f"{chunker}: count(토큰 세기 함수)가 필요함")
+    if chunker == "semantic_ward":
+        from chunking import semantic_ward
+        return semantic_ward.chunk(text, encode, count, lang, p["theta"])
+    from chunking import semantic_lumber
     return semantic_lumber.chunk(text, encode, count, lang, p["theta"], p["alpha"])
 
 
