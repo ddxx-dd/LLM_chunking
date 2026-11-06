@@ -67,11 +67,18 @@ def embed(texts, encode, batch=BATCH, log=None):
 
     def run(ids):
         nonlocal splits
+        oom = False
         try:
             vs = np.asarray(encode([texts[i] for i in ids]), dtype=np.float32)
         except Exception as e:                     # noqa: BLE001 - OOM만 처리하고 나머지는 다시 던진다
             if not _is_oom(e) or len(ids) == 1:
                 raise
+            oom = True
+        if oom:
+            # except 블록 밖에서 다시 시도한다: 예외(와 그 traceback이 붙잡은 GPU 텐서)가 살아 있으면 메모리가 풀리지 않아
+            # 나눈 배치도 계속 OOM이 난다(2026-11-03 실측: 배치 256 → 23.5GB에서 멈춤)
+            import gc
+            gc.collect()
             _free_gpu()
             splits += 1
             if log:
