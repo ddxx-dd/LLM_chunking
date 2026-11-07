@@ -12,6 +12,20 @@
 - `semantic_lumber`: LumberChunker 틀(문단을 θ까지 모아 내용이 바뀌는 곳에서 자르고 그 자리부터 다시)에서 LLM 판단을 **bge-m3 코사인 + 크기 균형**으로 바꿨다. 옛 동적 계획법 판(Embed-KCPD, 2026-10-17)은 git 기록에 있다.
 - `semantic_ward`: lumber와 같은 단위·임베딩에서, 이웃한 청크 중 합쳤을 때 흩어짐이 가장 적게 늘어나는 쌍부터 θ 안에서 합친다(아래에서 위로). lumber의 작은 조각(θ/2 미만 35%) 문제를 고치려고 tests에서 cos·rand·edge·ward 병합 순서를 비교한 뒤 ward를 골랐다(`tests/chunking/cosine_merge.py`).
 
+## 1-1. 연구 계획 (2026-11-07 확정, 사용자 결정)
+
+주제: **이웃 제약 Ward 병합 기반 RAG 청킹 - 크기를 통제한 검색·생성 평가**. 제안 방법은 `semantic_ward`, 크기 통제는 공정 비교를 위한 평가 방식.
+설계는 관련 논문(Chroma 2024, Qu et al. 2025, LumberChunker 2024, Meta-Chunking, 청킹 비교 2026)의 관행을 따르고, 추가 검증 단계는 덧붙이지 않는다.
+
+- RQ1 검색: Ward vs fixed·recursive·semantic(LangChain)·**paragraph**(문단을 θ까지 담기, 의미 없음)·**LumberChunker**(원 방식, 판단 모델 Gemma)
+- RQ2 원인: 크기 분포, 병합 순서 어블레이션(cos·rand·edge·ward, `tests/chunking/cosine_merge.py`), paragraph 대비(의미를 쓴 효과), 청킹 비용
+- RQ3 생성: 크기 512, 상위 청크를 토큰 2,048까지 넣고 Gemma 답변, 데이터셋당 평가 질문 500개(allganize 전체). 참고 조건: 문맥 없음, 문서 통째로(들어가는 데이터셋만). 지표: 토큰 F1·ROUGE-L·BERTScore·LLM 판정 1~5점(Meta-Chunking·Qu·2026 비교와 같은 방식). RAGAS는 쓰지 않음
+- 크기 격자 **128 / 256 / 512 / 1,024**(평균 ±1%, LumberChunker는 LLM 비용 때문에 512만). 청커별 최적값 튜닝(옛 실험 2)은 하지 않고 크기 4개 결과를 모두 보여 준다
+- 데이터셋 4개(allganize, vectara, docx 847편, GutenQA), bge-m3·FAISS, 통계는 문서 단위 짝지은 부트스트랩
+- 본 표에서 뺀 것: 옛 `semantic_lumber`(LLM 대신 코사인을 쓴 우리 변형, 어블레이션으로만), 명제 청킹(원문을 다시 써서 위치 채점 불가), late chunking·Sequential HAC(사용자 결정으로 추가 안 함)
+- Ward 출처: 식 = Ward(1963)·Murtagh & Legendre(2014)의 질량 일반형, 이웃 제약 = CONISS·adjclust. 우리가 바꾼 것 = 무게를 토큰 수로, 크기 상한으로 멈춤. 이웃 제약 single linkage 청커(2026 비교의 Sequential HAC, 임계값 0.3, 크기 제한 없음)는 있으나 Ward 기준·크기 상한 판은 찾지 못함
+- 순서: paragraph + 크기 128 → LumberChunker(512) → 검색 정리·분석 → 생성 평가 → 정리(단계마다 사용자와 논의)
+
 ## 2. 반드시 지킬 것
 
 1. **가상환경 `.venv311` 안에서만** 실행한다. 서버 전역 환경(시스템 파이썬, 전역 pip, 시스템 서비스)은 건드리지 않는다.
@@ -260,7 +274,7 @@ source env.sh                                   # HF 캐시·PYTHONPATH 고정, 
 - semantic_lumber의 데이터셋별 θ·α(개발 문서)
 - 문장 분리에서 문장 안 수식(`$$ … $$`) 보호(2026-10-27 보류: vectara 수식 든 문단의 약 22%에서 수식 안이 갈림. `$$` 밖 수식(글자 층으로 바꾼 수식, 문장 속 기호)은 표시가 없어 보호 불가)
 - 청크 초반 오판으로 생기는 작은 청크 대책(필요할 때)
-- 기준 청커의 크기 값(공통 기본값으로 둘지, 같은 튜닝 예산을 줄지), 문단 단위 기준선 추가 여부(A3)
+- (2026-11-07 결정됨: 크기는 평균을 맞추는 격자 128~1,024, 문단 단위 기준선 paragraph 추가 - 1-1절)
 - 제목처럼 보이는 짧은 줄까지 붙일지(2안, A2-2 통계 후), 문장 나누기 도구(A2-3 검증 후)
 - pdf 재변환 대조와 cuDNN 수리(A2-5, 가상환경 변경 허락 필요)
 - NarrativeQA 역할(검색 보조 / 요약 평가용), GutenQA 다운로드(허락 후)·책 단위 개발/평가 분할, 검색 범위(코퍼스 전체 / 문서 안)
