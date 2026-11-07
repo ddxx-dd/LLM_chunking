@@ -42,8 +42,9 @@ SPECS = {
     "semantic": {"percentile": 95, "buffer_size": 1},
     "semantic_lumber": {"theta": 700, "alpha": 0.5},
     "semantic_ward": {"theta": 700},
+    "paragraph": {"theta": 700},
 }
-SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward"}
+SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward", "paragraph": "para"}
 ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a"}
 SEP_NAME = {"": "char", "\n\n": "para", "\n": "line", " ": "space"}
 NEEDS_ENCODE = ("semantic", "semantic_lumber", "semantic_ward")
@@ -101,7 +102,7 @@ def overlapping(chunker, params):
 # ---------- 청커 부르기 ----------
 
 def split_doc(text, chunker, params, lang, encode=None, count=None):
-    """청커 5종을 같은 모양으로 부른다 → 청크 글 목록(청커가 낸 그대로)."""
+    """청커 6종을 같은 모양으로 부른다 → 청크 글 목록(청커가 낸 그대로)."""
     p = full_params(chunker, params)
     if chunker == "fixed":
         from chunking import fixed
@@ -109,6 +110,11 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
     if chunker == "recursive":
         from chunking import recursive
         return recursive.chunk(text, p["chunk_size"], p["chunk_overlap"])
+    if chunker == "paragraph":
+        from chunking import paragraph
+        if count is None:
+            raise ValueError("paragraph: count(토큰 세기 함수)가 필요함")
+        return paragraph.chunk(text, count, lang, p["theta"])
     if encode is None:
         raise ValueError(f"{chunker}: encode(임베딩 함수)가 필요함")
     if chunker == "semantic":

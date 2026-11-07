@@ -1,4 +1,4 @@
-"""chunking: 문장 분리와 청커 5종(fixed, recursive, semantic, semantic_lumber, semantic_ward; 모델 없이 가짜 임베딩으로 돈다)."""
+"""chunking: 문장 분리와 청커 6종(fixed, recursive, semantic, semantic_lumber, semantic_ward, paragraph; 모델 없이 가짜 임베딩으로 돈다)."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chunking import fixed, recursive, semantic, semantic_lumber, semantic_ward  # noqa: E402
+from chunking import fixed, paragraph, recursive, semantic, semantic_lumber, semantic_ward  # noqa: E402
 from chunking.sentences import split_text, split_units  # noqa: E402
 
 NS = lambda t: "".join(t.split())
@@ -182,6 +182,42 @@ class TestSemanticWard(unittest.TestCase):
         chunks, units, _ = self.run_("The cat is a pet.\n\n" + table + "\n\nThe market price rose.", theta=15)
         self.assertIn(table, chunks)
         self.assertEqual(semantic_ward.chunk("", fake_encode, count_words), [])
+
+
+class TestParagraph(unittest.TestCase):
+    PARAS = TestSemanticLumber.PARAS
+
+    def run_(self, text, theta=12):
+        return paragraph.chunk(text, count_words, theta=theta, return_ranges=True)
+
+    def test_greedy_pack_within_theta(self):
+        self.assertEqual(paragraph.pack_ranges([5, 6, 5, 4, 5], 12), [(0, 2), (2, 4), (4, 5)])
+        self.assertEqual(paragraph.pack_ranges([20, 3, 3], 12), [(0, 1), (1, 3)])          # θ 넘는 단위는 혼자
+        self.assertEqual(paragraph.pack_ranges([], 12), [])
+        self.assertEqual(paragraph.pack_ranges([6, 6, 3], 12), [(0, 2), (2, 3)])            # 합이 정확히 θ면 같은 청크
+
+    def test_full_and_maximal(self):
+        chunks, units, ranges = self.run_("\n\n".join(self.PARAS * 3))
+        toks = count_words(units)
+        self.assertTrue(all(sum(toks[i:j]) <= 12 or j - i == 1 for i, j in ranges))
+        for (i, j), (k, _) in zip(ranges, ranges[1:]):                 # 다음 단위를 더하면 θ를 넘었기 때문에 잘렸다
+            self.assertGreater(sum(toks[i:j]) + toks[k], 12)
+        self.assertEqual((ranges[0][0], ranges[-1][1]), (0, len(units)))
+
+    def test_text_is_original_slice_and_same_units_as_ward(self):
+        text = "Pets\nThe cat is a pet.  A dog\nis a pet too.\n\n\nThe stock market fell today.Stock price moves daily."
+        chunks, units, _ = self.run_(text, theta=8)
+        self.assertTrue(all(c in text for c in chunks))
+        self.assertEqual(NS("".join(chunks)), NS(text))
+        _, ward_units, _ = semantic_ward.chunk(text, fake_encode, count_words, theta=8, return_ranges=True)
+        self.assertEqual(units, ward_units)
+
+    def test_ignores_meaning(self):
+        """주제가 바뀌어도 크기로만 자른다(임베딩을 쓰지 않음): 의미 청커는 주제 경계(4)에서 자르는 글을 θ로만 자른다."""
+        _, _, ranges = self.run_("\n\n".join(self.PARAS), theta=30)
+        self.assertEqual(ranges, [(0, 6), (6, 7)])                      # 단어 수 5,6,5,4,5,4,5 → 누적 29까지 θ 안, 주제 경계(4)는 무시
+        _, _, ward_ranges = semantic_ward.chunk("\n\n".join(self.PARAS), fake_encode, count_words, theta=30, return_ranges=True)
+        self.assertEqual(ward_ranges, [(0, 4), (4, 7)])                 # 같은 θ에서 Ward는 주제 경계에서 자른다
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
   rec = T.fit(ds, "lumber_t", 512, encode, count)        # 손잡이 탐색 → chunks.build → configs/sizes.json 한 줄
 
 알고리즘은 건드리지 않는다. 바꾸는 것은 각 청커가 원래 받는 설정값 하나(데이터셋 안 모든 문서에 같은 값)뿐이다.
-  fixed·recursive chunk_size(글자) / semantic 백분위(LangChain breakpoint_threshold_amount) / semantic_lumber θ(α 0.5 고정) / semantic_ward θ
+  fixed·recursive chunk_size(글자) / semantic 백분위(LangChain breakpoint_threshold_amount) / semantic_lumber θ(α 0.5 고정) / semantic_ward θ / paragraph θ
 평균 = 데이터셋 전체 문서 청크의 bge-m3 토큰 평균(rag.chunks와 같은 셈: 청커가 낸 청크 글의 토큰 수). 질문은 쓰지 않는다.
 탐색: 손잡이를 키우면 평균이 커진다(allganize 확인, tests/rag/out/size_match_allganize.md). 범위 양 끝을 먼저 재서 목표를 감싸지 못하면
   범위를 넓히고, 이분 탐색 → 목표 ±1%면 멈춤, 시도한 값 중 목표에 가장 가까운 값을 고른다(±2% 밖이면 기록에 within_tol=false).
@@ -24,9 +24,9 @@ from common.config import CHUNKS_DIR, ROOT
 from rag import chunks as C
 
 SIZES_FILE = ROOT / "configs" / "sizes.json"
-TARGETS = (256, 512, 1024)
-CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward")
-KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "theta"}
+TARGETS = (128, 256, 512, 1024)
+CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward", "paragraph")
+KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "theta", "paragraph": "theta"}
 STOP, TOL = 0.01, 0.02
 MAX_ITER = 30
 
@@ -133,7 +133,8 @@ def bracket(chunker, target, tpc):
             "recursive": (int(est * 0.9), int(est * 2.5), True, 50, 400000),
             "semantic": (50.0, 99.0, False, 0.0, 100.0),
             "semantic_lumber": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
-            "semantic_ward": (int(target * 1.0), int(target * 2.5), True, 32, 50000)}[chunker]
+            "semantic_ward": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
+            "paragraph": (int(target * 1.0), int(target * 2.5), True, 32, 50000)}[chunker]
 
 
 # ---------- 기록 ----------
