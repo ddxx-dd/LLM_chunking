@@ -27,6 +27,7 @@ SIZES_FILE = ROOT / "configs" / "sizes.json"
 TARGETS = (128, 256, 512, 1024)
 CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward", "paragraph")
 KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "theta", "paragraph": "theta"}
+EXTRA = {"semantic_ward": {"protect": 0}, "paragraph": {"protect": 0}}   # 2026-11-07 본 실험: 표·수식 보호 없음(옛 보호판은 results/retrieval/ablation_protect/)
 STOP, TOL = 0.01, 0.02
 MAX_ITER = 30
 
@@ -79,7 +80,7 @@ class Meter:
         self.seen = {}
 
     def params(self, v):
-        return {KNOB[self.chunker]: v}
+        return {KNOB[self.chunker]: v, **EXTRA.get(self.chunker, {})}
 
     def tokens(self, v):
         if v not in self.seen:
@@ -151,7 +152,7 @@ def save_record(rec, path=SIZES_FILE):
     p.parent.mkdir(parents=True, exist_ok=True)
     with locked(p):
         data = [r for r in load_sizes(p) if (r["dataset"], r["target"], r["chunker"]) != (rec["dataset"], rec["target"], rec["chunker"])] + [rec]
-        data.sort(key=lambda r: (r["dataset"], r["target"], CHUNKERS.index(r["chunker"])))
+        data.sort(key=lambda r: (r["dataset"], r["target"], CHUNKERS.index(r["chunker"]) if r["chunker"] in CHUNKERS else len(CHUNKERS)))   # lumberchunker는 이분 탐색 대상이 아니라 목록 밖
         tmp = p.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(p)
@@ -174,10 +175,17 @@ def fit(ds, chunker, target, meter, tpc, chunks_root=CHUNKS_DIR, sizes_path=SIZE
     v, m, tries = search(meter.mean, lo, hi, target, integer, lo_min, hi_max, log)
     params = meter.params(v)
     name = C.build(ds, chunker, params, encode=meter.encode, count=meter.count, root=chunks_root, log_every=0)
-    meta = C.meta(ds.name, name, chunks_root)
     saved = [r["n_tokens"] for r in C.load_chunks(ds, name, root=chunks_root)]
     if sorted(saved) != sorted(meter.tokens(v)):
         raise TuneError(f"{ds.name}/{name}: 저장된 청크의 토큰 분포가 탐색 때와 다름(탐색 평균 {m:.2f}, 저장 평균 {st.mean(saved):.2f})")
+    return record(ds, chunker, target, params, name, tries, t0, chunks_root, sizes_path, log)
+
+
+def record(ds, chunker, target, params, name, tries, t0, chunks_root=CHUNKS_DIR, sizes_path=SIZES_FILE, log=print):
+    """저장된 청크(chunks.build)로 sizes.json 한 줄을 만든다. fit과 scripts/lumberchunker_run.py(LLM이라 이분 탐색 대신 보정 한 번)가 함께 쓴다."""
+    chash = C.corpus_hash(ds.docs)
+    meta = C.meta(ds.name, name, chunks_root)
+    saved = [r["n_tokens"] for r in C.load_chunks(ds, name, root=chunks_root)]
     s = meta["summary"]
     rec = {"dataset": ds.name, "target": target, "chunker": chunker, "params": params, "name": name,
            "mean": s["tokens_mean"], "error": round((s["tokens_mean"] - target) / target, 4), "within_tol": abs(s["tokens_mean"] - target) <= TOL * target,

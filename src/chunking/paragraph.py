@@ -25,9 +25,9 @@ def pack_ranges(tokens, theta=THETA):
     return out
 
 
-def chunk(text, count_tokens, lang="en", theta=THETA, return_ranges=False):
+def chunk(text, count_tokens, lang="en", theta=THETA, return_ranges=False, protect=True):
     """텍스트 → 청크 문자열 목록. count_tokens: 글 목록 → 토큰 수 목록. return_ranges면 (청크, 단위 글, 범위)."""
-    units = make_units(text, count_tokens, lang, theta)
+    units = make_units(text, count_tokens, lang, theta, protect)
     if not units:
         return ([], [], []) if return_ranges else []
     us = [u for u, _ in units]

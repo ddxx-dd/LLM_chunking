@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chunking import fixed, paragraph, recursive, semantic, semantic_lumber, semantic_ward  # noqa: E402
+from chunking import fixed, lumberchunker, paragraph, recursive, semantic, semantic_lumber, semantic_ward  # noqa: E402
 from chunking.sentences import split_text, split_units  # noqa: E402
 
 NS = lambda t: "".join(t.split())
@@ -124,6 +124,32 @@ class TestSemanticLumber(unittest.TestCase):
         self.assertTrue(any(c.startswith("$$") and c.endswith("$$") for c in chunks))
 
 
+class TestUnitsNoProtect(unittest.TestCase):
+    """protect=False(2026-11-07 본 실험): 표·수식 보호 없이 모든 단위 ≤ θ, 원문 보존."""
+
+    def test_table_split_by_rows_and_long_sentence_cut(self):
+        table = "| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
+        long_sent = " ".join(f"word{k}" for k in range(40)) + "."
+        text = "The cat is a pet.\n\n" + table + "\n\n" + long_sent
+        kept = [u for u, _ in semantic_lumber.make_units(text, count_words, theta=12)]
+        self.assertIn(table, kept)                                          # 보호(옛 규칙): 표는 한 단위
+        units = [u for u, _ in semantic_lumber.make_units(text, count_words, theta=12, protect=False)]
+        self.assertNotIn(table, units)
+        self.assertIn("| cat 3 | dog 3 |", units)                          # 표는 행으로
+        self.assertTrue(all(t <= 12 for t in count_words(units)))           # 긴 문장도 θ 이하로 잘림
+        self.assertEqual(NS("".join(units)), NS(text))
+        self.assertEqual(semantic_lumber.unit_starts(text, units)[0], 0)    # 원문 위치로 이어짐(오류 없음)
+
+    def test_chunkers_respect_theta(self):
+        table = "| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
+        text = "\n\n".join(TestSemanticLumber.PARAS[:3] + [table] + TestSemanticLumber.PARAS[3:])
+        for name, out in (("paragraph", paragraph.chunk(text, count_words, theta=15, protect=False)),
+                          ("ward", semantic_ward.chunk(text, fake_encode, count_words, theta=15, protect=False))):
+            with self.subTest(name):
+                self.assertTrue(all(t <= 15 for t in count_words(out)), name)
+                self.assertEqual(NS("".join(out)), NS(text))
+
+
 class TestSemanticWard(unittest.TestCase):
     PARAS = TestSemanticLumber.PARAS
 
@@ -218,6 +244,40 @@ class TestParagraph(unittest.TestCase):
         self.assertEqual(ranges, [(0, 6), (6, 7)])                      # 단어 수 5,6,5,4,5,4,5 → 누적 29까지 θ 안, 주제 경계(4)는 무시
         _, _, ward_ranges = semantic_ward.chunk("\n\n".join(self.PARAS), fake_encode, count_words, theta=30, return_ranges=True)
         self.assertEqual(ward_ranges, [(0, 4), (4, 7)])                 # 같은 θ에서 Ward는 주제 경계에서 자른다
+
+
+class TestLumberChunker(unittest.TestCase):
+    def test_group_and_prompt(self):
+        toks = [5, 6, 5, 4, 5]
+        self.assertEqual(lumberchunker.group_end(toks, 0, 12), 2)            # 5+6+5 = 16 > 12 → 2번 단위까지 묶음
+        self.assertIsNone(lumberchunker.group_end(toks, 3, 12))              # 4+5 = 9 ≤ 12
+        p = lumberchunker.build_prompt(["a", "b", "c"], 0, 2, "ko")
+        self.assertIn("Korean document", p)
+        self.assertIn("ID 0000: a\nID 0001: b\nID 0002: c", p)
+        self.assertIn("Answer: ID XXXX", p)
+
+    def test_parse(self):
+        self.assertEqual(lumberchunker.parse_answer("Answer: ID 0004", 2, 6), 4)
+        self.assertIsNone(lumberchunker.parse_answer("Answer: ID 0002", 2, 6))    # 첫 문단은 안 됨
+        self.assertIsNone(lumberchunker.parse_answer("Answer: ID 0009", 2, 6))    # 묶음 밖
+        self.assertIsNone(lumberchunker.parse_answer("no idea", 2, 6))
+
+    def test_segment_follows_llm_and_fallback(self):
+        toks = {"a": [5, 6, 5, 4, 5, 4, 5], "b": [20, 3, 3]}
+        units = {"a": [f"u{i}" for i in range(7)], "b": ["big", "x", "y"]}
+        seen = []
+
+        def ask(prompts):                                                       # 첫 묶음은 ID 1을, 그 뒤는 해석 불가 답을 낸다
+            seen.append(len(prompts))
+            return ["Answer: ID 0001" if "ID 0000" in p else "?" for p in prompts]
+        out, fails, calls = lumberchunker.segment_many(toks, units, ask, theta=12, batch=8)
+        self.assertEqual(out["b"], [(0, 1), (1, 3)])                           # θ 넘는 단위는 혼자, 남은 6 ≤ 12는 마지막 청크
+        self.assertEqual(out["a"][0], (0, 1))                                  # LLM이 고른 ID 1 앞에서 자름
+        self.assertEqual([i for i, _ in out["a"]][1:], [j for _, j in out["a"]][:-1])
+        self.assertEqual((out["a"][0][0], out["a"][-1][1]), (0, 7))
+        self.assertTrue(all(sum(toks["a"][i:j]) <= 12 for i, j in out["a"]))  # 해석 실패 때도 θ 안
+        self.assertEqual(fails["a"], calls - 1)
+        self.assertEqual(seen[0], 1)                                           # b는 LLM 없이 끝나고 a만 물음
 
 
 if __name__ == "__main__":

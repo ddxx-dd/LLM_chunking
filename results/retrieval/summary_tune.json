@@ -49,6 +49,30 @@
  },
  {
   "dataset": "allganize",
+  "name": "fixed_c246",
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 246,
+   "chunk_overlap": 0,
+   "separator": ""
+  },
+  "chunk_tokens_mean": 127.3,
+  "chunks": 3413,
+  "questions": 21,
+  "doc_hit5": 1.0,
+  "doc_mrr10": 0.9762,
+  "ev_f1_5": 0.203,
+  "ev_mrr10": 0.7143,
+  "ev_r5": 0.907,
+  "ev_p5": 0.1171,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-07T02:07:48"
+ },
+ {
+  "dataset": "allganize",
   "name": "fixed_c504",
   "chunker": "fixed",
   "params": {
@@ -188,6 +212,29 @@
  },
  {
   "dataset": "allganize",
+  "name": "recursive_c356",
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 356,
+   "chunk_overlap": 0
+  },
+  "chunk_tokens_mean": 127.3,
+  "chunks": 3400,
+  "questions": 21,
+  "doc_hit5": 1.0,
+  "doc_mrr10": 0.9524,
+  "ev_f1_5": 0.2,
+  "ev_mrr10": 0.8571,
+  "ev_r5": 0.9559,
+  "ev_p5": 0.1148,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-07T02:07:49"
+ },
+ {
+  "dataset": "allganize",
   "name": "recursive_c690",
   "chunker": "recursive",
   "params": {
@@ -208,6 +255,29 @@
   "oom_splits": 0,
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "updated": "2026-10-29T11:40:36"
+ },
+ {
+  "dataset": "allganize",
+  "name": "semantic_p70.6719",
+  "chunker": "semantic",
+  "params": {
+   "percentile": 70.6719,
+   "buffer_size": 1
+  },
+  "chunk_tokens_mean": 129.3,
+  "chunks": 3349,
+  "questions": 21,
+  "doc_hit5": 1.0,
+  "doc_mrr10": 0.9762,
+  "ev_f1_5": 0.1818,
+  "ev_mrr10": 0.8823,
+  "ev_r5": 0.8835,
+  "ev_p5": 0.1033,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-07T02:37:24"
  },
  {
   "dataset": "allganize",
@@ -277,72 +347,6 @@
   "oom_splits": 0,
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "updated": "2026-10-29T11:42:15"
- },
- {
-  "dataset": "allganize",
-  "name": "ward_t1456",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 1456
-  },
-  "chunk_tokens_mean": 1028.2,
-  "chunks": 421,
-  "questions": 21,
-  "doc_hit5": 0.9048,
-  "doc_mrr10": 0.7751,
-  "ev_f1_5": 0.0257,
-  "ev_mrr10": 0.5597,
-  "ev_r5": 0.7143,
-  "ev_p5": 0.0132,
-  "target": 1024,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "updated": "2026-11-06T10:58:29"
- },
- {
-  "dataset": "allganize",
-  "name": "ward_t346",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 346
-  },
-  "chunk_tokens_mean": 257.8,
-  "chunks": 1679,
-  "questions": 21,
-  "doc_hit5": 1.0,
-  "doc_mrr10": 0.9524,
-  "ev_f1_5": 0.1132,
-  "ev_mrr10": 0.8203,
-  "ev_r5": 0.9524,
-  "ev_p5": 0.061,
-  "target": 256,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "updated": "2026-11-06T10:54:15"
- },
- {
-  "dataset": "allganize",
-  "name": "ward_t728",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 728
-  },
-  "chunk_tokens_mean": 515.9,
-  "chunks": 839,
-  "questions": 21,
-  "doc_hit5": 1.0,
-  "doc_mrr10": 0.9524,
-  "ev_f1_5": 0.0661,
-  "ev_mrr10": 0.7619,
-  "ev_r5": 0.9048,
-  "ev_p5": 0.0346,
-  "target": 512,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "updated": "2026-11-06T10:54:38"
  },
  {
   "dataset": "docx_corpus",
@@ -415,6 +419,30 @@
   "oom_splits": 0,
   "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
   "updated": "2026-11-06T10:42:48"
+ },
+ {
+  "dataset": "docx_corpus",
+  "name": "fixed_c544",
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 544,
+   "chunk_overlap": 0,
+   "separator": ""
+  },
+  "chunk_tokens_mean": 128.0,
+  "chunks": 83344,
+  "questions": 405,
+  "doc_hit5": 0.9926,
+  "doc_mrr10": 0.9586,
+  "ev_f1_5": 0.1444,
+  "ev_mrr10": 0.4814,
+  "ev_r5": 0.7261,
+  "ev_p5": 0.083,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-07T02:34:25"
  },
  {
   "dataset": "docx_corpus",
@@ -556,6 +584,52 @@
  },
  {
   "dataset": "docx_corpus",
+  "name": "recursive_c775",
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 775,
+   "chunk_overlap": 0
+  },
+  "chunk_tokens_mean": 128.7,
+  "chunks": 82279,
+  "questions": 405,
+  "doc_hit5": 0.9975,
+  "doc_mrr10": 0.9773,
+  "ev_f1_5": 0.1515,
+  "ev_mrr10": 0.6994,
+  "ev_r5": 0.8179,
+  "ev_p5": 0.0868,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-07T02:23:01"
+ },
+ {
+  "dataset": "docx_corpus",
+  "name": "semantic_p79.8594",
+  "chunker": "semantic",
+  "params": {
+   "percentile": 79.8594,
+   "buffer_size": 1
+  },
+  "chunk_tokens_mean": 127.0,
+  "chunks": 83357,
+  "questions": 405,
+  "doc_hit5": 0.9802,
+  "doc_mrr10": 0.9448,
+  "ev_f1_5": 0.0984,
+  "ev_mrr10": 0.6803,
+  "ev_r5": 0.822,
+  "ev_p5": 0.0544,
+  "target": 128,
+  "truncated": 4,
+  "oom_splits": 1,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-07T03:04:00"
+ },
+ {
+  "dataset": "docx_corpus",
   "name": "semantic_p90.1953",
   "chunker": "semantic",
   "params": {
@@ -624,72 +698,6 @@
   "updated": "2026-11-06T09:37:38"
  },
  {
-  "dataset": "docx_corpus",
-  "name": "ward_t1432",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 1432
-  },
-  "chunk_tokens_mean": 1017.7,
-  "chunks": 10405,
-  "questions": 405,
-  "doc_hit5": 0.9877,
-  "doc_mrr10": 0.9518,
-  "ev_f1_5": 0.0255,
-  "ev_mrr10": 0.7024,
-  "ev_r5": 0.8904,
-  "ev_p5": 0.013,
-  "target": 1024,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
-  "updated": "2026-11-06T09:42:21"
- },
- {
-  "dataset": "docx_corpus",
-  "name": "ward_t352",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 352
-  },
-  "chunk_tokens_mean": 255.7,
-  "chunks": 41411,
-  "questions": 405,
-  "doc_hit5": 0.9926,
-  "doc_mrr10": 0.9636,
-  "ev_f1_5": 0.0898,
-  "ev_mrr10": 0.7146,
-  "ev_r5": 0.87,
-  "ev_p5": 0.0483,
-  "target": 256,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
-  "updated": "2026-11-06T09:17:18"
- },
- {
-  "dataset": "docx_corpus",
-  "name": "ward_t716",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 716
-  },
-  "chunk_tokens_mean": 514.9,
-  "chunks": 20568,
-  "questions": 405,
-  "doc_hit5": 0.9951,
-  "doc_mrr10": 0.959,
-  "ev_f1_5": 0.0482,
-  "ev_mrr10": 0.7126,
-  "ev_r5": 0.8676,
-  "ev_p5": 0.0251,
-  "target": 512,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
-  "updated": "2026-11-06T09:30:19"
- },
- {
   "dataset": "gutenqa",
   "name": "fixed_c1960",
   "chunker": "fixed",
@@ -736,6 +744,30 @@
   "oom_splits": 0,
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "updated": "2026-11-03T13:15:39"
+ },
+ {
+  "dataset": "gutenqa",
+  "name": "fixed_c490",
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 490,
+   "chunk_overlap": 0,
+   "separator": ""
+  },
+  "chunk_tokens_mean": 128.7,
+  "chunks": 138130,
+  "questions": 526,
+  "doc_hit5": 0.981,
+  "doc_mrr10": 0.9444,
+  "ev_f1_5": 0.0664,
+  "ev_mrr10": 0.3179,
+  "ev_r5": 0.5447,
+  "ev_p5": 0.0361,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "updated": "2026-11-07T03:01:16"
  },
  {
   "dataset": "gutenqa",
@@ -901,6 +933,52 @@
  },
  {
   "dataset": "gutenqa",
+  "name": "recursive_c661",
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 661,
+   "chunk_overlap": 0
+  },
+  "chunk_tokens_mean": 128.5,
+  "chunks": 137557,
+  "questions": 526,
+  "doc_hit5": 0.9753,
+  "doc_mrr10": 0.9256,
+  "ev_f1_5": 0.0855,
+  "ev_mrr10": 0.4729,
+  "ev_r5": 0.6154,
+  "ev_p5": 0.0479,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "updated": "2026-11-07T03:18:18"
+ },
+ {
+  "dataset": "gutenqa",
+  "name": "semantic_p80.2422",
+  "chunker": "semantic",
+  "params": {
+   "percentile": 80.2422,
+   "buffer_size": 1
+  },
+  "chunk_tokens_mean": 126.9,
+  "chunks": 139305,
+  "questions": 526,
+  "doc_hit5": 0.9259,
+  "doc_mrr10": 0.8542,
+  "ev_f1_5": 0.0589,
+  "ev_mrr10": 0.3475,
+  "ev_r5": 0.4997,
+  "ev_p5": 0.0338,
+  "target": 128,
+  "truncated": 1,
+  "oom_splits": 0,
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "updated": "2026-11-07T03:23:56"
+ },
+ {
+  "dataset": "gutenqa",
   "name": "semantic_p90.1953",
   "chunker": "semantic",
   "params": {
@@ -969,72 +1047,6 @@
   "updated": "2026-11-03T13:28:38"
  },
  {
-  "dataset": "gutenqa",
-  "name": "ward_t1408",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 1408
-  },
-  "chunk_tokens_mean": 1021.5,
-  "chunks": 17300,
-  "questions": 526,
-  "doc_hit5": 0.9411,
-  "doc_mrr10": 0.8777,
-  "ev_f1_5": 0.012,
-  "ev_mrr10": 0.5386,
-  "ev_r5": 0.7067,
-  "ev_p5": 0.0061,
-  "target": 1024,
-  "truncated": 0,
-  "oom_splits": 1,
-  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
-  "updated": "2026-11-06T12:23:20"
- },
- {
-  "dataset": "gutenqa",
-  "name": "ward_t358",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 358
-  },
-  "chunk_tokens_mean": 257.6,
-  "chunks": 68607,
-  "questions": 526,
-  "doc_hit5": 0.9753,
-  "doc_mrr10": 0.9381,
-  "ev_f1_5": 0.0458,
-  "ev_mrr10": 0.5747,
-  "ev_r5": 0.7067,
-  "ev_p5": 0.024,
-  "target": 256,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
-  "updated": "2026-11-06T11:36:30"
- },
- {
-  "dataset": "gutenqa",
-  "name": "ward_t704",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 704
-  },
-  "chunk_tokens_mean": 507.2,
-  "chunks": 34844,
-  "questions": 526,
-  "doc_hit5": 0.9601,
-  "doc_mrr10": 0.9108,
-  "ev_f1_5": 0.024,
-  "ev_mrr10": 0.587,
-  "ev_r5": 0.7072,
-  "ev_p5": 0.0123,
-  "target": 512,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
-  "updated": "2026-11-06T12:22:19"
- },
- {
   "dataset": "vectara",
   "name": "fixed_c1521",
   "chunker": "fixed",
@@ -1081,6 +1093,30 @@
   "oom_splits": 0,
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "updated": "2026-11-03T14:23:18"
+ },
+ {
+  "dataset": "vectara",
+  "name": "fixed_c380",
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 380,
+   "chunk_overlap": 0,
+   "separator": ""
+  },
+  "chunk_tokens_mean": 128.2,
+  "chunks": 213900,
+  "questions": 391,
+  "doc_hit5": 0.9821,
+  "doc_mrr10": 0.956,
+  "ev_f1_5": 0.1414,
+  "ev_mrr10": 0.3584,
+  "ev_r5": 0.5812,
+  "ev_p5": 0.0888,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-07T03:45:59"
  },
  {
   "dataset": "vectara",
@@ -1246,6 +1282,52 @@
  },
  {
   "dataset": "vectara",
+  "name": "recursive_c541",
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 541,
+   "chunk_overlap": 0
+  },
+  "chunk_tokens_mean": 127.7,
+  "chunks": 213458,
+  "questions": 391,
+  "doc_hit5": 0.9821,
+  "doc_mrr10": 0.9518,
+  "ev_f1_5": 0.1793,
+  "ev_mrr10": 0.5708,
+  "ev_r5": 0.6694,
+  "ev_p5": 0.1156,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-07T03:48:56"
+ },
+ {
+  "dataset": "vectara",
+  "name": "semantic_p65.3125",
+  "chunker": "semantic",
+  "params": {
+   "percentile": 65.3125,
+   "buffer_size": 1
+  },
+  "chunk_tokens_mean": 127.1,
+  "chunks": 214577,
+  "questions": 391,
+  "doc_hit5": 0.9847,
+  "doc_mrr10": 0.9525,
+  "ev_f1_5": 0.1344,
+  "ev_mrr10": 0.6694,
+  "ev_r5": 0.754,
+  "ev_p5": 0.0806,
+  "target": 128,
+  "truncated": 12,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-07T03:49:43"
+ },
+ {
+  "dataset": "vectara",
   "name": "semantic_p82.9219",
   "chunker": "semantic",
   "params": {
@@ -1312,71 +1394,5 @@
   "oom_splits": 0,
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "updated": "2026-11-03T14:52:29"
- },
- {
-  "dataset": "vectara",
-  "name": "ward_t1432",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 1432
-  },
-  "chunk_tokens_mean": 1030.4,
-  "chunks": 26463,
-  "questions": 391,
-  "doc_hit5": 0.9284,
-  "doc_mrr10": 0.8863,
-  "ev_f1_5": 0.0332,
-  "ev_mrr10": 0.6095,
-  "ev_r5": 0.778,
-  "ev_p5": 0.0175,
-  "target": 1024,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
-  "updated": "2026-11-06T13:03:03"
- },
- {
-  "dataset": "vectara",
-  "name": "ward_t334",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 334
-  },
-  "chunk_tokens_mean": 257.1,
-  "chunks": 106082,
-  "questions": 391,
-  "doc_hit5": 0.9872,
-  "doc_mrr10": 0.9611,
-  "ev_f1_5": 0.0954,
-  "ev_mrr10": 0.6439,
-  "ev_r5": 0.7545,
-  "ev_p5": 0.0542,
-  "target": 256,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
-  "updated": "2026-11-06T12:52:38"
- },
- {
-  "dataset": "vectara",
-  "name": "ward_t704",
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 704
-  },
-  "chunk_tokens_mean": 514.5,
-  "chunks": 53001,
-  "questions": 391,
-  "doc_hit5": 0.977,
-  "doc_mrr10": 0.9347,
-  "ev_f1_5": 0.0591,
-  "ev_mrr10": 0.6519,
-  "ev_r5": 0.781,
-  "ev_p5": 0.0324,
-  "target": 512,
-  "truncated": 0,
-  "oom_splits": 0,
-  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
-  "updated": "2026-11-06T12:32:38"
  }
 ]

@@ -1,6 +1,158 @@
 [
  {
   "dataset": "allganize",
+  "target": 128,
+  "chunker": "fixed",
+  "params": {
+   "chunk_size": 246
+  },
+  "name": "fixed_c246",
+  "mean": 127.3,
+  "error": -0.0055,
+  "within_tol": true,
+  "chunks": 3413,
+  "median": 131,
+  "p10": 87,
+  "p90": 152,
+  "max": 193,
+  "over_embed_max": 0,
+  "under_20": 0.0012,
+  "tries": [
+   [
+    172,
+    89.23
+   ],
+   [
+    370,
+    190.54
+   ],
+   [
+    271,
+    140.03
+   ],
+   [
+    221,
+    114.41
+   ],
+   [
+    246,
+    127.27
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 669.9,
+  "created": "2026-11-07T02:04:19"
+ },
+ {
+  "dataset": "allganize",
+  "target": 128,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 356
+  },
+  "name": "recursive_c356",
+  "mean": 127.3,
+  "error": -0.0055,
+  "within_tol": true,
+  "chunks": 3400,
+  "median": 137.0,
+  "p10": 42,
+  "p90": 195,
+  "max": 259,
+  "over_embed_max": 0,
+  "under_20": 0.0474,
+  "tries": [
+   [
+    222,
+    80.14
+   ],
+   [
+    617,
+    230.12
+   ],
+   [
+    419,
+    151.88
+   ],
+   [
+    320,
+    114.18
+   ],
+   [
+    369,
+    131.93
+   ],
+   [
+    344,
+    122.69
+   ],
+   [
+    356,
+    127.31
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 667.5,
+  "created": "2026-11-07T02:04:16"
+ },
+ {
+  "dataset": "allganize",
+  "target": 128,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 70.6719
+  },
+  "name": "semantic_p70.6719",
+  "mean": 129.3,
+  "error": 0.0102,
+  "within_tol": true,
+  "chunks": 3349,
+  "median": 73,
+  "p10": 6,
+  "p90": 307,
+  "max": 2959,
+  "over_embed_max": 0,
+  "under_20": 0.2428,
+  "tries": [
+   [
+    50.0,
+    76.5
+   ],
+   [
+    99.0,
+    2516.63
+   ],
+   [
+    74.5,
+    148.14
+   ],
+   [
+    62.25,
+    100.85
+   ],
+   [
+    68.375,
+    120.11
+   ],
+   [
+    71.4375,
+    132.7
+   ],
+   [
+    69.9062,
+    125.94
+   ],
+   [
+    70.6719,
+    129.25
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 16.5,
+  "created": "2026-11-07T02:36:16"
+ },
+ {
+  "dataset": "allganize",
   "target": 256,
   "chunker": "fixed",
   "params": {
@@ -210,62 +362,6 @@
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "seconds": 39.4,
   "created": "2026-10-29T11:28:48"
- },
- {
-  "dataset": "allganize",
-  "target": 256,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 346
-  },
-  "name": "ward_t346",
-  "mean": 257.8,
-  "error": 0.007,
-  "within_tol": true,
-  "chunks": 1679,
-  "median": 257,
-  "p10": 153,
-  "p90": 336,
-  "max": 1676,
-  "over_embed_max": 0,
-  "under_20": 0.0018,
-  "tries": [
-   [
-    256,
-    197.29
-   ],
-   [
-    640,
-    456.11
-   ],
-   [
-    448,
-    326.93
-   ],
-   [
-    352,
-    262.65
-   ],
-   [
-    304,
-    230.36
-   ],
-   [
-    328,
-    244.55
-   ],
-   [
-    340,
-    252.1
-   ],
-   [
-    346,
-    257.8
-   ]
-  ],
-  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "seconds": 58.6,
-  "created": "2026-11-06T10:50:29"
  },
  {
   "dataset": "allganize",
@@ -498,54 +594,34 @@
  {
   "dataset": "allganize",
   "target": 512,
-  "chunker": "semantic_ward",
+  "chunker": "lumberchunker",
   "params": {
-   "theta": 728
+   "theta": 983
   },
-  "name": "ward_t728",
-  "mean": 515.9,
-  "error": 0.0076,
-  "within_tol": true,
-  "chunks": 839,
-  "median": 519,
-  "p10": 320,
-  "p90": 692,
+  "name": "lumberllm_t983",
+  "mean": 485.8,
+  "error": -0.0512,
+  "within_tol": false,
+  "chunks": 891,
+  "median": 476,
+  "p10": 146,
+  "p90": 852,
   "max": 1676,
   "over_embed_max": 0,
-  "under_20": 0.0,
+  "under_20": 0.0022,
   "tries": [
    [
-    512,
-    376.72
+    853,
+    444.41
    ],
    [
-    1280,
-    905.55
-   ],
-   [
-    896,
-    634.68
-   ],
-   [
-    704,
-    498.1
-   ],
-   [
-    800,
-    568.8
-   ],
-   [
-    752,
-    532.41
-   ],
-   [
-    728,
-    515.92
+    983,
+    485.81
    ]
   ],
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "seconds": 40.8,
-  "created": "2026-11-06T10:51:10"
+  "seconds": 642.5,
+  "created": "2026-11-07T04:35:55"
  },
  {
   "dataset": "allganize",
@@ -768,56 +844,160 @@
   "created": "2026-10-29T11:29:28"
  },
  {
-  "dataset": "allganize",
-  "target": 1024,
-  "chunker": "semantic_ward",
+  "dataset": "docx_corpus",
+  "target": 128,
+  "chunker": "fixed",
   "params": {
-   "theta": 1456
+   "chunk_size": 544
   },
-  "name": "ward_t1456",
-  "mean": 1028.2,
-  "error": 0.0041,
+  "name": "fixed_c544",
+  "mean": 128.0,
+  "error": 0.0,
   "within_tol": true,
-  "chunks": 421,
-  "median": 1085,
-  "p10": 586,
-  "p90": 1382,
-  "max": 1676,
+  "chunks": 83344,
+  "median": 124.0,
+  "p10": 109,
+  "p90": 151,
+  "max": 492,
   "over_embed_max": 0,
-  "under_20": 0.0,
+  "under_20": 0.0013,
   "tries": [
    [
-    1024,
-    710.76
+    381,
+    90.11
    ],
    [
-    2560,
-    1766.75
+    817,
+    191.29
    ],
    [
-    1792,
-    1280.63
+    599,
+    140.8
    ],
    [
-    1408,
-    974.89
+    490,
+    115.47
    ],
    [
-    1600,
-    1136.1
-   ],
-   [
-    1504,
-    1053.17
-   ],
-   [
-    1456,
-    1028.15
+    544,
+    128.03
    ]
   ],
-  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "seconds": 180.1,
-  "created": "2026-11-06T10:54:10"
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 1145.8,
+  "created": "2026-11-07T02:13:17"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 128,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 775
+  },
+  "name": "recursive_c775",
+  "mean": 128.7,
+  "error": 0.0055,
+  "within_tol": true,
+  "chunks": 82279,
+  "median": 139,
+  "p10": 42,
+  "p90": 188,
+  "max": 683,
+  "over_embed_max": 0,
+  "under_20": 0.052,
+  "tries": [
+   [
+    490,
+    80.19
+   ],
+   [
+    1363,
+    241.15
+   ],
+   [
+    926,
+    154.89
+   ],
+   [
+    708,
+    116.93
+   ],
+   [
+    817,
+    135.96
+   ],
+   [
+    762,
+    126.41
+   ],
+   [
+    789,
+    131.2
+   ],
+   [
+    775,
+    128.7
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 956.9,
+  "created": "2026-11-07T02:10:08"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 128,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 79.8594
+  },
+  "name": "semantic_p79.8594",
+  "mean": 127.0,
+  "error": -0.0078,
+  "within_tol": true,
+  "chunks": 83357,
+  "median": 63,
+  "p10": 5,
+  "p90": 309,
+  "max": 10633,
+  "over_embed_max": 4,
+  "under_20": 0.2481,
+  "tries": [
+   [
+    50.0,
+    51.7
+   ],
+   [
+    99.0,
+    1979.87
+   ],
+   [
+    74.5,
+    100.69
+   ],
+   [
+    86.75,
+    191.63
+   ],
+   [
+    80.625,
+    131.99
+   ],
+   [
+    77.5625,
+    114.25
+   ],
+   [
+    79.0938,
+    122.48
+   ],
+   [
+    79.8594,
+    127.05
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 432.9,
+  "created": "2026-11-07T02:55:02"
  },
  {
   "dataset": "docx_corpus",
@@ -1014,46 +1194,6 @@
   "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
   "seconds": 1339.6,
   "created": "2026-11-06T08:51:42"
- },
- {
-  "dataset": "docx_corpus",
-  "target": 256,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 352
-  },
-  "name": "ward_t352",
-  "mean": 255.7,
-  "error": -0.0012,
-  "within_tol": true,
-  "chunks": 41411,
-  "median": 261,
-  "p10": 157,
-  "p90": 335,
-  "max": 3728,
-  "over_embed_max": 0,
-  "under_20": 0.0002,
-  "tries": [
-   [
-    256,
-    186.7
-   ],
-   [
-    640,
-    459.97
-   ],
-   [
-    448,
-    322.28
-   ],
-   [
-    352,
-    255.72
-   ]
-  ],
-  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
-  "seconds": 963.6,
-  "created": "2026-11-06T09:09:31"
  },
  {
   "dataset": "docx_corpus",
@@ -1274,62 +1414,6 @@
   "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
   "seconds": 1235.7,
   "created": "2026-11-06T09:14:04"
- },
- {
-  "dataset": "docx_corpus",
-  "target": 512,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 716
-  },
-  "name": "ward_t716",
-  "mean": 514.9,
-  "error": 0.0057,
-  "within_tol": true,
-  "chunks": 20568,
-  "median": 529.0,
-  "p10": 313,
-  "p90": 680,
-  "max": 3728,
-  "over_embed_max": 0,
-  "under_20": 0.0001,
-  "tries": [
-   [
-    512,
-    367.73
-   ],
-   [
-    1280,
-    912.89
-   ],
-   [
-    896,
-    640.47
-   ],
-   [
-    704,
-    506.58
-   ],
-   [
-    800,
-    573.4
-   ],
-   [
-    752,
-    540.36
-   ],
-   [
-    728,
-    522.5
-   ],
-   [
-    716,
-    514.85
-   ]
-  ],
-  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
-  "seconds": 746.9,
-  "created": "2026-11-06T09:21:58"
  },
  {
   "dataset": "docx_corpus",
@@ -1560,60 +1644,160 @@
   "created": "2026-11-06T09:26:46"
  },
  {
-  "dataset": "docx_corpus",
-  "target": 1024,
-  "chunker": "semantic_ward",
+  "dataset": "gutenqa",
+  "target": 128,
+  "chunker": "fixed",
   "params": {
-   "theta": 1432
+   "chunk_size": 490
   },
-  "name": "ward_t1432",
-  "mean": 1017.7,
-  "error": -0.0062,
+  "name": "fixed_c490",
+  "mean": 128.7,
+  "error": 0.0055,
   "within_tol": true,
-  "chunks": 10405,
-  "median": 1053,
-  "p10": 613,
-  "p90": 1358,
-  "max": 3728,
+  "chunks": 138130,
+  "median": 128.0,
+  "p10": 117,
+  "p90": 142,
+  "max": 222,
   "over_embed_max": 0,
   "under_20": 0.0001,
   "tries": [
    [
-    1024,
-    734.82
+    343,
+    90.37
    ],
    [
-    2560,
-    1805.54
+    735,
+    192.68
    ],
    [
-    1792,
-    1271.71
+    539,
+    141.52
    ],
    [
-    1408,
-    1000.52
+    441,
+    115.95
    ],
    [
-    1600,
-    1140.25
-   ],
-   [
-    1504,
-    1069.32
-   ],
-   [
-    1456,
-    1036.36
-   ],
-   [
-    1432,
-    1017.73
+    490,
+    128.74
    ]
   ],
-  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
-  "seconds": 841.8,
-  "created": "2026-11-06T09:36:00"
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 1113.0,
+  "created": "2026-11-07T02:22:49"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 128,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 661
+  },
+  "name": "recursive_c661",
+  "mean": 128.5,
+  "error": 0.0039,
+  "within_tol": true,
+  "chunks": 137557,
+  "median": 149,
+  "p10": 42,
+  "p90": 176,
+  "max": 292,
+  "over_embed_max": 0,
+  "under_20": 0.0503,
+  "tries": [
+   [
+    441,
+    86.44
+   ],
+   [
+    1225,
+    245.38
+   ],
+   [
+    833,
+    162.66
+   ],
+   [
+    637,
+    123.76
+   ],
+   [
+    735,
+    143.02
+   ],
+   [
+    686,
+    133.44
+   ],
+   [
+    661,
+    128.47
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 532.1,
+  "created": "2026-11-07T02:13:08"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 128,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 80.2422
+  },
+  "name": "semantic_p80.2422",
+  "mean": 126.9,
+  "error": -0.0086,
+  "within_tol": true,
+  "chunks": 139305,
+  "median": 74,
+  "p10": 8,
+  "p90": 298,
+  "max": 28422,
+  "over_embed_max": 1,
+  "under_20": 0.1909,
+  "tries": [
+   [
+    50.0,
+    50.17
+   ],
+   [
+    99.0,
+    2457.92
+   ],
+   [
+    74.5,
+    98.32
+   ],
+   [
+    86.75,
+    189.07
+   ],
+   [
+    80.625,
+    129.37
+   ],
+   [
+    77.5625,
+    111.73
+   ],
+   [
+    79.0938,
+    119.91
+   ],
+   [
+    79.8594,
+    124.46
+   ],
+   [
+    80.2422,
+    126.86
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 831.1,
+  "created": "2026-11-07T03:12:37"
  },
  {
   "dataset": "gutenqa",
@@ -1806,62 +1990,6 @@
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "seconds": 1568.4,
   "created": "2026-11-03T10:32:43"
- },
- {
-  "dataset": "gutenqa",
-  "target": 256,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 358
-  },
-  "name": "ward_t358",
-  "mean": 257.6,
-  "error": 0.0063,
-  "within_tol": true,
-  "chunks": 68607,
-  "median": 266,
-  "p10": 160,
-  "p90": 340,
-  "max": 5128,
-  "over_embed_max": 0,
-  "under_20": 0.0,
-  "tries": [
-   [
-    256,
-    183.71
-   ],
-   [
-    640,
-    460.87
-   ],
-   [
-    448,
-    321.63
-   ],
-   [
-    352,
-    253.23
-   ],
-   [
-    400,
-    287.45
-   ],
-   [
-    376,
-    270.48
-   ],
-   [
-    364,
-    261.64
-   ],
-   [
-    358,
-    257.58
-   ]
-  ],
-  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
-  "seconds": 2014.3,
-  "created": "2026-11-06T11:23:51"
  },
  {
   "dataset": "gutenqa",
@@ -2058,46 +2186,6 @@
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "seconds": 600.4,
   "created": "2026-11-03T10:42:43"
- },
- {
-  "dataset": "gutenqa",
-  "target": 512,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 704
-  },
-  "name": "ward_t704",
-  "mean": 507.2,
-  "error": -0.0094,
-  "within_tol": true,
-  "chunks": 34844,
-  "median": 527.0,
-  "p10": 310,
-  "p90": 670,
-  "max": 5128,
-  "over_embed_max": 0,
-  "under_20": 0.0,
-  "tries": [
-   [
-    512,
-    368.29
-   ],
-   [
-    1280,
-    926.77
-   ],
-   [
-    896,
-    647.29
-   ],
-   [
-    704,
-    507.17
-   ]
-  ],
-  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
-  "seconds": 1636.8,
-  "created": "2026-11-06T12:01:17"
  },
  {
   "dataset": "gutenqa",
@@ -2316,44 +2404,152 @@
   "created": "2026-11-03T10:59:03"
  },
  {
-  "dataset": "gutenqa",
-  "target": 1024,
-  "chunker": "semantic_ward",
+  "dataset": "vectara",
+  "target": 128,
+  "chunker": "fixed",
   "params": {
-   "theta": 1408
+   "chunk_size": 380
   },
-  "name": "ward_t1408",
-  "mean": 1021.5,
-  "error": -0.0024,
+  "name": "fixed_c380",
+  "mean": 128.2,
+  "error": 0.0016,
   "within_tol": true,
-  "chunks": 17300,
-  "median": 1074.0,
-  "p10": 613,
-  "p90": 1344,
-  "max": 5128,
+  "chunks": 213900,
+  "median": 116.0,
+  "p10": 85,
+  "p90": 193,
+  "max": 360,
   "over_embed_max": 0,
-  "under_20": 0.0001,
+  "under_20": 0.0008,
   "tries": [
    [
-    1024,
-    743.51
+    266,
+    90.01
    ],
    [
-    2560,
-    1863.51
+    570,
+    191.71
    ],
    [
-    1792,
-    1301.88
+    418,
+    140.9
    ],
    [
-    1408,
-    1021.48
+    342,
+    115.47
+   ],
+   [
+    380,
+    128.19
    ]
   ],
-  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
-  "seconds": 1636.5,
-  "created": "2026-11-06T12:01:17"
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 1222.6,
+  "created": "2026-11-07T02:24:39"
+ },
+ {
+  "dataset": "vectara",
+  "target": 128,
+  "chunker": "recursive",
+  "params": {
+   "chunk_size": 541
+  },
+  "name": "recursive_c541",
+  "mean": 127.7,
+  "error": -0.0023,
+  "within_tol": true,
+  "chunks": 213458,
+  "median": 126.0,
+  "p10": 24,
+  "p90": 234,
+  "max": 470,
+  "over_embed_max": 0,
+  "under_20": 0.0863,
+  "tries": [
+   [
+    342,
+    84.68
+   ],
+   [
+    951,
+    223.44
+   ],
+   [
+    646,
+    150.92
+   ],
+   [
+    494,
+    117.5
+   ],
+   [
+    570,
+    134.03
+   ],
+   [
+    532,
+    125.71
+   ],
+   [
+    551,
+    129.91
+   ],
+   [
+    541,
+    127.75
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 618.3,
+  "created": "2026-11-07T02:14:35"
+ },
+ {
+  "dataset": "vectara",
+  "target": 128,
+  "chunker": "semantic",
+  "params": {
+   "percentile": 65.3125
+  },
+  "name": "semantic_p65.3125",
+  "mean": 127.1,
+  "error": -0.007,
+  "within_tol": true,
+  "chunks": 214577,
+  "median": 59,
+  "p10": 6,
+  "p90": 312,
+  "max": 75190,
+  "over_embed_max": 12,
+  "under_20": 0.2437,
+  "tries": [
+   [
+    50.0,
+    88.42
+   ],
+   [
+    99.0,
+    3578.57
+   ],
+   [
+    74.5,
+    172.47
+   ],
+   [
+    62.25,
+    116.83
+   ],
+   [
+    68.375,
+    139.31
+   ],
+   [
+    65.3125,
+    127.08
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 561.2,
+  "created": "2026-11-07T03:17:31"
  },
  {
   "dataset": "vectara",
@@ -2558,62 +2754,6 @@
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "seconds": 2248.0,
   "created": "2026-11-03T11:37:40"
- },
- {
-  "dataset": "vectara",
-  "target": 256,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 334
-  },
-  "name": "ward_t334",
-  "mean": 257.1,
-  "error": 0.0043,
-  "within_tol": true,
-  "chunks": 106082,
-  "median": 250.0,
-  "p10": 147,
-  "p90": 327,
-  "max": 6407,
-  "over_embed_max": 0,
-  "under_20": 0.0013,
-  "tries": [
-   [
-    256,
-    203.49
-   ],
-   [
-    640,
-    469.35
-   ],
-   [
-    448,
-    336.08
-   ],
-   [
-    352,
-    269.5
-   ],
-   [
-    304,
-    236.62
-   ],
-   [
-    328,
-    253.13
-   ],
-   [
-    340,
-    261.43
-   ],
-   [
-    334,
-    257.05
-   ]
-  ],
-  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
-  "seconds": 3691.3,
-  "created": "2026-11-06T12:35:29"
  },
  {
   "dataset": "vectara",
@@ -2837,46 +2977,6 @@
  },
  {
   "dataset": "vectara",
-  "target": 512,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 704
-  },
-  "name": "ward_t704",
-  "mean": 514.5,
-  "error": 0.0049,
-  "within_tol": true,
-  "chunks": 53001,
-  "median": 518,
-  "p10": 315,
-  "p90": 674,
-  "max": 6407,
-  "over_embed_max": 0,
-  "under_20": 0.0002,
-  "tries": [
-   [
-    512,
-    380.78
-   ],
-   [
-    1280,
-    922.04
-   ],
-   [
-    896,
-    648.55
-   ],
-   [
-    704,
-    514.49
-   ]
-  ],
-  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
-  "seconds": 2913.5,
-  "created": "2026-11-06T12:22:28"
- },
- {
-  "dataset": "vectara",
   "target": 1024,
   "chunker": "fixed",
   "params": {
@@ -3086,61 +3186,5 @@
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "seconds": 2532.5,
   "created": "2026-11-03T12:39:16"
- },
- {
-  "dataset": "vectara",
-  "target": 1024,
-  "chunker": "semantic_ward",
-  "params": {
-   "theta": 1432
-  },
-  "name": "ward_t1432",
-  "mean": 1030.4,
-  "error": 0.0063,
-  "within_tol": true,
-  "chunks": 26463,
-  "median": 1060,
-  "p10": 632,
-  "p90": 1360,
-  "max": 6407,
-  "over_embed_max": 0,
-  "under_20": 0.0002,
-  "tries": [
-   [
-    1024,
-    740.29
-   ],
-   [
-    2560,
-    1828.75
-   ],
-   [
-    1792,
-    1281.29
-   ],
-   [
-    1408,
-    1013.7
-   ],
-   [
-    1600,
-    1147.28
-   ],
-   [
-    1504,
-    1080.75
-   ],
-   [
-    1456,
-    1046.37
-   ],
-   [
-    1432,
-    1030.44
-   ]
-  ],
-  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
-  "seconds": 3107.5,
-  "created": "2026-11-06T12:52:25"
  }
 ]

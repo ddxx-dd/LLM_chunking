@@ -41,11 +41,12 @@ SPECS = {
     "recursive": {"chunk_size": None, "chunk_overlap": 0},
     "semantic": {"percentile": 95, "buffer_size": 1},
     "semantic_lumber": {"theta": 700, "alpha": 0.5},
-    "semantic_ward": {"theta": 700},
-    "paragraph": {"theta": 700},
+    "semantic_ward": {"theta": 700, "protect": 1},
+    "paragraph": {"theta": 700, "protect": 1},
+    "lumberchunker": {"theta": 550, "protect": 1},       # protect 1 = 표·수식 보호(옛 규칙), 0 = 보호 없음(2026-11-07 본 실험)
 }
-SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward", "paragraph": "para"}
-ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a"}
+SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward", "paragraph": "para", "lumberchunker": "lumberllm"}
+ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a", "protect": "pr"}
 SEP_NAME = {"": "char", "\n\n": "para", "\n": "line", " ": "space"}
 NEEDS_ENCODE = ("semantic", "semantic_lumber", "semantic_ward")
 # LangChain 기본값 그대로(참고 줄): CharacterTextSplitter·RecursiveCharacterTextSplitter 4,000자 / 겹침 200, CharacterTextSplitter 구분자 '\n\n'
@@ -110,11 +111,20 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
     if chunker == "recursive":
         from chunking import recursive
         return recursive.chunk(text, p["chunk_size"], p["chunk_overlap"])
+    if chunker == "lumberchunker":                     # LLM 경계는 scripts/lumberchunker_run.py가 미리 저장(문서 글 해시 → 단위 범위)
+        from chunking import lumberchunker
+        if count is None:
+            raise ValueError("lumberchunker: count(토큰 세기 함수)가 필요함")
+        units, toks = lumberchunker.units_of(text, count, lang, p["theta"], bool(p["protect"]))
+        ranges = lumberchunker_ranges(text, p["theta"], p["protect"])
+        if [i for i, _ in ranges][1:] != [j for _, j in ranges][:-1] or (units and (ranges[0][0], ranges[-1][1]) != (0, len(units))):
+            raise ChunkError(f"lumberchunker: 저장된 범위가 지금 단위와 맞지 않음(θ {p['theta']})")
+        return lumberchunker.chunks_from_ranges(text, units, ranges)
     if chunker == "paragraph":
         from chunking import paragraph
         if count is None:
             raise ValueError("paragraph: count(토큰 세기 함수)가 필요함")
-        return paragraph.chunk(text, count, lang, p["theta"])
+        return paragraph.chunk(text, count, lang, p["theta"], protect=bool(p["protect"]))
     if encode is None:
         raise ValueError(f"{chunker}: encode(임베딩 함수)가 필요함")
     if chunker == "semantic":
@@ -124,9 +134,30 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
         raise ValueError(f"{chunker}: count(토큰 세기 함수)가 필요함")
     if chunker == "semantic_ward":
         from chunking import semantic_ward
-        return semantic_ward.chunk(text, encode, count, lang, p["theta"])
+        return semantic_ward.chunk(text, encode, count, lang, p["theta"], protect=bool(p["protect"]))
     from chunking import semantic_lumber
     return semantic_lumber.chunk(text, encode, count, lang, p["theta"], p["alpha"])
+
+
+LUMBER_CACHE = CHUNKS_DIR / "_lumberchunker"     # t<θ>/<데이터셋>.json = {문서 글 sha1: [[i, j], ...]}
+_lumber_mem = {}
+
+
+def lumber_dir(theta, protect=1):
+    return LUMBER_CACHE / (f"t{theta}" if protect else f"t{theta}_pr0")
+
+
+def lumberchunker_ranges(text, theta, protect=1):
+    """scripts/lumberchunker_run.py가 저장한 LLM 경계(단위 범위). 없으면 오류."""
+    key = (theta, protect)
+    if key not in _lumber_mem:
+        d = lumber_dir(theta, protect)
+        _lumber_mem[key] = {k: v for f in sorted(d.glob("*.json")) if not f.name.endswith(".stats.json")
+                            for k, v in json.loads(f.read_text(encoding="utf-8")).items()} if d.exists() else {}
+    h = hashlib.sha1(text.encode("utf-8")).hexdigest()
+    if h not in _lumber_mem[key]:
+        raise ChunkError(f"lumberchunker θ {theta} protect {protect}: 이 문서의 LLM 경계가 없음 → scripts/lumberchunker_run.py 먼저")
+    return [tuple(r) for r in _lumber_mem[key][h]]
 
 
 # ---------- 위치 ----------

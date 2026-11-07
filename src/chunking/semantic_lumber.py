@@ -22,21 +22,56 @@ THETA = 700
 ALPHA = 0.5
 
 
-def make_units(text, count_tokens, lang="en", theta=THETA):
-    """텍스트 → [(단위 글, 출처 문단 번호)]."""
+def make_units(text, count_tokens, lang="en", theta=THETA, protect=True):
+    """텍스트 → [(단위 글, 출처 문단 번호)].
+    protect=True(2026-10-27 원래 규칙): θ를 넘는 표·수식 문단은 한 단위, θ를 넘는 문장도 한 단위 그대로.
+    protect=False(2026-11-07 본 실험, 사용자 결정): 표·수식 보호 없이 문단 → 줄 → 문장 → 토큰(단어 경계)으로 나눠 모든 단위 ≤ θ
+      (tests/chunking/cap_check.py에서 원문 보존·상한 준수 확인, 순서는 Chroma 2024·Adaptive Chunking 2026의 구분자 순서와 같음)."""
     paras = paragraphs(text)
     out = []
     for pi, (p, t) in enumerate(zip(paras, count_tokens(paras))):
-        if t <= theta or is_table(p) or is_formula(p):
+        if t <= theta or (protect and (is_table(p) or is_formula(p))):
             out.append((p, pi))
             continue
         ls = lines(p)
         for ln, t2 in zip(ls, count_tokens(ls)):
             if t2 <= theta:
                 out.append((ln, pi))
-            else:
+            elif protect:
                 out.extend((s, pi) for s in split(ln, lang))
+            else:
+                ss = split(ln, lang)
+                for s, t3 in zip(ss, count_tokens(ss)):
+                    out.extend((x, pi) for x in ([s] if t3 <= theta else token_cut(s, theta, count_tokens)))
     return out
+
+
+_TOK = None
+
+
+def token_cut(text, cap, count_tokens):
+    """cap보다 긴 글 → cap 이하 조각(이어 붙이면 원문 그대로). bge-m3 토크나이저의 원문 위치에서 자르되 앞이 공백인 토큰 경계(단어 경계)를 고르고,
+    없으면 토큰 경계. 잘라 낸 글을 다시 세서 넘으면 한 토큰씩 앞으로(LangChain 분할기는 띄어쓰기 없는 긴 글에서 글자를 바꿔서 쓰지 않음)."""
+    global _TOK
+    if _TOK is None:
+        from common.models import get_tokenizer
+        _TOK = get_tokenizer()
+    off = _TOK(text, add_special_tokens=False, return_offsets_mapping=True)["offset_mapping"]
+    n, out, s0 = len(off), [], 0
+    start = lambda k: 0 if k == 0 else (off[k][0] if k < n else len(text))
+    while s0 < n:
+        e = min(s0 + cap, n)
+        if e < n:
+            k = e
+            while k > s0 + cap // 2 and not text[off[k][0] - 1:off[k][0]].isspace():
+                k -= 1
+            if k > s0 + cap // 2:
+                e = k
+        while e - s0 > 1 and count_tokens([text[start(s0):start(e)]])[0] > cap:
+            e -= 1
+        out.append(text[start(s0):start(e)])
+        s0 = e
+    return [x for x in out if x.strip()]
 
 
 def unit_starts(text, units):

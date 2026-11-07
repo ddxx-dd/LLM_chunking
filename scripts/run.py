@@ -21,7 +21,7 @@ from rag.datasets import load
 def table(ds_name, split="all"):
     rows = [r for r in json.loads((M.RESULTS / f"summary_{split}.json").read_text(encoding="utf-8")) if r["dataset"] == ds_name]
     size = {(r["target"], r["chunker"]): r for r in T.load_sizes() if r["dataset"] == ds_name}
-    rows.sort(key=lambda r: (r["target"], T.CHUNKERS.index(r["chunker"])))
+    rows.sort(key=lambda r: (r["target"], T.CHUNKERS.index(r["chunker"]) if r["chunker"] in T.CHUNKERS else len(T.CHUNKERS)))
     out = [f"{ds_name} ({split} 질문 {rows[0]['questions'] if rows else 0}개)", "",
            "| 크기 | 청커 | 평균 | 중앙 | 문서 Hit@5 | 문서 MRR@10 | 근거 F1@5 | 근거 MRR@10 | (R@5) | (P@5) | 잘린 청크 |", "|" + "---|" * 11]
     for r in rows:
