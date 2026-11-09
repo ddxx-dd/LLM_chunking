@@ -41,12 +41,12 @@ SPECS = {
     "recursive": {"chunk_size": None, "chunk_overlap": 0},
     "semantic": {"percentile": 95, "buffer_size": 1},
     "semantic_lumber": {"theta": 700, "alpha": 0.5},
-    "semantic_ward": {"theta": 700, "protect": 1},
+    "semantic_ward": {"theta": 700, "size": 0, "lam": 0, "protect": 1},   # lam > 0 = 정확한 Ward(2026-11-09 본 방식), size > 0 = 개수로 자르기, 둘 다 0 = θ 채우기
     "paragraph": {"theta": 700, "protect": 1},
     "lumberchunker": {"theta": 550, "protect": 1},       # protect 1 = 표·수식 보호(옛 규칙), 0 = 보호 없음(2026-11-07 본 실험)
 }
 SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward", "paragraph": "para", "lumberchunker": "lumberllm"}
-ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a", "protect": "pr"}
+ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a", "protect": "pr", "size": "s", "lam": "l"}
 SEP_NAME = {"": "char", "\n\n": "para", "\n": "line", " ": "space"}
 NEEDS_ENCODE = ("semantic", "semantic_lumber", "semantic_ward")
 # LangChain 기본값 그대로(참고 줄): CharacterTextSplitter·RecursiveCharacterTextSplitter 4,000자 / 겹침 200, CharacterTextSplitter 구분자 '\n\n'
@@ -134,7 +134,7 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
         raise ValueError(f"{chunker}: count(토큰 세기 함수)가 필요함")
     if chunker == "semantic_ward":
         from chunking import semantic_ward
-        return semantic_ward.chunk(text, encode, count, lang, p["theta"], protect=bool(p["protect"]))
+        return semantic_ward.chunk(text, encode, count, lang, p["theta"], protect=bool(p["protect"]), size=p["size"] or None, lam=p["lam"] or None)
     from chunking import semantic_lumber
     return semantic_lumber.chunk(text, encode, count, lang, p["theta"], p["alpha"])
 

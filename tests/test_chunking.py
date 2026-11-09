@@ -150,6 +150,86 @@ class TestUnitsNoProtect(unittest.TestCase):
                 self.assertEqual(NS("".join(out)), NS(text))
 
 
+class TestSemanticWardDP(unittest.TestCase):
+    """2026-11-09 본 방식: 정확한 Ward(min Σ[SSE + λ], θ 상한) = 완전 탐색 최솟값."""
+
+    @staticmethod
+    def cost(rg, toks, emb, lam):
+        m = np.asarray(toks, float)
+        out = 0.0
+        for i, j in rg:
+            mu = (m[i:j, None] * emb[i:j]).sum(0) / m[i:j].sum()
+            out += float((m[i:j] * ((emb[i:j] - mu) ** 2).sum(1)).sum()) + lam
+        return out
+
+    def test_equals_brute_force(self):
+        rng = np.random.default_rng(0)
+        for _ in range(150):
+            n = int(rng.integers(1, 10))
+            emb = rng.normal(size=(n, 5)); emb /= np.linalg.norm(emb, axis=1, keepdims=True)
+            toks = [int(x) for x in rng.integers(1, 9, size=n)]
+            theta, lam = int(rng.integers(8, 30)), float(rng.uniform(0, 3))
+            got = semantic_ward.dp_ranges(toks, emb, theta, lam)
+            semantic_ward.check_dp(toks, got, theta)
+            best = None
+            for mask in range(1 << (n - 1)):
+                cuts = [0] + [k + 1 for k in range(n - 1) if mask >> k & 1] + [n]
+                segs = list(zip(cuts, cuts[1:]))
+                if any(j - i > 1 and sum(toks[i:j]) > theta for i, j in segs):
+                    continue
+                c = self.cost(segs, toks, emb, lam)
+                best = c if best is None else min(best, c)
+            self.assertAlmostEqual(self.cost(got, toks, emb, lam), best, places=7)
+            self.assertEqual(got, semantic_ward.dp_ranges(toks, emb, theta, lam))   # 결정적
+
+    def test_lambda_monotone_count(self):
+        rng = np.random.default_rng(1)
+        emb = rng.normal(size=(60, 6)); emb /= np.linalg.norm(emb, axis=1, keepdims=True)
+        toks = [int(x) for x in rng.integers(1, 30, size=60)]
+        counts = [len(semantic_ward.dp_ranges(toks, emb, 200, lam)) for lam in (0.01, 0.1, 1, 5, 20, 100, 1000)]
+        self.assertEqual(counts, sorted(counts, reverse=True))                          # λ가 커지면 청크 수는 늘지 않음
+
+    def test_chunk_and_registry(self):
+        from rag import chunks as C
+        text = "\n\n".join(TestSemanticLumber.PARAS * 3)
+        out = semantic_ward.chunk(text, fake_encode, count_words, theta=60, protect=False, lam=2.0)
+        self.assertEqual(NS("".join(out)), NS(text))
+        self.assertTrue(all(t <= 60 for t in count_words(out)))
+        self.assertEqual(C.config_name("semantic_ward", {"theta": 1024, "lam": 67.32, "protect": 0}), "ward_t1024_l67.32_pr0")
+        self.assertEqual(C.config_name("semantic_ward", {"theta": 1024, "size": 509, "protect": 0}), "ward_t1024_s509_pr0")
+
+
+class TestSemanticWardKcut(unittest.TestCase):
+    """2026-11-08 본 방식: Ward 트리를 개수로 자르기(size → k = round(토큰 / size)), θ는 안전 상한."""
+
+    def test_k_chunks_and_prefix_of_old_merges(self):
+        rng = np.random.default_rng(0)
+        for _ in range(200):
+            n = int(rng.integers(1, 30))
+            emb = rng.normal(size=(n, 6)); emb /= np.linalg.norm(emb, axis=1, keepdims=True)
+            toks = [int(x) for x in rng.integers(1, 40, size=n)]
+            theta, k = int(rng.integers(40, 200)), int(rng.integers(1, n + 1))
+            old = semantic_ward.merge_ranges(toks, emb, theta)
+            new = semantic_ward.merge_ranges(toks, emb, theta, k)
+            semantic_ward.check_kcut(toks, new, theta, k)
+            self.assertEqual(len(new), max(k, len(old)))                    # k개, θ 때문에 못 줄이면 옛 결과와 같은 개수
+            self.assertTrue({i for i, _ in old} <= {i for i, _ in new})    # 옛 병합의 앞 단계(트리를 k개로 자른 것)
+
+    def test_chunk_size_mode(self):
+        text = "\n\n".join(TestSemanticLumber.PARAS * 3)
+        out, us, ranges = semantic_ward.chunk(text, fake_encode, count_words, theta=60, return_ranges=True, protect=False, size=20)
+        k = semantic_ward.n_chunks(count_words(us), 20)
+        self.assertEqual(len(ranges), k)
+        self.assertEqual(NS("".join(out)), NS(text))
+        old = semantic_ward.chunk(text, fake_encode, count_words, theta=60, protect=False)
+        self.assertLess(len(old), len(out))                                  # 옛 방식은 θ까지 채워 청크가 더 적음
+
+    def test_registry_name(self):
+        from rag import chunks as C
+        self.assertEqual(C.config_name("semantic_ward", {"theta": 1024, "size": 514, "protect": 0}), "ward_t1024_s514_pr0")
+        self.assertEqual(C.config_name("semantic_ward", {"theta": 716, "protect": 0}), "ward_t716_pr0")   # 옛 이름 그대로
+
+
 class TestSemanticWard(unittest.TestCase):
     PARAS = TestSemanticLumber.PARAS
 

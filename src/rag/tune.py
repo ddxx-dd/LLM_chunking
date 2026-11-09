@@ -26,8 +26,25 @@ from rag import chunks as C
 SIZES_FILE = ROOT / "configs" / "sizes.json"
 TARGETS = (128, 256, 512, 1024)
 CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward", "paragraph")
-KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "theta", "paragraph": "theta"}
-EXTRA = {"semantic_ward": {"protect": 0}, "paragraph": {"protect": 0}}   # 2026-11-07 본 실험: 표·수식 보호 없음(옛 보호판은 results/retrieval/ablation_protect/)
+KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "lam", "paragraph": "theta"}
+# 손잡이 말고 고정하는 값(목표 크기 t의 함수). 2026-11-07 본 실험: 표·수식 보호 없음(옛 보호판은 results/retrieval/ablation_protect/)
+# 2026-11-09 semantic_ward = 정확한 Ward: 손잡이 lam(청크당 벌점), θ = CAP_FACTOR × 목표
+#   (옛 θ 채우기 판은 results/retrieval/ablation_wardcap/, 개수로 자르기 판은 results/retrieval/ablation_wardkcut/)
+EXTRA = {"semantic_ward": lambda t: {"protect": 0, "theta": int(round(_ward_cap() * t))}, "paragraph": lambda t: {"protect": 0}}
+
+
+LOG_KNOB = {"semantic_ward"}          # 이분 탐색을 log10 값으로(λ는 데이터셋마다 수십 배 차이 날 수 있음), 실제 값 = 10^v를 유효숫자 4자리로
+
+
+def knob_value(chunker, v):
+    if chunker in LOG_KNOB:
+        return float(f"{10 ** v:.4g}")
+    return v
+
+
+def _ward_cap():
+    from chunking.semantic_ward import CAP_FACTOR
+    return CAP_FACTOR
 STOP, TOL = 0.01, 0.02
 MAX_ITER = 30
 
@@ -79,8 +96,11 @@ class Meter:
         self.ds, self.chunker, self.encode, self.count, self.sem = ds, chunker, encode, count, sem_cache
         self.seen = {}
 
+    target = None                       # fit이 탐색 전에 정함(EXTRA가 목표에 따라 θ를 정하는 청커용)
+
     def params(self, v):
-        return {KNOB[self.chunker]: v, **EXTRA.get(self.chunker, {})}
+        extra = EXTRA[self.chunker](self.target) if self.chunker in EXTRA else {}
+        return {KNOB[self.chunker]: knob_value(self.chunker, v), **extra}
 
     def tokens(self, v):
         if v not in self.seen:
@@ -134,7 +154,7 @@ def bracket(chunker, target, tpc):
             "recursive": (int(est * 0.9), int(est * 2.5), True, 50, 400000),
             "semantic": (50.0, 99.0, False, 0.0, 100.0),
             "semantic_lumber": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
-            "semantic_ward": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
+            "semantic_ward": (1.3, 2.2, False, -3.0, 5.0),      # log10 λ (LOG_KNOB)
             "paragraph": (int(target * 1.0), int(target * 2.5), True, 32, 50000)}[chunker]
 
 
@@ -170,10 +190,13 @@ def fit(ds, chunker, target, meter, tpc, chunks_root=CHUNKS_DIR, sizes_path=SIZE
         log(f"[{ds.name} {target} {chunker}] 이미 맞춤({old['name']}, 평균 {old['mean']}), 건너뜀")
         return old
     t0 = time.time()
+    if meter.target != target:
+        meter.target, meter.seen = target, {}
     lo, hi, integer, lo_min, hi_max = bracket(chunker, target, tpc)
     log(f"[{ds.name} {target} {chunker}] 탐색 {lo}~{hi}")
     v, m, tries = search(meter.mean, lo, hi, target, integer, lo_min, hi_max, log)
     params = meter.params(v)
+    tries = [(knob_value(chunker, a), b) for a, b in tries]
     name = C.build(ds, chunker, params, encode=meter.encode, count=meter.count, root=chunks_root, log_every=0)
     saved = [r["n_tokens"] for r in C.load_chunks(ds, name, root=chunks_root)]
     if sorted(saved) != sorted(meter.tokens(v)):

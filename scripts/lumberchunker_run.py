@@ -32,13 +32,17 @@ def sha(t):
     return hashlib.sha1(t.encode("utf-8")).hexdigest()
 
 
-def run(ds, docs, theta, ask, count, batch, log):
-    """docs의 경계를 θ로 만들어 저장(이미 있는 문서는 건너뜀). → (LLM 호출 수, 해석 실패 수)."""
+def run(ds, docs, theta, ask, count, batch, log, part_name=""):
+    """docs의 경계를 θ로 만들어 저장(이미 있는 문서는 건너뜀, 같은 θ의 문서 나눔 파일 <ds>.s*.json도 확인). → (LLM 호출 수, 해석 실패 수)."""
     out_dir = C.lumber_dir(theta, PROTECT)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{ds.name}.json"
+    path = out_dir / f"{ds.name}{part_name}.json"
     have = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    todo = [d for d in docs if sha(ds.docs[d]) not in have]
+    done = set(have)
+    for f in [out_dir / f"{ds.name}.json", *out_dir.glob(f"{ds.name}.s*.json")]:
+        if f != path and f.exists() and not f.name.endswith(".stats.json"):
+            done |= set(json.loads(f.read_text(encoding="utf-8")))
+    todo = [d for d in docs if sha(ds.docs[d]) not in done]
     calls = fails = 0
     for g in range(0, len(todo), GROUP):
         part = todo[g:g + GROUP]
@@ -69,6 +73,9 @@ def main():
     ap.add_argument("--batch", type=int, default=64, help="한 단계에 모을 지시문 수(실제 GPU 묶음은 --max-batch-tokens로 나눔)")
     ap.add_argument("--max-batch-tokens", type=int, default=12000, help="GPU 한 묶음의 입력 토큰 상한(가장 긴 것 × 개수)")
     ap.add_argument("--calib", type=float, default=0.1, help="보정에 쓸 토큰 비율")
+    ap.add_argument("--theta", type=int, help="보정을 건너뛰고 이 θ로 전체(앞 실행의 실제 평균으로 다시 보정할 때)")
+    ap.add_argument("--history", default="", help="--theta일 때 기록에 남길 앞 시도 'θ:평균,θ:평균'")
+    ap.add_argument("--shard", default="", help="'i/n': 문서를 n개로 나눈 i번째만 경계를 만들고 끝(GPU 여러 장). 마지막에 --shard 없이 같은 --theta로 기록")
     a = ap.parse_args()
     log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)
     t0 = time.time()
@@ -111,6 +118,28 @@ def main():
                 stack += [g[len(g) // 2:], g[:len(g) // 2]]
         return out
     docs = sorted(ds.docs)
+    if a.theta:
+        hist = [[int(x.split(":")[0]), float(x.split(":")[1])] for x in a.history.split(",") if x]
+        if a.shard:
+            i, n = map(int, a.shard.split("/"))
+            c, f = run(ds, docs[i::n], a.theta, ask, count, a.batch, log, part_name=f".s{i}")
+            st_path = C.lumber_dir(a.theta, PROTECT) / f"{ds.name}.s{i}.stats.json"
+            st_path.write_text(json.dumps({"shard": a.shard, "llm_calls": c, "parse_fail": f, "seconds": round(time.time() - t0, 1),
+                                           "max_batch_tokens": a.max_batch_tokens, "oom_splits": stats["oom_splits"]}, indent=1), encoding="utf-8")
+            log(f"문서 나눔 {a.shard} 끝: 호출 {c}, 해석 실패 {f}")
+            return
+        c1, f1 = run(ds, docs, a.theta, ask, count, a.batch, log)
+        m1 = mean_tokens(ds, docs, a.theta, count)
+        name = C.build(ds, "lumberchunker", {"theta": a.theta, "protect": PROTECT}, count=count, log_every=0)
+        rec = T.record(ds, "lumberchunker", a.target, {"theta": a.theta, "protect": PROTECT}, name, hist + [[a.theta, round(m1, 2)]], t0, log=log)
+        parts = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(C.lumber_dir(a.theta, PROTECT).glob(f"{ds.name}.s*.stats.json"))]
+        stats = {"dataset": ds.name, "target": a.target, "theta": a.theta, "history": hist, "mean": rec["mean"],
+                 "llm_calls": c1 + sum(p["llm_calls"] for p in parts), "parse_fail": f1 + sum(p["parse_fail"] for p in parts),
+                 "seconds_gpu_sum": round(time.time() - t0 + sum(p["seconds"] for p in parts), 1), "shards": len(parts),
+                 "judge_model": "gemma (common.models.LLM_MODEL, 4비트, 탐욕, 배치)", "max_batch_tokens": a.max_batch_tokens}
+        (C.lumber_dir(a.theta, PROTECT) / f"{ds.name}.stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
+        log(f"끝: {stats}")
+        return
     # 1 보정(문서 일부)
     rng = random.Random(0)
     order = docs[:]
