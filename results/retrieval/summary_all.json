@@ -1,6 +1,72 @@
 [
  {
   "dataset": "allganize",
+  "name": "docling_m10240",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 10240
+  },
+  "chunk_tokens_mean": 454.7,
+  "chunks": 952,
+  "questions": 146,
+  "doc_hit5": 0.9726,
+  "doc_mrr10": 0.9272,
+  "ev_f1_5": 0.0783,
+  "ev_mrr10": 0.746,
+  "ev_r5": 0.8898,
+  "ev_p5": 0.0423,
+  "target": 1024,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-09T13:30:50"
+ },
+ {
+  "dataset": "allganize",
+  "name": "docling_m186",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 186
+  },
+  "chunk_tokens_mean": 128.7,
+  "chunks": 3434,
+  "questions": 146,
+  "doc_hit5": 1.0,
+  "doc_mrr10": 0.9932,
+  "ev_f1_5": 0.2527,
+  "ev_mrr10": 0.761,
+  "ev_r5": 0.8628,
+  "ev_p5": 0.1562,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-09T13:30:41"
+ },
+ {
+  "dataset": "allganize",
+  "name": "docling_m449",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 449
+  },
+  "chunk_tokens_mean": 256.9,
+  "chunks": 1697,
+  "questions": 146,
+  "doc_hit5": 1.0,
+  "doc_mrr10": 0.9652,
+  "ev_f1_5": 0.1483,
+  "ev_mrr10": 0.7685,
+  "ev_r5": 0.8897,
+  "ev_p5": 0.0838,
+  "target": 256,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-09T13:30:44"
+ },
+ {
+  "dataset": "allganize",
   "name": "fixed_c1011",
   "chunker": "fixed",
   "params": {
@@ -163,6 +229,29 @@
   "oom_splits": 0,
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "updated": "2026-10-29T11:41:07"
+ },
+ {
+  "dataset": "allganize",
+  "name": "lumberllm_t1038_pr0",
+  "chunker": "lumberchunker",
+  "params": {
+   "theta": 1038,
+   "protect": 0
+  },
+  "chunk_tokens_mean": 501.6,
+  "chunks": 863,
+  "questions": 146,
+  "doc_hit5": 0.9795,
+  "doc_mrr10": 0.9405,
+  "ev_f1_5": 0.0857,
+  "ev_mrr10": 0.7601,
+  "ev_r5": 0.8846,
+  "ev_p5": 0.0463,
+  "target": 512,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "updated": "2026-11-09T13:08:27"
  },
  {
   "dataset": "allganize",
@@ -539,6 +628,94 @@
   "oom_splits": 0,
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "updated": "2026-11-09T06:50:28"
+ },
+ {
+  "dataset": "docx_corpus",
+  "name": "docling_m183",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 183
+  },
+  "chunk_tokens_mean": 127.5,
+  "chunks": 83626,
+  "questions": 1979,
+  "doc_hit5": 0.996,
+  "doc_mrr10": 0.9736,
+  "ev_f1_5": 0.1484,
+  "ev_mrr10": 0.6906,
+  "ev_r5": 0.8159,
+  "ev_p5": 0.0841,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-09T14:22:50"
+ },
+ {
+  "dataset": "docx_corpus",
+  "name": "docling_m37602",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 37602
+  },
+  "chunk_tokens_mean": 430.2,
+  "chunks": 24618,
+  "questions": 1979,
+  "doc_hit5": 0.9859,
+  "doc_mrr10": 0.9437,
+  "ev_f1_5": 0.0437,
+  "ev_mrr10": 0.722,
+  "ev_r5": 0.8784,
+  "ev_p5": 0.0231,
+  "target": 512,
+  "truncated": 90,
+  "oom_splits": 0,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-09T14:34:25"
+ },
+ {
+  "dataset": "docx_corpus",
+  "name": "docling_m37704",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 37704
+  },
+  "chunk_tokens_mean": 430.2,
+  "chunks": 24618,
+  "questions": 1979,
+  "doc_hit5": 0.9859,
+  "doc_mrr10": 0.9437,
+  "ev_f1_5": 0.0437,
+  "ev_mrr10": 0.722,
+  "ev_r5": 0.8784,
+  "ev_p5": 0.0231,
+  "target": 1024,
+  "truncated": 90,
+  "oom_splits": 0,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-09T14:41:44"
+ },
+ {
+  "dataset": "docx_corpus",
+  "name": "docling_m449",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 449
+  },
+  "chunk_tokens_mean": 255.6,
+  "chunks": 41508,
+  "questions": 1979,
+  "doc_hit5": 0.9955,
+  "doc_mrr10": 0.9678,
+  "ev_f1_5": 0.0822,
+  "ev_mrr10": 0.7267,
+  "ev_r5": 0.8622,
+  "ev_p5": 0.044,
+  "target": 256,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "updated": "2026-11-09T14:26:57"
  },
  {
   "dataset": "docx_corpus",
@@ -1667,6 +1844,94 @@
   "oom_splits": 0,
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "updated": "2026-11-09T08:21:13"
+ },
+ {
+  "dataset": "vectara",
+  "name": "docling_m172",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 172
+  },
+  "chunk_tokens_mean": 126.9,
+  "chunks": 218969,
+  "questions": 2010,
+  "doc_hit5": 0.9866,
+  "doc_mrr10": 0.9549,
+  "ev_f1_5": 0.1533,
+  "ev_mrr10": 0.6903,
+  "ev_r5": 0.7649,
+  "ev_p5": 0.0916,
+  "target": 128,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-09T14:39:25"
+ },
+ {
+  "dataset": "vectara",
+  "name": "docling_m2015",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 2015
+  },
+  "chunk_tokens_mean": 1021.5,
+  "chunks": 26707,
+  "questions": 2010,
+  "doc_hit5": 0.9746,
+  "doc_mrr10": 0.9391,
+  "ev_f1_5": 0.0387,
+  "ev_mrr10": 0.755,
+  "ev_r5": 0.9049,
+  "ev_p5": 0.0202,
+  "target": 1024,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-09T15:06:49"
+ },
+ {
+  "dataset": "vectara",
+  "name": "docling_m353",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 353
+  },
+  "chunk_tokens_mean": 257.2,
+  "chunks": 107281,
+  "questions": 2010,
+  "doc_hit5": 0.9796,
+  "doc_mrr10": 0.943,
+  "ev_f1_5": 0.0998,
+  "ev_mrr10": 0.7051,
+  "ev_r5": 0.826,
+  "ev_p5": 0.0559,
+  "target": 256,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-09T14:48:06"
+ },
+ {
+  "dataset": "vectara",
+  "name": "docling_m735",
+  "chunker": "docling",
+  "params": {
+   "max_tokens": 735
+  },
+  "chunk_tokens_mean": 512.0,
+  "chunks": 53451,
+  "questions": 2010,
+  "doc_hit5": 0.9786,
+  "doc_mrr10": 0.9441,
+  "ev_f1_5": 0.0632,
+  "ev_mrr10": 0.7341,
+  "ev_r5": 0.8752,
+  "ev_p5": 0.0341,
+  "target": 512,
+  "truncated": 0,
+  "oom_splits": 0,
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "updated": "2026-11-09T14:56:15"
  },
  {
   "dataset": "vectara",

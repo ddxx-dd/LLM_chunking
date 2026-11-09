@@ -400,6 +400,18 @@ class TestDoclingStruct(unittest.TestCase):
         body = "".join(text[c["main"][0]:c["main"][1]] for c in chs)
         self.assertEqual(sum(body.count(f"| r{k} a |") for k in range(30)), 30)
 
+    def test_trailing_heading_after_big_table_covered(self):
+        from chunking import docling_struct as D
+        from preprocess import structure as S
+        rows = "\n".join(f"| r{k} a | r{k} b |" for k in range(30))
+        text = f"Intro.\n\n| H1 | H2 |\n| - | - |\n{rows}\n\nSchedule 1 Fees"
+        meta = {"doc_id": "d", "blocks": [{"id": "b0", "type": "table", "text": f"| H1 | H2 |\n| - | - |\n{rows}"},
+                                          {"id": "b1", "type": "heading", "level": 1, "text": "Schedule 1 Fees"}]}
+        rec, _, _ = S.locate(meta, text)
+        chs = D.chunk_spans(text, count_words, 30, rec)
+        from rag import chunks as C
+        C.check(text, [c["main"] for c in chs], [text[a:b] for a, b in [c["main"] for c in chs]], False, "d")   # 끝 제목까지 덮음
+
     def test_registry_rows_with_copies(self):
         from rag import chunks as C
         text, rec = self.doc(30)

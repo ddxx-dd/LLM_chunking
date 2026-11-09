@@ -84,11 +84,8 @@ def items_of(text, srec):
             pending = None
         it["path"] = tuple(stack[k] for k in sorted(stack))
         out.append(it)
-    if pending is not None:                                  # 문서 끝 제목
-        if out:
-            out[-1]["main"] = (out[-1]["main"][0], max(out[-1]["main"][1], len(text.rstrip())))
-        else:
-            out.append({"main": (pending, len(text.rstrip())), "kind": "text", "path": ()})
+    if pending is not None:                                  # 문서 끝 제목: 혼자 한 요소(앞 요소가 큰 표면 행 조각에 안 들어가 빠지던 문제, 2026-11-09 docx 실측)
+        out.append({"main": (pending, len(text.rstrip())), "kind": "text", "path": tuple(stack[k] for k in sorted(stack))})
     return out
 
 
