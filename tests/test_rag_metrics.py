@@ -141,3 +141,45 @@ def _word_offsets(t):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMultiSpan(unittest.TestCase):
+    """2026-11-09 여러 구간 청크(구조 Ward 표 조각: [머리 행 복사] + 본문 구간): 근거 포함·토큰 세기·단순 재계산 일치."""
+    def setUp(self):
+        self.starts = {"A": char_starts(1000), "B": char_starts(1000)}
+        # 표: 머리 행 [100,110), 행 [300,320) — 근거 묶음 = [머리 행, 행]
+        self.q = Q([(100, 110), (300, 320)], [[0, 1]])
+
+    def test_header_copy_counts_as_contained(self):
+        one = M.score_question(self.q, [("A", 290, 400)], self.starts)                  # 행만(머리 행 없음) → 못 담음
+        multi = M.score_question(self.q, [("A", [(100, 110), (290, 400)])], self.starts)  # 머리 행 복사 + 행 → 담음
+        self.assertEqual(one["ev_mrr10"], 0.0)
+        self.assertEqual(multi["ev_mrr10"], 1.0)
+        self.assertEqual(multi["top5_tokens"], 10 + 110)                                  # 복사한 머리 행 토큰도 가져온 양
+        self.assertEqual(multi["ev_r5"], 1.0)
+
+    def test_single_span_same_as_tuple(self):
+        a = M.score_question(self.q, [("A", 50, 350), ("B", 0, 10)], self.starts)
+        b = M.score_question(self.q, [("A", [(50, 350)]), ("B", [(0, 10)])], self.starts)
+        self.assertEqual(a, b)
+
+    def test_naive_matches(self):
+        from rag import experiment as X
+        rng = np.random.default_rng(0)
+        for _ in range(200):
+            top = []
+            for _ in range(int(rng.integers(1, 12))):
+                d = "A" if rng.random() < 0.7 else "B"
+                s = int(rng.integers(0, 900)); e = s + int(rng.integers(1, 100))
+                sp = [(s, e)]
+                if rng.random() < 0.4:
+                    hs = int(rng.integers(0, 900)); sp = [(hs, hs + int(rng.integers(1, 30)))] + sp
+                top.append((d, sp))
+            x = M.score_question(self.q, top, self.starts)
+            y = X.naive_score(self.q, top, self.starts)
+            for k in M.KEYS:
+                self.assertAlmostEqual(x[k], y[k], places=12)
+
+    def test_row_spans(self):
+        self.assertEqual(C.row_spans({"start": 5, "end": 9}), [(5, 9)])
+        self.assertEqual(C.row_spans({"start": 5, "end": 9, "copies": [[1, 3]]}), [(1, 3), (5, 9)])

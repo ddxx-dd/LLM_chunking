@@ -162,6 +162,12 @@ def lumberchunker_ranges(text, theta, protect=1):
 
 # ---------- 위치 ----------
 
+def row_spans(r):
+    """청크 줄 → 원문 구간 목록. 여러 구간 청크(2026-11-09, 구조 Ward의 표 조각): 'copies' = 앞에 붙인 캡션·머리 행 복사본의 원래 위치,
+    청크 글 = 복사본 원문들 + 본문 구간 원문을 '\n'으로 이은 것. 복사본이 없으면 [(start, end)] 하나(다른 청커 전부)."""
+    return [tuple(x) for x in r.get("copies", [])] + [(r["start"], r["end"])]
+
+
 def _flat(t):
     return "".join(t.split())
 

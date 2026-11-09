@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from rag import chunks as C  # noqa: E402
 from rag import metrics as M  # noqa: E402
 from rag.datasets import load  # noqa: E402
 
@@ -23,34 +24,41 @@ BUDGETS = (512, 1024, 2048)
 
 
 def score(q, top, starts):
+    """top: 순위대로 (doc_id, start, end) 또는 (doc_id, [구간…])(여러 구간 청크: 복사본 먼저, 본문 구간 마지막 — chunks.row_spans 순서)."""
+    top = [M.as_spans(x) for x in top]
     groups = [[q.evidence[i] for i in g] for g in q.groups]
     ev = M.merge(q.evidence)
     s_doc = starts[q.doc_id]
     ev_tok = M.count(s_doc, ev)
     out = {}
-    rel = [d == q.doc_id and any(all(s <= a and b <= e for a, b in g) for g in groups) for d, s, e in top]
+    rel = [d == q.doc_id and any(M.contains(sp, g) for g in groups) for d, sp in top]
     out["dcg20"] = sum(1 / math.log2(i + 2) for i, r in enumerate(rel[:20]) if r)
     for k in (1, 5, 20):
         out[f"rec{k}"] = float(any(rel[:k]))
-    doc = [d == q.doc_id for d, _, _ in top]
+    doc = [d == q.doc_id for d, _ in top]
     out["doc_hit1"] = float(doc[0])
     out["doc_fail10"] = float(not any(doc[:10]))
     out["doc_fail100"] = float(not any(doc))
     for B in BUDGETS:
         used, got, full = 0, [], False
-        for d, s, e in top:
+        for d, sp in top:
             if used >= B:
                 break
             st_ = starts[d]
-            i0, i1 = bisect.bisect_left(st_, s), bisect.bisect_left(st_, e)
-            n = i1 - i0
-            if used + n > B:                                  # 앞부분만: 남은 토큰 수만큼
-                e = st_[i0 + (B - used)] if i0 + (B - used) < len(st_) else e
-                n = B - used
-            used += n
+            put = []
+            for s, e in sp:                                   # 청크의 구간을 차례로 담고, 예산을 넘으면 그 구간 앞부분만
+                if used >= B:
+                    break
+                i0, i1 = bisect.bisect_left(st_, s), bisect.bisect_left(st_, e)
+                n = i1 - i0
+                if used + n > B:
+                    e = st_[i0 + (B - used)] if i0 + (B - used) < len(st_) else e
+                    n = B - used
+                used += n
+                put.append((s, e))
             if d == q.doc_id:
-                got.append((s, e))
-                if any(all(s <= a and b <= e for a, b in g) for g in groups):
+                got += put
+                if any(M.contains(put, g) for g in groups):
                     full = True
         out[f"evrec_{B}"] = M.count(s_doc, M.intersect(ev, M.merge(got))) / ev_tok if got else 0.0
         out[f"evfull_{B}"] = float(full)
@@ -69,7 +77,7 @@ def main():
             rows = {}
             for l in open(ROOT / "data/chunks" / ds_name / f"{name}.jsonl", encoding="utf-8"):
                 c = json.loads(l)
-                rows[c["chunk_id"]] = (c["doc_id"], c["start"], c["end"])
+                rows[c["chunk_id"]] = (c["doc_id"], C.row_spans(c))
             sc = []
             for l in open(ROOT / "results/retrieval" / ds_name / f"{name}.hits.jsonl", encoding="utf-8"):
                 h = json.loads(l)

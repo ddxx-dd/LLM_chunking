@@ -115,20 +115,32 @@ def count(starts, spans):
 
 # ---------- 채점 ----------
 
+def as_spans(item):
+    """(doc_id, start, end) 또는 (doc_id, [구간…]) → (doc_id, [구간…])."""
+    if len(item) == 3:
+        return item[0], [(item[1], item[2])]
+    return item[0], [tuple(x) for x in item[1]]
+
+
+def contains(spans, group):
+    """근거 묶음의 모든 근거 구간이 청크 구간 중 어느 하나 안에 들어 있으면 True(여러 구간 청크: 복사한 머리 행·캡션도 청크 글에 실제로 있음)."""
+    return all(any(s <= a and b <= e for s, e in spans) for a, b in group)
+
+
 def score_question(q, top, starts):
-    """q: rag.datasets.Question, top: 순위대로 [(doc_id, start, end)](10개 이상이면 앞 10개만 씀), starts: {doc_id: 토큰 위치}."""
-    top = top[:10]
-    doc_rank = next((r for r, (d, _, _) in enumerate(top, 1) if d == q.doc_id), None)
+    """q: rag.datasets.Question, top: 순위대로 [(doc_id, start, end)] 또는 [(doc_id, [구간…])](10개 이상이면 앞 10개만 씀), starts: {doc_id: 토큰 위치}."""
+    top = [as_spans(x) for x in top[:10]]
+    doc_rank = next((r for r, (d, _) in enumerate(top, 1) if d == q.doc_id), None)
     groups = [[q.evidence[i] for i in g] for g in q.groups]
-    ev_rank = next((r for r, (d, s, e) in enumerate(top, 1)
-                    if d == q.doc_id and any(all(s <= a and b <= e for a, b in g) for g in groups)), None)
+    ev_rank = next((r for r, (d, sp) in enumerate(top, 1)
+                    if d == q.doc_id and any(contains(sp, g) for g in groups)), None)
     ev = merge(q.evidence)
     ev_tok = count(starts[q.doc_id], ev)
     if ev_tok == 0:
         raise MetricError(f"{q.qid}: 근거 토큰이 0개 {ev}")
     by_doc = {}
-    for d, s, e in top[:5]:
-        by_doc.setdefault(d, []).append((s, e))
+    for d, sp in top[:5]:
+        by_doc.setdefault(d, []).extend(sp)
     got = {d: merge(v) for d, v in by_doc.items()}
     p_den = sum(count(starts[d], v) for d, v in got.items())
     inter = count(starts[q.doc_id], intersect(ev, got.get(q.doc_id, [])))
@@ -145,7 +157,7 @@ def _top_list(hits_q, rows, by_id):
     for h in hits_q:
         i = h[0]
         r = rows[by_id[i]] if isinstance(i, str) else rows[i]
-        out.append((r["doc_id"], r["start"], r["end"]))
+        out.append((r["doc_id"], C.row_spans(r)))
     return out
 
 

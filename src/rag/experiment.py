@@ -32,19 +32,20 @@ def naive_score(q, top, starts):
 
     def toks(d, spans):
         return {i for i, t in enumerate(st[d]) if any(s <= t < e for s, e in spans)}
+    top = [M.as_spans(x) for x in top]
     doc_rank = ev_rank = None
-    for r, (d, s, e) in enumerate(top, 1):
+    for r, (d, sp) in enumerate(top, 1):
         if d == q.doc_id:
             doc_rank = doc_rank or r
             if ev_rank is None:
-                for g in q.groups:
-                    if all(s <= q.evidence[i][0] and q.evidence[i][1] <= e for i in g):
+                for g in q.groups:                     # 근거 구간마다, 그것을 통째로 담은 청크 구간이 하나라도 있는지
+                    if all(any(s0 <= q.evidence[i][0] and q.evidence[i][1] <= e0 for s0, e0 in sp) for i in g):
                         ev_rank = r
                         break
     ev = toks(q.doc_id, q.evidence)
     got = set()
-    for d, s, e in top[:5]:
-        got |= {(d, i) for i in toks(d, [(s, e)])}
+    for d, sp in top[:5]:
+        got |= {(d, i) for i in toks(d, sp)}
     inter = len({i for d, i in got if d == q.doc_id} & ev)
     r = inter / len(ev)
     p = inter / len(got) if got else 0.0
@@ -70,7 +71,7 @@ def audit(ds, rows, hits, starts, scores, n=AUDIT_N, seed=0):
     pick = random.Random(seed).sample(scores, min(n, len(scores)))
     for x in pick:
         q = by_q[x["qid"]]
-        top = [(rows[i]["doc_id"], rows[i]["start"], rows[i]["end"]) for i, _ in hits[q.qid]]
+        top = [(rows[i]["doc_id"], C.row_spans(rows[i])) for i, _ in hits[q.qid]]
         y = naive_score(q, top, starts)
         for k in M.KEYS:
             if abs(x[k] - y[k]) > 1e-9:
