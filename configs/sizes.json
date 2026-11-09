@@ -153,6 +153,121 @@
  },
  {
   "dataset": "allganize",
+  "target": 128,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 20.61,
+   "protect": 0,
+   "theta": 256
+  },
+  "name": "ward_t256_l20.61_pr0",
+  "mean": 128.8,
+  "error": 0.0063,
+  "within_tol": true,
+  "chunks": 3360,
+  "median": 118.0,
+  "p10": 59,
+  "p90": 224,
+  "max": 256,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    125.9
+   ],
+   [
+    158.5,
+    205.63
+   ],
+   [
+    56.23,
+    201.8
+   ],
+   [
+    33.5,
+    175.96
+   ],
+   [
+    25.85,
+    151.67
+   ],
+   [
+    22.71,
+    138.82
+   ],
+   [
+    21.29,
+    131.17
+   ],
+   [
+    20.61,
+    128.82
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 64.0,
+  "created": "2026-11-09T06:49:04"
+ },
+ {
+  "dataset": "allganize",
+  "target": 128,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 161,
+   "protect": 0
+  },
+  "name": "para_t161_pr0",
+  "mean": 127.9,
+  "error": -0.0008,
+  "within_tol": true,
+  "chunks": 3385,
+  "median": 136,
+  "p10": 85,
+  "p90": 158,
+  "max": 161,
+  "over_embed_max": 0,
+  "under_20": 0.003,
+  "tries": [
+   [
+    128,
+    100.06
+   ],
+   [
+    320,
+    258.73
+   ],
+   [
+    224,
+    180.36
+   ],
+   [
+    176,
+    139.76
+   ],
+   [
+    152,
+    120.3
+   ],
+   [
+    164,
+    130.42
+   ],
+   [
+    158,
+    125.54
+   ],
+   [
+    161,
+    127.87
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 157.8,
+  "created": "2026-11-07T13:07:58"
+ },
+ {
+  "dataset": "allganize",
   "target": 256,
   "chunker": "fixed",
   "params": {
@@ -362,6 +477,109 @@
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
   "seconds": 39.4,
   "created": "2026-10-29T11:28:48"
+ },
+ {
+  "dataset": "allganize",
+  "target": 256,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 38.12,
+   "protect": 0,
+   "theta": 512
+  },
+  "name": "ward_t512_l38.12_pr0",
+  "mean": 257.7,
+  "error": 0.0066,
+  "within_tol": true,
+  "chunks": 1680,
+  "median": 242.0,
+  "p10": 115,
+  "p90": 443,
+  "max": 512,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    162.42
+   ],
+   [
+    158.5,
+    415.8
+   ],
+   [
+    56.23,
+    339.23
+   ],
+   [
+    33.5,
+    231.22
+   ],
+   [
+    43.4,
+    284.96
+   ],
+   [
+    38.12,
+    257.65
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 26.8,
+  "created": "2026-11-09T06:49:31"
+ },
+ {
+  "dataset": "allganize",
+  "target": 256,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 316,
+   "protect": 0
+  },
+  "name": "para_t316_pr0",
+  "mean": 255.2,
+  "error": -0.0031,
+  "within_tol": true,
+  "chunks": 1696,
+  "median": 273.0,
+  "p10": 173,
+  "p90": 310,
+  "max": 316,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    256,
+    205.63
+   ],
+   [
+    640,
+    523.4
+   ],
+   [
+    448,
+    357.73
+   ],
+   [
+    352,
+    283.1
+   ],
+   [
+    304,
+    246.92
+   ],
+   [
+    328,
+    265.07
+   ],
+   [
+    316,
+    255.22
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 27.6,
+  "created": "2026-11-07T13:08:26"
  },
  {
   "dataset": "allganize",
@@ -594,19 +812,131 @@
  {
   "dataset": "allganize",
   "target": 512,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 70.55,
+   "protect": 0,
+   "theta": 1024
+  },
+  "name": "ward_t1024_l70.55_pr0",
+  "mean": 509.2,
+  "error": -0.0055,
+  "within_tol": true,
+  "chunks": 850,
+  "median": 477.0,
+  "p10": 247,
+  "p90": 847,
+  "max": 1024,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    176.39
+   ],
+   [
+    158.5,
+    810.59
+   ],
+   [
+    56.23,
+    404.91
+   ],
+   [
+    94.41,
+    640.32
+   ],
+   [
+    72.86,
+    524.04
+   ],
+   [
+    64.0,
+    462.94
+   ],
+   [
+    68.3,
+    495.82
+   ],
+   [
+    70.55,
+    509.24
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 43.8,
+  "created": "2026-11-09T06:48:44"
+ },
+ {
+  "dataset": "allganize",
+  "target": 512,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 632,
+   "protect": 0
+  },
+  "name": "para_t632_pr0",
+  "mean": 516.5,
+  "error": 0.0088,
+  "within_tol": true,
+  "chunks": 838,
+  "median": 547.0,
+  "p10": 369,
+  "p90": 621,
+  "max": 632,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    512,
+    416.2
+   ],
+   [
+    1280,
+    1098.61
+   ],
+   [
+    896,
+    739.92
+   ],
+   [
+    704,
+    578.68
+   ],
+   [
+    608,
+    495.82
+   ],
+   [
+    656,
+    535.05
+   ],
+   [
+    632,
+    516.53
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 32.0,
+  "created": "2026-11-07T13:08:58"
+ },
+ {
+  "dataset": "allganize",
+  "target": 512,
   "chunker": "lumberchunker",
   "params": {
-   "theta": 983
+   "theta": 983,
+   "protect": 0
   },
-  "name": "lumberllm_t983",
-  "mean": 485.8,
-  "error": -0.0512,
+  "name": "lumberllm_t983_pr0",
+  "mean": 484.7,
+  "error": -0.0533,
   "within_tol": false,
-  "chunks": 891,
+  "chunks": 893,
   "median": 476,
-  "p10": 146,
-  "p90": 852,
-  "max": 1676,
+  "p10": 151,
+  "p90": 838,
+  "max": 981,
   "over_embed_max": 0,
   "under_20": 0.0022,
   "tries": [
@@ -616,12 +946,12 @@
    ],
    [
     983,
-    485.81
+    484.72
    ]
   ],
   "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
-  "seconds": 642.5,
-  "created": "2026-11-07T04:35:55"
+  "seconds": 696.1,
+  "created": "2026-11-07T16:31:53"
  },
  {
   "dataset": "allganize",
@@ -844,6 +1174,125 @@
   "created": "2026-10-29T11:29:28"
  },
  {
+  "dataset": "allganize",
+  "target": 1024,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 120.4,
+   "protect": 0,
+   "theta": 2048
+  },
+  "name": "ward_t2048_l120.4_pr0",
+  "mean": 1033.1,
+  "error": 0.0089,
+  "within_tol": true,
+  "chunks": 419,
+  "median": 967,
+  "p10": 425,
+  "p90": 1849,
+  "max": 2048,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    178.5
+   ],
+   [
+    158.5,
+    1374.14
+   ],
+   [
+    56.23,
+    414.21
+   ],
+   [
+    94.41,
+    764.76
+   ],
+   [
+    122.3,
+    1060.91
+   ],
+   [
+    107.4,
+    881.57
+   ],
+   [
+    114.7,
+    966.19
+   ],
+   [
+    118.4,
+    1013.71
+   ],
+   [
+    120.4,
+    1033.06
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 25.9,
+  "created": "2026-11-09T06:49:09"
+ },
+ {
+  "dataset": "allganize",
+  "target": 1024,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 1192,
+   "protect": 0
+  },
+  "name": "para_t1192_pr0",
+  "mean": 1018.5,
+  "error": -0.0054,
+  "within_tol": true,
+  "chunks": 425,
+  "median": 1095,
+  "p10": 757,
+  "p90": 1183,
+  "max": 1192,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    1024,
+    879.78
+   ],
+   [
+    2560,
+    2208.43
+   ],
+   [
+    1792,
+    1545.9
+   ],
+   [
+    1408,
+    1205.72
+   ],
+   [
+    1216,
+    1043.02
+   ],
+   [
+    1120,
+    957.64
+   ],
+   [
+    1168,
+    999.66
+   ],
+   [
+    1192,
+    1018.48
+   ]
+  ],
+  "corpus_hash": "aacfea46768d60b2d1931262a92719038298206d727adf70bf831a1c2fff0acf",
+  "seconds": 22.9,
+  "created": "2026-11-07T13:09:21"
+ },
+ {
   "dataset": "docx_corpus",
   "target": 128,
   "chunker": "fixed",
@@ -998,6 +1447,93 @@
   "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
   "seconds": 432.9,
   "created": "2026-11-07T02:55:02"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 128,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 19.95,
+   "protect": 0,
+   "theta": 256
+  },
+  "name": "ward_t256_l19.95_pr0",
+  "mean": 126.8,
+  "error": -0.0094,
+  "within_tol": true,
+  "chunks": 83491,
+  "median": 116,
+  "p10": 57,
+  "p90": 218,
+  "max": 256,
+  "over_embed_max": 0,
+  "under_20": 0.0003,
+  "tries": [
+   [
+    19.95,
+    126.83
+   ],
+   [
+    158.5,
+    209.14
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 1008.8,
+  "created": "2026-11-09T07:05:16"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 128,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 158,
+   "protect": 0
+  },
+  "name": "para_t158_pr0",
+  "mean": 126.8,
+  "error": -0.0094,
+  "within_tol": true,
+  "chunks": 83545,
+  "median": 134,
+  "p10": 87,
+  "p90": 155,
+  "max": 159,
+  "over_embed_max": 0,
+  "under_20": 0.0019,
+  "tries": [
+   [
+    128,
+    101.2
+   ],
+   [
+    320,
+    260.04
+   ],
+   [
+    224,
+    182.45
+   ],
+   [
+    176,
+    142.1
+   ],
+   [
+    152,
+    121.73
+   ],
+   [
+    164,
+    131.79
+   ],
+   [
+    158,
+    126.75
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 814.7,
+  "created": "2026-11-07T14:17:57"
  },
  {
   "dataset": "docx_corpus",
@@ -1194,6 +1730,113 @@
   "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
   "seconds": 1339.6,
   "created": "2026-11-06T08:51:42"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 256,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 35.74,
+   "protect": 0,
+   "theta": 512
+  },
+  "name": "ward_t512_l35.74_pr0",
+  "mean": 256.4,
+  "error": 0.0016,
+  "within_tol": true,
+  "chunks": 41300,
+  "median": 241.0,
+  "p10": 117,
+  "p90": 434,
+  "max": 512,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    149.44
+   ],
+   [
+    158.5,
+    428.05
+   ],
+   [
+    56.23,
+    356.11
+   ],
+   [
+    33.5,
+    241.73
+   ],
+   [
+    43.4,
+    302.11
+   ],
+   [
+    38.12,
+    271.62
+   ],
+   [
+    35.74,
+    256.4
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 2080.0,
+  "created": "2026-11-09T07:47:14"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 256,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 316,
+   "protect": 0
+  },
+  "name": "para_t316_pr0",
+  "mean": 256.9,
+  "error": 0.0035,
+  "within_tol": true,
+  "chunks": 41214,
+  "median": 276.0,
+  "p10": 175,
+  "p90": 310,
+  "max": 316,
+  "over_embed_max": 0,
+  "under_20": 0.0006,
+  "tries": [
+   [
+    256,
+    209.14
+   ],
+   [
+    640,
+    550.82
+   ],
+   [
+    448,
+    370.92
+   ],
+   [
+    352,
+    286.74
+   ],
+   [
+    304,
+    247.1
+   ],
+   [
+    328,
+    266.57
+   ],
+   [
+    316,
+    256.94
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 874.0,
+  "created": "2026-11-07T14:32:31"
  },
  {
   "dataset": "docx_corpus",
@@ -1414,6 +2057,166 @@
   "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
   "seconds": 1235.7,
   "created": "2026-11-06T09:14:04"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 512,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 60.97,
+   "protect": 0,
+   "theta": 1024
+  },
+  "name": "ward_t1024_l60.97_pr0",
+  "mean": 515.7,
+  "error": 0.0072,
+  "within_tol": true,
+  "chunks": 20536,
+  "median": 457.0,
+  "p10": 222,
+  "p90": 928,
+  "max": 1024,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    152.63
+   ],
+   [
+    158.5,
+    876.62
+   ],
+   [
+    56.23,
+    472.07
+   ],
+   [
+    94.41,
+    744.43
+   ],
+   [
+    72.86,
+    614.95
+   ],
+   [
+    64.0,
+    544.0
+   ],
+   [
+    59.99,
+    506.31
+   ],
+   [
+    61.96,
+    525.48
+   ],
+   [
+    60.97,
+    515.66
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 2383.8,
+  "created": "2026-11-09T07:52:15"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 512,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 602,
+   "protect": 0
+  },
+  "name": "para_t602_pr0",
+  "mean": 512.7,
+  "error": 0.0014,
+  "within_tol": true,
+  "chunks": 20655,
+  "median": 546,
+  "p10": 380,
+  "p90": 595,
+  "max": 602,
+  "over_embed_max": 0,
+  "under_20": 0.0003,
+  "tries": [
+   [
+    512,
+    428.79
+   ],
+   [
+    1280,
+    1144.57
+   ],
+   [
+    896,
+    789.73
+   ],
+   [
+    704,
+    610.77
+   ],
+   [
+    608,
+    518.89
+   ],
+   [
+    560,
+    472.51
+   ],
+   [
+    584,
+    494.91
+   ],
+   [
+    596,
+    506.36
+   ],
+   [
+    602,
+    512.69
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 1254.2,
+  "created": "2026-11-07T14:53:26"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 512,
+  "chunker": "lumberchunker",
+  "params": {
+   "theta": 1207,
+   "protect": 0
+  },
+  "name": "lumberllm_t1207_pr0",
+  "mean": 499.0,
+  "error": -0.0254,
+  "within_tol": false,
+  "chunks": 21222,
+  "median": 424.0,
+  "p10": 130,
+  "p90": 1013,
+  "max": 1207,
+  "over_embed_max": 0,
+  "under_20": 0.0028,
+  "tries": [
+   [
+    853,
+    396.7
+   ],
+   [
+    1101,
+    467.2
+   ],
+   [
+    1207,
+    498.99
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 213.7,
+  "created": "2026-11-08T07:42:14"
  },
  {
   "dataset": "docx_corpus",
@@ -1644,6 +2447,105 @@
   "created": "2026-11-06T09:26:46"
  },
  {
+  "dataset": "docx_corpus",
+  "target": 1024,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 94.41,
+   "protect": 0,
+   "theta": 2048
+  },
+  "name": "ward_t2048_l94.41_pr0",
+  "mean": 1033.0,
+  "error": 0.0088,
+  "within_tol": true,
+  "chunks": 10251,
+  "median": 931,
+  "p10": 368,
+  "p90": 1897,
+  "max": 2048,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    154.63
+   ],
+   [
+    158.5,
+    1578.64
+   ],
+   [
+    56.23,
+    511.62
+   ],
+   [
+    94.41,
+    1033.02
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 2064.6,
+  "created": "2026-11-09T07:46:56"
+ },
+ {
+  "dataset": "docx_corpus",
+  "target": 1024,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 1144,
+   "protect": 0
+  },
+  "name": "para_t1144_pr0",
+  "mean": 1022.1,
+  "error": -0.0019,
+  "within_tol": true,
+  "chunks": 10361,
+  "median": 1084,
+  "p10": 870,
+  "p90": 1135,
+  "max": 1144,
+  "over_embed_max": 0,
+  "under_20": 0.0004,
+  "tries": [
+   [
+    1024,
+    910.14
+   ],
+   [
+    2560,
+    2252.13
+   ],
+   [
+    1792,
+    1602.29
+   ],
+   [
+    1408,
+    1259.16
+   ],
+   [
+    1216,
+    1086.66
+   ],
+   [
+    1120,
+    998.26
+   ],
+   [
+    1168,
+    1045.26
+   ],
+   [
+    1144,
+    1022.06
+   ]
+  ],
+  "corpus_hash": "7663ec7bf119664e0513f99d4a965f1d76252a3c43b1bbec2328aaf1133cf598",
+  "seconds": 706.5,
+  "created": "2026-11-07T15:05:12"
+ },
+ {
   "dataset": "gutenqa",
   "target": 128,
   "chunker": "fixed",
@@ -1798,6 +2700,117 @@
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "seconds": 831.1,
   "created": "2026-11-07T03:12:37"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 128,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 23.46,
+   "protect": 0,
+   "theta": 256
+  },
+  "name": "ward_t256_l23.46_pr0",
+  "mean": 127.2,
+  "error": -0.0062,
+  "within_tol": true,
+  "chunks": 138956,
+  "median": 116.0,
+  "p10": 60,
+  "p90": 218,
+  "max": 256,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    108.9
+   ],
+   [
+    158.5,
+    212.66
+   ],
+   [
+    56.23,
+    208.78
+   ],
+   [
+    33.5,
+    171.24
+   ],
+   [
+    25.85,
+    139.24
+   ],
+   [
+    22.71,
+    123.37
+   ],
+   [
+    24.23,
+    131.15
+   ],
+   [
+    23.46,
+    127.17
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 3414.4,
+  "created": "2026-11-09T08:10:10"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 128,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 158,
+   "protect": 0
+  },
+  "name": "para_t158_pr0",
+  "mean": 128.2,
+  "error": 0.0016,
+  "within_tol": true,
+  "chunks": 137793,
+  "median": 136,
+  "p10": 89,
+  "p90": 155,
+  "max": 158,
+  "over_embed_max": 0,
+  "under_20": 0.0011,
+  "tries": [
+   [
+    128,
+    102.49
+   ],
+   [
+    320,
+    268.0
+   ],
+   [
+    224,
+    185.16
+   ],
+   [
+    176,
+    143.75
+   ],
+   [
+    152,
+    122.93
+   ],
+   [
+    164,
+    133.44
+   ],
+   [
+    158,
+    128.25
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 1377.9,
+  "created": "2026-11-07T14:59:00"
  },
  {
   "dataset": "gutenqa",
@@ -1990,6 +3003,113 @@
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "seconds": 1568.4,
   "created": "2026-11-03T10:32:43"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 256,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 40.02,
+   "protect": 0,
+   "theta": 512
+  },
+  "name": "ward_t512_l40.02_pr0",
+  "mean": 256.6,
+  "error": 0.0023,
+  "within_tol": true,
+  "chunks": 68876,
+  "median": 230.0,
+  "p10": 115,
+  "p90": 455,
+  "max": 512,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    130.11
+   ],
+   [
+    158.5,
+    438.37
+   ],
+   [
+    56.23,
+    340.63
+   ],
+   [
+    33.5,
+    216.62
+   ],
+   [
+    43.4,
+    276.3
+   ],
+   [
+    38.12,
+    245.4
+   ],
+   [
+    40.68,
+    260.44
+   ],
+   [
+    39.38,
+    252.89
+   ],
+   [
+    40.02,
+    256.57
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 3319.5,
+  "created": "2026-11-09T08:08:32"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 256,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 304,
+   "protect": 0
+  },
+  "name": "para_t304_pr0",
+  "mean": 253.9,
+  "error": -0.0082,
+  "within_tol": true,
+  "chunks": 69590,
+  "median": 271.0,
+  "p10": 181,
+  "p90": 299,
+  "max": 304,
+  "over_embed_max": 0,
+  "under_20": 0.0002,
+  "tries": [
+   [
+    256,
+    212.66
+   ],
+   [
+    640,
+    557.1
+   ],
+   [
+    448,
+    380.78
+   ],
+   [
+    352,
+    296.39
+   ],
+   [
+    304,
+    253.94
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 1513.5,
+  "created": "2026-11-07T15:24:14"
  },
  {
   "dataset": "gutenqa",
@@ -2186,6 +3306,158 @@
   "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
   "seconds": 600.4,
   "created": "2026-11-03T10:42:43"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 67.2,
+   "protect": 0,
+   "theta": 1024
+  },
+  "name": "ward_t1024_l67.2_pr0",
+  "mean": 511.2,
+  "error": -0.0016,
+  "within_tol": true,
+  "chunks": 34570,
+  "median": 436.0,
+  "p10": 208,
+  "p90": 955,
+  "max": 1024,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    140.97
+   ],
+   [
+    158.5,
+    888.34
+   ],
+   [
+    56.23,
+    418.69
+   ],
+   [
+    94.41,
+    706.41
+   ],
+   [
+    72.86,
+    557.77
+   ],
+   [
+    64.0,
+    484.34
+   ],
+   [
+    68.3,
+    520.34
+   ],
+   [
+    66.11,
+    502.41
+   ],
+   [
+    67.2,
+    511.19
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 3204.9,
+  "created": "2026-11-09T08:06:42"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 596,
+   "protect": 0
+  },
+  "name": "para_t596_pr0",
+  "mean": 515.9,
+  "error": 0.0076,
+  "within_tol": true,
+  "chunks": 34251,
+  "median": 548,
+  "p10": 391,
+  "p90": 590,
+  "max": 596,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    512,
+    438.66
+   ],
+   [
+    1280,
+    1172.64
+   ],
+   [
+    896,
+    802.02
+   ],
+   [
+    704,
+    618.04
+   ],
+   [
+    608,
+    527.45
+   ],
+   [
+    560,
+    483.24
+   ],
+   [
+    584,
+    505.03
+   ],
+   [
+    596,
+    515.95
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 1218.7,
+  "created": "2026-11-07T15:46:26"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "lumberchunker",
+  "params": {
+   "theta": 954,
+   "protect": 0
+  },
+  "name": "lumberllm_t954_pr0",
+  "mean": 504.0,
+  "error": -0.0156,
+  "within_tol": true,
+  "chunks": 35066,
+  "median": 495.0,
+  "p10": 189,
+  "p90": 835,
+  "max": 954,
+  "over_embed_max": 0,
+  "under_20": 0.0011,
+  "tries": [
+   [
+    853,
+    457.99
+   ],
+   [
+    954,
+    503.95
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 26956.9,
+  "created": "2026-11-07T23:49:34"
  },
  {
   "dataset": "gutenqa",
@@ -2404,6 +3676,117 @@
   "created": "2026-11-03T10:59:03"
  },
  {
+  "dataset": "gutenqa",
+  "target": 1024,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 102.4,
+   "protect": 0,
+   "theta": 2048
+  },
+  "name": "ward_t2048_l102.4_pr0",
+  "mean": 1024.4,
+  "error": 0.0004,
+  "within_tol": true,
+  "chunks": 17250,
+  "median": 859.0,
+  "p10": 345,
+  "p90": 1972,
+  "max": 2048,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    144.01
+   ],
+   [
+    158.5,
+    1553.01
+   ],
+   [
+    56.23,
+    448.67
+   ],
+   [
+    94.41,
+    926.67
+   ],
+   [
+    122.3,
+    1251.71
+   ],
+   [
+    107.4,
+    1085.68
+   ],
+   [
+    100.7,
+    1004.3
+   ],
+   [
+    104.0,
+    1045.85
+   ],
+   [
+    102.4,
+    1024.44
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 3204.3,
+  "created": "2026-11-09T08:06:40"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 1024,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 1120,
+   "protect": 0
+  },
+  "name": "para_t1120_pr0",
+  "mean": 1017.8,
+  "error": -0.0061,
+  "within_tol": true,
+  "chunks": 17362,
+  "median": 1066.0,
+  "p10": 863,
+  "p90": 1113,
+  "max": 1120,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    1024,
+    925.02
+   ],
+   [
+    2560,
+    2433.11
+   ],
+   [
+    1792,
+    1679.5
+   ],
+   [
+    1408,
+    1298.53
+   ],
+   [
+    1216,
+    1111.5
+   ],
+   [
+    1120,
+    1017.84
+   ]
+  ],
+  "corpus_hash": "f6bef309f5c3a69206cc80aca060a36cff40464ca075c309316c3fd4947bdeaa",
+  "seconds": 930.8,
+  "created": "2026-11-07T16:01:56"
+ },
+ {
   "dataset": "vectara",
   "target": 128,
   "chunker": "fixed",
@@ -2550,6 +3933,125 @@
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "seconds": 561.2,
   "created": "2026-11-07T03:17:31"
+ },
+ {
+  "dataset": "vectara",
+  "target": 128,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 19.71,
+   "protect": 0,
+   "theta": 256
+  },
+  "name": "ward_t256_l19.71_pr0",
+  "mean": 129.2,
+  "error": 0.0094,
+  "within_tol": true,
+  "chunks": 211002,
+  "median": 116.0,
+  "p10": 53,
+  "p90": 235,
+  "max": 256,
+  "over_embed_max": 0,
+  "under_20": 0.0011,
+  "tries": [
+   [
+    19.95,
+    130.33
+   ],
+   [
+    0.1413,
+    74.79
+   ],
+   [
+    158.5,
+    203.49
+   ],
+   [
+    4.732,
+    79.31
+   ],
+   [
+    27.38,
+    159.54
+   ],
+   [
+    11.38,
+    94.63
+   ],
+   [
+    17.66,
+    119.95
+   ],
+   [
+    21.99,
+    139.15
+   ],
+   [
+    19.71,
+    129.23
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 4463.2,
+  "created": "2026-11-09T08:27:34"
+ },
+ {
+  "dataset": "vectara",
+  "target": 128,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 161,
+   "protect": 0
+  },
+  "name": "para_t161_pr0",
+  "mean": 128.2,
+  "error": 0.0016,
+  "within_tol": true,
+  "chunks": 212664,
+  "median": 138.0,
+  "p10": 79,
+  "p90": 161,
+  "max": 161,
+  "over_embed_max": 0,
+  "under_20": 0.0062,
+  "tries": [
+   [
+    128,
+    101.36
+   ],
+   [
+    320,
+    253.95
+   ],
+   [
+    224,
+    177.93
+   ],
+   [
+    176,
+    140.23
+   ],
+   [
+    152,
+    120.79
+   ],
+   [
+    164,
+    130.58
+   ],
+   [
+    158,
+    125.84
+   ],
+   [
+    161,
+    128.22
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 2237.1,
+  "created": "2026-11-07T16:05:39"
  },
  {
   "dataset": "vectara",
@@ -2754,6 +4256,113 @@
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "seconds": 2248.0,
   "created": "2026-11-03T11:37:40"
+ },
+ {
+  "dataset": "vectara",
+  "target": 256,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 38.12,
+   "protect": 0,
+   "theta": 512
+  },
+  "name": "ward_t512_l38.12_pr0",
+  "mean": 256.1,
+  "error": 0.0004,
+  "within_tol": true,
+  "chunks": 106478,
+  "median": 235.0,
+  "p10": 114,
+  "p90": 446,
+  "max": 512,
+  "over_embed_max": 0,
+  "under_20": 0.0001,
+  "tries": [
+   [
+    19.95,
+    168.42
+   ],
+   [
+    158.5,
+    411.71
+   ],
+   [
+    56.23,
+    327.52
+   ],
+   [
+    33.5,
+    235.2
+   ],
+   [
+    43.4,
+    278.9
+   ],
+   [
+    38.12,
+    256.09
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 3399.2,
+  "created": "2026-11-09T08:09:48"
+ },
+ {
+  "dataset": "vectara",
+  "target": 256,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 322,
+   "protect": 0
+  },
+  "name": "para_t322_pr0",
+  "mean": 255.5,
+  "error": -0.002,
+  "within_tol": true,
+  "chunks": 106710,
+  "median": 276.0,
+  "p10": 161,
+  "p90": 318,
+  "max": 322,
+  "over_embed_max": 0,
+  "under_20": 0.0013,
+  "tries": [
+   [
+    256,
+    203.49
+   ],
+   [
+    640,
+    523.85
+   ],
+   [
+    448,
+    357.75
+   ],
+   [
+    352,
+    279.05
+   ],
+   [
+    304,
+    241.16
+   ],
+   [
+    328,
+    260.12
+   ],
+   [
+    316,
+    250.77
+   ],
+   [
+    322,
+    255.54
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 2228.1,
+  "created": "2026-11-07T16:45:15"
  },
  {
   "dataset": "vectara",
@@ -2977,6 +4586,154 @@
  },
  {
   "dataset": "vectara",
+  "target": 512,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 74.05,
+   "protect": 0,
+   "theta": 1024
+  },
+  "name": "ward_t1024_l74.05_pr0",
+  "mean": 509.9,
+  "error": -0.0041,
+  "within_tol": true,
+  "chunks": 53475,
+  "median": 461,
+  "p10": 235,
+  "p90": 895,
+  "max": 1024,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    186.46
+   ],
+   [
+    158.5,
+    817.01
+   ],
+   [
+    56.23,
+    393.54
+   ],
+   [
+    94.41,
+    628.65
+   ],
+   [
+    72.86,
+    501.91
+   ],
+   [
+    82.95,
+    565.81
+   ],
+   [
+    77.73,
+    533.43
+   ],
+   [
+    75.25,
+    517.79
+   ],
+   [
+    74.05,
+    509.93
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 3901.1,
+  "created": "2026-11-09T08:18:10"
+ },
+ {
+  "dataset": "vectara",
+  "target": 512,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 632,
+   "protect": 0
+  },
+  "name": "para_t632_pr0",
+  "mean": 516.8,
+  "error": 0.0094,
+  "within_tol": true,
+  "chunks": 52761,
+  "median": 553,
+  "p10": 357,
+  "p90": 621,
+  "max": 632,
+  "over_embed_max": 0,
+  "under_20": 0.0002,
+  "tries": [
+   [
+    512,
+    412.48
+   ],
+   [
+    1280,
+    1114.18
+   ],
+   [
+    896,
+    756.57
+   ],
+   [
+    704,
+    581.06
+   ],
+   [
+    608,
+    496.09
+   ],
+   [
+    656,
+    537.78
+   ],
+   [
+    632,
+    516.83
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 1509.4,
+  "created": "2026-11-07T17:13:25"
+ },
+ {
+  "dataset": "vectara",
+  "target": 512,
+  "chunker": "lumberchunker",
+  "params": {
+   "theta": 902,
+   "protect": 0
+  },
+  "name": "lumberllm_t902_pr0",
+  "mean": 505.4,
+  "error": -0.0129,
+  "within_tol": true,
+  "chunks": 53958,
+  "median": 512.0,
+  "p10": 177,
+  "p90": 825,
+  "max": 902,
+  "over_embed_max": 0,
+  "under_20": 0.0018,
+  "tries": [
+   [
+    853,
+    484.29
+   ],
+   [
+    902,
+    505.36
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 37626.5,
+  "created": "2026-11-08T03:06:57"
+ },
+ {
+  "dataset": "vectara",
   "target": 1024,
   "chunker": "fixed",
   "params": {
@@ -3186,5 +4943,108 @@
   "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
   "seconds": 2532.5,
   "created": "2026-11-03T12:39:16"
+ },
+ {
+  "dataset": "vectara",
+  "target": 1024,
+  "chunker": "semantic_ward",
+  "params": {
+   "lam": 122.3,
+   "protect": 0,
+   "theta": 2048
+  },
+  "name": "ward_t2048_l122.3_pr0",
+  "mean": 1024.9,
+  "error": 0.0009,
+  "within_tol": true,
+  "chunks": 26605,
+  "median": 923,
+  "p10": 431,
+  "p90": 1840,
+  "max": 2048,
+  "over_embed_max": 0,
+  "under_20": 0.0,
+  "tries": [
+   [
+    19.95,
+    190.99
+   ],
+   [
+    158.5,
+    1323.97
+   ],
+   [
+    56.23,
+    410.88
+   ],
+   [
+    94.41,
+    750.27
+   ],
+   [
+    122.3,
+    1024.94
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 3283.5,
+  "created": "2026-11-09T08:07:54"
+ },
+ {
+  "dataset": "vectara",
+  "target": 1024,
+  "chunker": "paragraph",
+  "params": {
+   "theta": 1192,
+   "protect": 0
+  },
+  "name": "para_t1192_pr0",
+  "mean": 1031.6,
+  "error": 0.0074,
+  "within_tol": true,
+  "chunks": 26434,
+  "median": 1094.0,
+  "p10": 807,
+  "p90": 1178,
+  "max": 1192,
+  "over_embed_max": 0,
+  "under_20": 0.0002,
+  "tries": [
+   [
+    1024,
+    875.25
+   ],
+   [
+    2560,
+    2302.88
+   ],
+   [
+    1792,
+    1593.81
+   ],
+   [
+    1408,
+    1234.43
+   ],
+   [
+    1216,
+    1054.26
+   ],
+   [
+    1120,
+    965.73
+   ],
+   [
+    1168,
+    1009.87
+   ],
+   [
+    1192,
+    1031.57
+   ]
+  ],
+  "corpus_hash": "5b5f91de489837c68385ef50ddee91078b37dff9377bf1f9c409083d8f7c320c",
+  "seconds": 1806.8,
+  "created": "2026-11-07T17:43:32"
  }
 ]
