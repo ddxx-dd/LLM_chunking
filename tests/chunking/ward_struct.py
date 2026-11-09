@@ -99,7 +99,12 @@ def table_units(text, t, count, theta):
                 copies = copies[1:] if len(copies) > 1 else []
                 continue
             if first:                                                  # 첫 조각(캡션 + 머리 행 + 구분선)에 행 하나도 못 넣음 → 머리 부분만 한 단위
-                out.append({"main": (start, last_fixed), "copies": [], "table": True})
+                seg = text[start:last_fixed]                           # 머리 부분이 혼자 θ를 넘으면(머리 행이 아주 긴 표) 일반 단위 규칙으로 잘게(2026-11-09 θ 256 실측)
+                if count([seg])[0] <= theta:
+                    out.append({"main": (start, last_fixed), "copies": [], "table": True})
+                else:
+                    us = [u for u, _ in L.make_units(seg, count, "en", theta, protect=False)]
+                    out += [{"main": sp, "copies": [], "table": True} for sp in spans_of(seg, us, start)]
                 first = False
                 start = rows[i][0]
                 continue
@@ -353,7 +358,8 @@ def main():
     q = np.percentile(toks, [10, 50, 90])
     log(f"{name}: 청크 {len(rows):,}, 평균 {st.mean(toks):.1f}, 10/50/90% {q[0]:.0f}/{q[1]:.0f}/{q[2]:.0f}, θ 초과 {sum(t > theta for t in toks)}, {n_struct}")
     from common.models import load_embedder, make_encode
-    encode = C.memo_encode(lambda texts: I.embed(texts, make_encode(load_embedder()), log=None)[0])
+    base = make_encode(load_embedder())                       # 모델은 한 번만 올림
+    encode = C.memo_encode(lambda texts: I.embed(texts, base, log=None)[0])
     rec = {"name": name, "corpus_hash": C.corpus_hash(ds.docs), "target": a.target, "chunker": f"wardS_a{a.alpha}"}
     res2 = X.run_config(ds, rec, encode, M.token_starts(ds), chunks_root=OUT / "chunks", index_root=OUT / "index", results_root=OUT / "results", log=log)
     rec_out = {"dataset": ds.name, "alpha": a.alpha, "lam": lam, "theta": theta, "mean": round(st.mean(toks), 1), "p10": float(q[0]), "p50": float(q[1]),

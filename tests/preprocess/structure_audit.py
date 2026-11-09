@@ -35,7 +35,7 @@ def main():
         c = Counter()
         bad = {k: [] for k in ("hash", "head_key", "head_long", "tab_run", "tab_rows", "tab_header", "tab_cells", "cap_key", "cap_adj", "overlap")}
         for f in sorted((ROOT / "data/structure" / ds).glob("*.json")):
-            if f.name.startswith("_"):
+            if f.name == "_summary.json":
                 continue
             rec = json.loads(f.read_text(encoding="utf-8"))
             text = json.loads((ROOT / "data/clean_text" / ds / f"{rec['doc_id']}.json").read_text(encoding="utf-8"))["text"]

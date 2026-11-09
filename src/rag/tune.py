@@ -25,8 +25,8 @@ from rag import chunks as C
 
 SIZES_FILE = ROOT / "configs" / "sizes.json"
 TARGETS = (128, 256, 512, 1024)
-CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward", "paragraph")
-KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "lam", "paragraph": "theta"}
+CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward", "paragraph", "docling")
+KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "lam", "paragraph": "theta", "docling": "max_tokens"}
 # 손잡이 말고 고정하는 값(목표 크기 t의 함수). 2026-11-07 본 실험: 표·수식 보호 없음(옛 보호판은 results/retrieval/ablation_protect/)
 # 2026-11-09 semantic_ward = 정확한 Ward: 손잡이 lam(청크당 벌점), θ = CAP_FACTOR × 목표
 #   (옛 θ 채우기 판은 results/retrieval/ablation_wardcap/, 개수로 자르기 판은 results/retrieval/ablation_wardkcut/)
@@ -155,7 +155,8 @@ def bracket(chunker, target, tpc):
             "semantic": (50.0, 99.0, False, 0.0, 100.0),
             "semantic_lumber": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
             "semantic_ward": (1.3, 2.2, False, -3.0, 5.0),      # log10 λ (LOG_KNOB)
-            "paragraph": (int(target * 1.0), int(target * 2.5), True, 32, 50000)}[chunker]
+            "paragraph": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
+            "docling": (int(target * 0.8), int(target * 2.5), True, 16, 50000)}[chunker]
 
 
 # ---------- 기록 ----------

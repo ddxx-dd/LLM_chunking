@@ -261,3 +261,27 @@ def check(rec, text):
         c = t["caption"]
         if c:
             assert 0 <= c["start"] < c["end"] <= n and (c["end"] <= t["start"] or c["start"] >= t["end"]), c
+
+
+# ---------- 찾기(청커용) ----------
+
+STRUCT_DIR = None
+_BY_SHA = None
+
+
+def for_text(text, root=None):
+    """clean_text 글 → 그 글의 구조 기록(data/structure 안에서 clean_text_sha1로 찾음). 없으면 빈 구조(문단만). 청커(docling_struct·구조 Ward)용."""
+    global _BY_SHA, STRUCT_DIR
+    if root is None:
+        from common.config import ROOT
+        root = ROOT / "data" / "structure"
+    if _BY_SHA is None or STRUCT_DIR != root:
+        import json
+        STRUCT_DIR, _BY_SHA = root, {}
+        for p in sorted(root.glob("*/*.json")) if root.exists() else []:
+            if p.name == "_summary.json":                    # 문서 이름이 '_'로 시작할 수 있음(allganize) → 요약 파일만 건너뜀
+                continue
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            _BY_SHA[rec["clean_text_sha1"]] = rec
+    h = sha1(text)
+    return _BY_SHA.get(h) or {"doc_id": "", "clean_text_sha1": h, "headings": [], "tables": []}

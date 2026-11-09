@@ -362,3 +362,53 @@ class TestLumberChunker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDoclingStruct(unittest.TestCase):
+    """2026-11-09 구조 기반 기준선(Docling HybridChunker 재현): 요소 = 문단·표, 큰 표는 머리 행 반복, 같은 제목 경로끼리만 합침."""
+
+    @staticmethod
+    def doc(n_rows):
+        from preprocess import structure as S
+        rows = "\n".join(f"| r{k} a | r{k} b |" for k in range(n_rows))
+        text = (f"Intro one two.\n\nMethods\n\nBody text here now.\n\nMore body words.\n\nResults\n\nTable 1: Cap words\n\n"
+                f"| H1 | H2 |\n| - | - |\n{rows}\n\nEnd para.")
+        meta = {"doc_id": "d", "blocks": [
+            {"id": "b0", "type": "heading", "level": 1, "text": "Methods"},
+            {"id": "b1", "type": "heading", "level": 1, "text": "Results"},
+            {"id": "b2", "type": "paragraph", "role": "caption", "for": "b3", "text": "Table 1: Cap words"},
+            {"id": "b3", "type": "table", "text": f"| H1 | H2 |\n| - | - |\n{rows}"}]}
+        rec, _, _ = S.locate(meta, text)
+        return text, rec
+
+    def test_section_boundaries_and_merge(self):
+        from chunking import docling_struct as D
+        text, rec = self.doc(2)
+        chs = D.chunk_spans(text, count_words, 40, rec)
+        outs = [text[c["main"][0]:c["main"][1]] for c in chs]
+        self.assertTrue(any(o.startswith("Methods") and "More body words." in o for o in outs))   # 같은 절의 문단은 합쳐짐
+        self.assertFalse(any("Body text" in o and "Results" in o for o in outs))                  # 절을 넘지 않음
+
+    def test_big_table_header_repeat(self):
+        from chunking import docling_struct as D
+        text, rec = self.doc(30)
+        chs = D.chunk_spans(text, count_words, 30, rec)
+        rep = [c for c in chs if c["copies"]]
+        self.assertTrue(rep)
+        self.assertTrue(all([text[a:b] for a, b in c["copies"]] == ["| H1 | H2 |"] for c in rep))   # 머리 행만 반복(캡션은 첫 조각만)
+        self.assertTrue(all(len(D.chunk_text(text, c).split()) <= 30 for c in chs))
+        body = "".join(text[c["main"][0]:c["main"][1]] for c in chs)
+        self.assertEqual(sum(body.count(f"| r{k} a |") for k in range(30)), 30)
+
+    def test_registry_rows_with_copies(self):
+        from rag import chunks as C
+        text, rec = self.doc(30)
+        import chunking.docling_struct as D
+        orig = D.S.for_text
+        D.S.for_text = lambda t: rec
+        try:
+            rows, _ = C.chunk_doc(text, "docling", {"max_tokens": 30}, "en", count=count_words, doc_id="d")
+        finally:
+            D.S.for_text = orig
+        self.assertTrue(any("copies" in r for r in rows))
+        self.assertEqual(C.config_name("docling", {"max_tokens": 600}), "docling_m600")
