@@ -1,0 +1,358 @@
+[
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "fixed",
+  "name": "fixed_c1960",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 0.81,
+  "chunks": 81,
+  "llm_calls": 0,
+  "runs": [
+   0.81,
+   0.81,
+   0.81
+  ],
+  "updated": "2026-11-09T15:50:02"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "fixed",
+  "name": "fixed_c1960",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 13.45,
+  "chunks": 1337,
+  "llm_calls": 0,
+  "runs": [
+   13.47,
+   13.44,
+   13.45
+  ],
+  "updated": "2026-11-09T15:50:42"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "fixed",
+  "name": "fixed_c1960",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 347.69,
+  "chunks": 34566,
+  "llm_calls": 0,
+  "runs": [
+   347.69
+  ],
+  "updated": "2026-11-09T16:00:49"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "recursive",
+  "name": "recursive_c2352",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 0.0,
+  "chunks": 75,
+  "llm_calls": 0,
+  "runs": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "updated": "2026-11-09T15:50:42"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "recursive",
+  "name": "recursive_c2352",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 0.02,
+  "chunks": 1235,
+  "llm_calls": 0,
+  "runs": [
+   0.02,
+   0.02,
+   0.02
+  ],
+  "updated": "2026-11-09T15:50:42"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "recursive",
+  "name": "recursive_c2352",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 1.85,
+  "chunks": 34579,
+  "llm_calls": 0,
+  "runs": [
+   1.85
+  ],
+  "updated": "2026-11-09T16:00:51"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic",
+  "name": "semantic_p95.0762",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 2.58,
+  "chunks": 98,
+  "llm_calls": 0,
+  "runs": [
+   2.5,
+   2.77,
+   2.46
+  ],
+  "updated": "2026-11-09T15:50:50"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic",
+  "name": "semantic_p95.0762",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 38.87,
+  "chunks": 1356,
+  "llm_calls": 0,
+  "runs": [
+   38.83,
+   39.09,
+   38.69
+  ],
+  "updated": "2026-11-09T15:52:47"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic",
+  "name": "semantic_p95.0762",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 1019.34,
+  "chunks": 34825,
+  "llm_calls": 0,
+  "runs": [
+   1019.34
+  ],
+  "updated": "2026-11-09T16:17:51"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_lumber",
+  "name": "lumber_t896",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 0.97,
+  "chunks": 81,
+  "llm_calls": 0,
+  "runs": [
+   0.98,
+   0.96,
+   0.96
+  ],
+  "updated": "2026-11-09T15:52:50"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_lumber",
+  "name": "lumber_t896",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 16.1,
+  "chunks": 1373,
+  "llm_calls": 0,
+  "runs": [
+   16.23,
+   15.93,
+   16.14
+  ],
+  "updated": "2026-11-09T15:53:38"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_lumber",
+  "name": "lumber_t896",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 412.43,
+  "chunks": 34235,
+  "llm_calls": 0,
+  "runs": [
+   412.43
+  ],
+  "updated": "2026-11-09T16:24:43"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_ward",
+  "name": "ward_t1024_l67.2_pr0",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 0.98,
+  "chunks": 73,
+  "llm_calls": 0,
+  "runs": [
+   0.98,
+   0.98,
+   0.98
+  ],
+  "updated": "2026-11-09T15:53:41"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_ward",
+  "name": "ward_t1024_l67.2_pr0",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 16.01,
+  "chunks": 1139,
+  "llm_calls": 0,
+  "runs": [
+   15.85,
+   16.23,
+   15.95
+  ],
+  "updated": "2026-11-09T15:54:29"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "semantic_ward",
+  "name": "ward_t1024_l67.2_pr0",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 410.4,
+  "chunks": 34573,
+  "llm_calls": 0,
+  "runs": [
+   410.4
+  ],
+  "updated": "2026-11-09T16:31:33"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "paragraph",
+  "name": "para_t596_pr0",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 0.15,
+  "chunks": 83,
+  "llm_calls": 0,
+  "runs": [
+   0.15,
+   0.15,
+   0.15
+  ],
+  "updated": "2026-11-09T15:54:30"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "paragraph",
+  "name": "para_t596_pr0",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 3.25,
+  "chunks": 1270,
+  "llm_calls": 0,
+  "runs": [
+   3.18,
+   3.39,
+   3.19
+  ],
+  "updated": "2026-11-09T15:54:40"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "paragraph",
+  "name": "para_t596_pr0",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 89.16,
+  "chunks": 34251,
+  "llm_calls": 0,
+  "runs": [
+   89.16
+  ],
+  "updated": "2026-11-09T16:33:03"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "lumberchunker",
+  "name": "lumberllm_t954_pr0",
+  "scope": "guten05",
+  "docs": 1,
+  "tokens": 42891,
+  "seconds": 103.45,
+  "chunks": 92,
+  "llm_calls": 91,
+  "parse_fail": 5,
+  "title": null,
+  "updated": "2026-11-09T15:21:39"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "lumberchunker",
+  "name": "lumberllm_t954_pr0",
+  "scope": "guten56",
+  "docs": 1,
+  "tokens": 687084,
+  "seconds": 1662.57,
+  "chunks": 1423,
+  "llm_calls": 1422,
+  "parse_fail": 51,
+  "title": null,
+  "updated": "2026-11-09T15:49:24"
+ },
+ {
+  "dataset": "gutenqa",
+  "target": 512,
+  "chunker": "lumberchunker",
+  "name": "lumberllm_t954_pr0",
+  "scope": "total",
+  "docs": 100,
+  "tokens": null,
+  "seconds": 26957.0,
+  "chunks": null,
+  "llm_calls": 38988,
+  "note": "본 실험 기록(문서 묶음 배치 64, max_batch_tokens 6000)",
+  "updated": "2026-11-09T15:49:24"
+ }
+]

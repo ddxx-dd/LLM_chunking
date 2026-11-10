@@ -187,8 +187,10 @@ def check_units(text, srec, units, theta):
 
 # ---------- 정확한 Ward(구조판) ----------
 
-def dp_struct(tokens, V, theta, lam, w, start_only):
-    """min Σ [SSE + λ·w(시작 단위)], 단위 둘 이상인 청크 ≤ θ, start_only 단위는 청크 맨 앞에만. → [(i, j)]."""
+def dp_struct(tokens, V, theta, lam, w, start_only, group=None):
+    """min Σ [SSE + λ·w(시작 단위)], 단위 둘 이상인 청크 ≤ θ, start_only 단위는 청크 맨 앞에만. → [(i, j)].
+    group(선택, 표 강제 분리 2026-11-10): 단위마다 표 번호(표 아님 = -1). 한 청크 안의 단위는 group이 모두 같아야 함
+    (= 표 조각끼리만, 표가 아닌 글끼리만 한 청크; Unstructured "Table element is always isolated", Jimeno Yepes 외 2024)."""
     n = len(tokens)
     if n == 0:
         return []
@@ -200,13 +202,15 @@ def dp_struct(tokens, V, theta, lam, w, start_only):
     pen = lam * np.asarray(w, dtype=np.float64)
     best = np.full(n + 1, np.inf); best[0] = 0.0
     arg = np.zeros(n + 1, dtype=np.int64)
-    lo, last_so = 0, 0
+    lo, last_so, run = 0, 0, 0
     for j in range(1, n + 1):
         if start_only[j - 1]:
             last_so = j - 1
+        if group is not None and j >= 2 and group[j - 1] != group[j - 2]:
+            run = j - 1                                     # 같은 group이 이어지는 구간의 시작
         while Mc[j] - Mc[lo] > theta and lo < j - 1:
             lo += 1
-        lo_j = max(lo, last_so)
+        lo_j = max(lo, last_so, run)
         i = np.arange(lo_j, j)
         mass = Mc[j] - Mc[i]
         sse = mass - (SS[j] + SS[i] - 2 * (Sc[i] @ Sc[j])) / mass
@@ -279,7 +283,23 @@ def prepare(ds, target, log):
     log(f"캐시 저장 {cache_path(ds.name, theta)}")
 
 
-def chunk_all(cache, alpha, lam):
+def table_groups(srec, units):
+    """단위마다 속한 표 번호(캡션 포함 구간 [rs, 표 끝) 안에서 시작하는 표 단위), 아니면 -1. 제목+표로 붙은 단위는 표 쪽."""
+    rngs = []
+    for k, t in enumerate(srec["tables"]):
+        cap = t["caption"] if (t["caption"] and t["caption"]["adjacent"] and t["caption"]["end"] <= t["start"]) else None
+        rngs.append((cap["start"] if cap else t["start"], t["end"], k))
+    out = []
+    for u in units:
+        g = -1
+        if u.get("table"):
+            a, b = u["main"]
+            g = next((k for rs, re_, k in rngs if a < re_ and b > rs), -1)
+        out.append(g)
+    return out
+
+
+def chunk_all(cache, alpha, lam, table_iso=False):
     out, k = {}, 0
     V = cache["V"]
     for d, (srec, units) in cache["docs"].items():
@@ -290,7 +310,8 @@ def chunk_all(cache, alpha, lam):
             continue
         Vd /= np.linalg.norm(Vd, axis=1, keepdims=True)
         w = [(1 - alpha) if u["head"] else 1.0 for u in units]
-        rg = dp_struct([u["tok"] for u in units], Vd, cache["theta"], lam, w, [bool(u["copies"]) for u in units])
+        rg = dp_struct([u["tok"] for u in units], Vd, cache["theta"], lam, w, [bool(u["copies"]) for u in units],
+                       table_groups(srec, units) if table_iso else None)
         out[d] = (rg, [u["tok"] for u in units])
     return out
 
@@ -306,6 +327,8 @@ def main():
     ap.add_argument("--target", type=int, default=512)
     ap.add_argument("--prepare", action="store_true")
     ap.add_argument("--alpha", type=float, default=0.0)
+    ap.add_argument("--table-iso", action="store_true", help="표(+캡션) 앞뒤를 반드시 자름(표 조각끼리만 한 청크)")
+    ap.add_argument("--tol", type=float, default=0.005, help="평균 크기 허용 오차(비율)")
     a = ap.parse_args()
     log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)
     t0 = time.time()
@@ -320,16 +343,18 @@ def main():
     lo, hi, tries, best = -3.0, 5.0, [], None
     for _ in range(30):
         mid = (lo + hi) / 2
-        m = approx_mean(chunk_all(cache, a.alpha, 10 ** mid))
+        m = approx_mean(chunk_all(cache, a.alpha, 10 ** mid, a.table_iso))
         tries.append((round(10 ** mid, 4), round(m, 1)))
         if best is None or abs(m - a.target) < abs(best[1] - a.target):
             best = (10 ** mid, m)
-        if abs(m - a.target) <= 0.005 * a.target or hi - lo < 1e-4:
+        if abs(m - a.target) <= a.tol * a.target or hi - lo < 1e-4:
             break
         lo, hi = (mid, hi) if m < a.target else (lo, mid)
     lam = float(f"{best[0]:.4g}")
     log(f"α {a.alpha}: λ {lam} (시도 {len(tries)})")
-    res = chunk_all(cache, a.alpha, lam)
+    res = chunk_all(cache, a.alpha, lam, a.table_iso)
+    mono = sorted(tries)                                       # λ 순 평균이 줄어드는 곳(단조성 깨짐) 기록
+    n_struct_mono = sum(1 for x, y in zip(mono, mono[1:]) if y[1] < x[1] - 1e-9)
     from common.models import make_token_counter
     count = make_token_counter()
     rows = []
@@ -347,11 +372,12 @@ def main():
             rows.append(row)
         n_struct["chunks_head_start"] += sum(units[i]["head"] for i, _ in rg)
         n_struct["chunks_with_copies"] += sum(bool(c["copies"]) for c in chs)
-    name = f"wardS_a{a.alpha}_t{theta}_l{lam}"
+    tag = "_ti" if a.table_iso else ""
+    name = f"wardS_a{a.alpha}{tag}_t{theta}_l{lam}"
     out, meta, _ = C.paths(ds.name, name, OUT / "chunks")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    meta.write_text(json.dumps({"dataset": ds.name, "chunker": "ward_struct(tests)", "params": {"alpha": a.alpha, "theta": theta, "lam": lam},
+    meta.write_text(json.dumps({"dataset": ds.name, "chunker": "ward_struct(tests)", "params": {"alpha": a.alpha, "theta": theta, "lam": lam, "table_iso": a.table_iso},
                                 "corpus_hash": C.corpus_hash(ds.docs), "chunks_version": C.VERSION, "name": name, "summary": C.summary(rows),
                                 "created": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=1), encoding="utf-8")
     toks = [r["n_tokens"] for r in rows]
@@ -360,9 +386,9 @@ def main():
     from common.models import load_embedder, make_encode
     base = make_encode(load_embedder())                       # 모델은 한 번만 올림
     encode = C.memo_encode(lambda texts: I.embed(texts, base, log=None)[0])
-    rec = {"name": name, "corpus_hash": C.corpus_hash(ds.docs), "target": a.target, "chunker": f"wardS_a{a.alpha}"}
+    rec = {"name": name, "corpus_hash": C.corpus_hash(ds.docs), "target": a.target, "chunker": f"wardS_a{a.alpha}{tag}"}
     res2 = X.run_config(ds, rec, encode, M.token_starts(ds), chunks_root=OUT / "chunks", index_root=OUT / "index", results_root=OUT / "results", log=log)
-    rec_out = {"dataset": ds.name, "alpha": a.alpha, "lam": lam, "theta": theta, "mean": round(st.mean(toks), 1), "p10": float(q[0]), "p50": float(q[1]),
+    rec_out = {"dataset": ds.name, "alpha": a.alpha, "table_iso": a.table_iso, "mono_breaks": n_struct_mono, "lam": lam, "theta": theta, "mean": round(st.mean(toks), 1), "p10": float(q[0]), "p50": float(q[1]),
                "p90": float(q[2]), "over_theta": sum(t > theta for t in toks), "tries": tries, **n_struct, "unit_stats": cache["stats"],
                **{f"{sp}_{k}": res2[sp][k] for sp in ("tune", "eval", "all") for k in M.KEYS}, "seconds": round(time.time() - t0)}
     with open(OUT / "summary.jsonl", "a", encoding="utf-8") as f:
