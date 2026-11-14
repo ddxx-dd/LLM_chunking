@@ -10,6 +10,8 @@
 - 비교 대상: LangChain 기준 청커 3종(fixed, recursive, semantic) + 우리가 만드는 `semantic_lumber`(2026-10-27 옛 `advanced_semantic_chunker`를 대신함) + `semantic_ward`(2026-11-06, 이웃 제약 Ward 병합)
 - **모든 청커는 같은 깨끗한 텍스트를 입력으로 받는다**(3절 입력 규칙). 청커 밖에서 만든 구조 정보(제목 계층·메타데이터)는 쓰지 않는다. semantic_lumber는 텍스트 안의 빈 줄(문단)·줄바꿈만 쓴다(recursive가 쓰는 것과 같은 정보).
 - `semantic_lumber`: LumberChunker 틀(문단을 θ까지 모아 내용이 바뀌는 곳에서 자르고 그 자리부터 다시)에서 LLM 판단을 **bge-m3 코사인 + 크기 균형**으로 바꿨다. 옛 동적 계획법 판(Embed-KCPD, 2026-10-17)은 git 기록에 있다.
+- **2026-11-11 정리**: `semantic_lumber` 청커는 src에서 삭제(실험 1 재현은 커밋 a0ba789). 공용 단위 함수(make_units·unit_starts·token_cut)는 `src/chunking/units.py`로 옮김. 구조 기반 기준선은 Docling 재현판(`docling_struct`, 삭제) 대신 `src/chunking/section_struct.py`(청커 이름 `struct`: 제목 트리 절 단위 + max_tokens 400, 제목 트리 Ward와 같은 단위·트리 규칙). 아래 절의 semantic_lumber 설명은 기록용.
+- **2026-11-13**: struct(section_struct, max 400)를 가장 강한 구조 기준선으로 확정(구조 + LangChain recursive `struct_recursive`보다 근소하게 강함). 우리 청커 `tree_ward`를 개선판 C로 교체: struct 뼈대 그대로 + struct가 크기로 채우던 큰 절 구간만 min Σ[SSE + λ](≤ θ 400)로 나눔. λ는 데이터셋마다 개발 질문으로(scripts/tree_ward_tune.py, 규칙: struct보다 0.02 넘게 지는 지표 없는 λ 중 안 지는 지표 최다 → 근거 MRR). 본 실험 scripts/run_main.py, 비교표 scripts/report_main.py.
 - `semantic_ward`: lumber와 같은 단위·임베딩에서, 이웃한 청크 중 합쳤을 때 흩어짐이 가장 적게 늘어나는 쌍부터 θ 안에서 합친다(아래에서 위로). lumber의 작은 조각(θ/2 미만 35%) 문제를 고치려고 tests에서 cos·rand·edge·ward 병합 순서를 비교한 뒤 ward를 골랐다(`tests/chunking/cosine_merge.py`).
 
 ## 1-1. 연구 계획 (2026-11-07 확정, 사용자 결정)

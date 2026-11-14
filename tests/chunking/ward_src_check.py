@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 sys.path.insert(0, str(HERE))
 
 import cosine_merge as CM  # noqa: E402
-from chunking import semantic_lumber as L, semantic_ward as W  # noqa: E402
+from chunking import semantic_ward as W  # noqa: E402
 from rag import chunks as C, index as I  # noqa: E402
 from rag.datasets import load  # noqa: E402
 

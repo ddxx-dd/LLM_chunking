@@ -1,4 +1,4 @@
-"""청커 공용 문장 분리: 문서 텍스트 하나 → 단위 목록. semantic은 split_text, semantic_lumber는 paragraphs·lines·is_table·is_formula를 쓴다
+"""청커 공용 문장 분리: 문서 텍스트 하나 → 단위 목록. semantic은 split_text, units(공용 단위)는 paragraphs·lines·is_table·is_formula를 쓴다
 (fixed·recursive는 텍스트를 그대로 받는다).
 
 입력은 데이터셋마다 원래 텍스트 그대로다: pdf·docx는 data/clean_text의 text, LongBench는 원본 context.

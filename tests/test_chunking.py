@@ -1,4 +1,4 @@
-"""chunking: 문장 분리와 청커 6종(fixed, recursive, semantic, semantic_lumber, semantic_ward, paragraph; 모델 없이 가짜 임베딩으로 돈다)."""
+"""chunking: 문장 분리와 청커(fixed, recursive, semantic, semantic_ward, paragraph, section_struct, lumberchunker; 모델 없이 가짜 임베딩으로 돈다)."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +7,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chunking import fixed, lumberchunker, paragraph, recursive, semantic, semantic_lumber, semantic_ward  # noqa: E402
+from chunking import units as U  # noqa: E402
+from chunking import fixed, lumberchunker, paragraph, recursive, semantic, semantic_ward  # noqa: E402
 from chunking.sentences import split_text, split_units  # noqa: E402
 
 NS = lambda t: "".join(t.split())
@@ -83,45 +84,23 @@ class TestSemantic(unittest.TestCase):
         self.assertTrue(out[0].endswith("Every pet needs care.") and out[1].startswith("The stock market"))
 
 
-class TestSemanticLumber(unittest.TestCase):
+class TestUnits(unittest.TestCase):
     PARAS = ["The cat is a pet.", "A dog is a pet too.", "My cat and dog play.", "Every pet needs care.",
              "The stock market fell today.", "Stock price moves daily.", "The market price rose again."]
 
-    def run_(self, text, theta=30, **kw):
-        return semantic_lumber.chunk(text, fake_encode, count_words, theta=theta, return_ranges=True, **kw)
-
-    def test_cuts_at_topic_change(self):
-        chunks, units, ranges = self.run_("\n\n".join(self.PARAS))
-        self.assertEqual(ranges, [(0, 4), (4, 7)])
-        self.assertEqual(chunks[0], "\n\n".join(self.PARAS[:4]))
-
-    def test_text_is_original_slice(self):
-        text = "Pets\nThe cat is a pet.  A dog\nis a pet too.\n\n\nThe stock market fell today.Stock price moves daily."
-        chunks, _, _ = self.run_(text, theta=8)
-        self.assertTrue(all(c in text for c in chunks))
-        self.assertEqual(NS("".join(chunks)), NS(text))
-
-    def test_theta_caps_chunk(self):
-        chunks, units, ranges = self.run_("\n\n".join(self.PARAS * 3), theta=12)
-        toks = count_words(units)
-        self.assertTrue(all(sum(toks[i:j]) <= 12 or j - i == 1 for i, j in ranges))
-        self.assertEqual([i for i, _ in ranges][1:], [j for _, j in ranges][:-1])
-        self.assertEqual((ranges[0][0], ranges[-1][1]), (0, len(units)))
-
     def test_big_paragraph_split_into_lines_then_sentences(self):
         big = "Section title\n" + " ".join(self.PARAS)                     # 한 문단, 32낱말
-        units = [u for u, _ in semantic_lumber.make_units(big + "\n\nShort end.", count_words, theta=20)]
+        units = [u for u, _ in U.make_units(big + "\n\nShort end.", count_words, theta=20)]
         self.assertEqual(units, ["Section title"] + self.PARAS + ["Short end."])
-        small = semantic_lumber.make_units(big, count_words, theta=100)
+        small = U.make_units(big, count_words, theta=100)
         self.assertEqual(len(small), 1)                                     # θ 안이면 문단 그대로
 
     def test_big_table_and_formula_kept_whole(self):
         table = "Table 1\n| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
         text = "The cat is a pet.\n\n" + table + "\n\n$$ " + "x + " * 20 + "y $$\n\nThe market price rose."
-        chunks, units, ranges = self.run_(text, theta=15)
-        self.assertIn(table, units)
-        self.assertIn(table, chunks)                                         # θ를 넘는 표는 혼자 청크
-        self.assertTrue(any(c.startswith("$$") and c.endswith("$$") for c in chunks))
+        us = [u for u, _ in U.make_units(text, count_words, theta=15)]
+        self.assertIn(table, us)                                             # 보호(옛 규칙): θ를 넘는 표·수식은 한 단위
+        self.assertTrue(any(u.startswith("$$") and u.endswith("$$") for u in us))
 
 
 class TestUnitsNoProtect(unittest.TestCase):
@@ -131,18 +110,18 @@ class TestUnitsNoProtect(unittest.TestCase):
         table = "| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
         long_sent = " ".join(f"word{k}" for k in range(40)) + "."
         text = "The cat is a pet.\n\n" + table + "\n\n" + long_sent
-        kept = [u for u, _ in semantic_lumber.make_units(text, count_words, theta=12)]
+        kept = [u for u, _ in U.make_units(text, count_words, theta=12)]
         self.assertIn(table, kept)                                          # 보호(옛 규칙): 표는 한 단위
-        units = [u for u, _ in semantic_lumber.make_units(text, count_words, theta=12, protect=False)]
+        units = [u for u, _ in U.make_units(text, count_words, theta=12, protect=False)]
         self.assertNotIn(table, units)
         self.assertIn("| cat 3 | dog 3 |", units)                          # 표는 행으로
         self.assertTrue(all(t <= 12 for t in count_words(units)))           # 긴 문장도 θ 이하로 잘림
         self.assertEqual(NS("".join(units)), NS(text))
-        self.assertEqual(semantic_lumber.unit_starts(text, units)[0], 0)    # 원문 위치로 이어짐(오류 없음)
+        self.assertEqual(U.unit_starts(text, units)[0], 0)    # 원문 위치로 이어짐(오류 없음)
 
     def test_chunkers_respect_theta(self):
         table = "| a | b |\n| - | - |\n" + "\n".join(f"| cat {k} | dog {k} |" for k in range(10))
-        text = "\n\n".join(TestSemanticLumber.PARAS[:3] + [table] + TestSemanticLumber.PARAS[3:])
+        text = "\n\n".join(TestUnits.PARAS[:3] + [table] + TestUnits.PARAS[3:])
         for name, out in (("paragraph", paragraph.chunk(text, count_words, theta=15, protect=False)),
                           ("ward", semantic_ward.chunk(text, fake_encode, count_words, theta=15, protect=False))):
             with self.subTest(name):
@@ -191,7 +170,7 @@ class TestSemanticWardDP(unittest.TestCase):
 
     def test_chunk_and_registry(self):
         from rag import chunks as C
-        text = "\n\n".join(TestSemanticLumber.PARAS * 3)
+        text = "\n\n".join(TestUnits.PARAS * 3)
         out = semantic_ward.chunk(text, fake_encode, count_words, theta=60, protect=False, lam=2.0)
         self.assertEqual(NS("".join(out)), NS(text))
         self.assertTrue(all(t <= 60 for t in count_words(out)))
@@ -216,7 +195,7 @@ class TestSemanticWardKcut(unittest.TestCase):
             self.assertTrue({i for i, _ in old} <= {i for i, _ in new})    # 옛 병합의 앞 단계(트리를 k개로 자른 것)
 
     def test_chunk_size_mode(self):
-        text = "\n\n".join(TestSemanticLumber.PARAS * 3)
+        text = "\n\n".join(TestUnits.PARAS * 3)
         out, us, ranges = semantic_ward.chunk(text, fake_encode, count_words, theta=60, return_ranges=True, protect=False, size=20)
         k = semantic_ward.n_chunks(count_words(us), 20)
         self.assertEqual(len(ranges), k)
@@ -231,7 +210,7 @@ class TestSemanticWardKcut(unittest.TestCase):
 
 
 class TestSemanticWard(unittest.TestCase):
-    PARAS = TestSemanticLumber.PARAS
+    PARAS = TestUnits.PARAS
 
     def run_(self, text, theta=30):
         return semantic_ward.chunk(text, fake_encode, count_words, theta=theta, return_ranges=True)
@@ -291,7 +270,7 @@ class TestSemanticWard(unittest.TestCase):
 
 
 class TestParagraph(unittest.TestCase):
-    PARAS = TestSemanticLumber.PARAS
+    PARAS = TestUnits.PARAS
 
     def run_(self, text, theta=12):
         return paragraph.chunk(text, count_words, theta=theta, return_ranges=True)
@@ -364,63 +343,116 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class TestDoclingStruct(unittest.TestCase):
-    """2026-11-09 구조 기반 기준선(Docling HybridChunker 재현): 요소 = 문단·표, 큰 표는 머리 행 반복, 같은 제목 경로끼리만 합침."""
+class TestSectionStruct(unittest.TestCase):
+    """2026-11-11 구조 기반 기준선(section_struct): 절 ≤ max면 통째로, 넘으면 하위 절로 재귀, 절 경계를 넘지 않음, 큰 표는 머리 행·캡션 복사."""
 
     @staticmethod
-    def doc(n_rows):
+    def doc(n_rows, sub=False):
         from preprocess import structure as S
         rows = "\n".join(f"| r{k} a | r{k} b |" for k in range(n_rows))
-        text = (f"Intro one two.\n\nMethods\n\nBody text here now.\n\nMore body words.\n\nResults\n\nTable 1: Cap words\n\n"
+        sub_txt = "1.1 Data\n\nData words here.\n\n1.2 Model\n\nModel words here.\n\n" if sub else ""
+        text = (f"Intro one two.\n\n1 Methods\n\nBody text here now.\n\nMore body words.\n\n{sub_txt}2 Results\n\nTable 1: Cap words\n\n"
                 f"| H1 | H2 |\n| - | - |\n{rows}\n\nEnd para.")
-        meta = {"doc_id": "d", "blocks": [
-            {"id": "b0", "type": "heading", "level": 1, "text": "Methods"},
-            {"id": "b1", "type": "heading", "level": 1, "text": "Results"},
-            {"id": "b2", "type": "paragraph", "role": "caption", "for": "b3", "text": "Table 1: Cap words"},
-            {"id": "b3", "type": "table", "text": f"| H1 | H2 |\n| - | - |\n{rows}"}]}
-        rec, _, _ = S.locate(meta, text)
+        blocks = [{"id": "b0", "type": "heading", "level": 1, "text": "1 Methods"}]
+        if sub:
+            blocks += [{"id": "s1", "type": "heading", "level": 2, "text": "1.1 Data"}, {"id": "s2", "type": "heading", "level": 2, "text": "1.2 Model"}]
+        blocks += [{"id": "b1", "type": "heading", "level": 1, "text": "2 Results"},
+                   {"id": "b2", "type": "paragraph", "role": "caption", "for": "b3", "text": "Table 1: Cap words"},
+                   {"id": "b3", "type": "table", "text": f"| H1 | H2 |\n| - | - |\n{rows}"}]
+        rec, _, _ = S.locate({"doc_id": "d", "blocks": blocks}, text)
         return text, rec
 
-    def test_section_boundaries_and_merge(self):
-        from chunking import docling_struct as D
+    def test_section_whole_and_boundaries(self):
+        from chunking import section_struct as D
         text, rec = self.doc(2)
-        chs = D.chunk_spans(text, count_words, 40, rec)
+        outs = [text[c["main"][0]:c["main"][1]] for c in D.chunk_spans(text, count_words, 40, rec)]
+        self.assertIn("1 Methods\n\nBody text here now.\n\nMore body words.", outs)        # 절 통째로 한 청크
+        self.assertFalse(any("Body text" in o and "Results" in o for o in outs))              # 절을 넘지 않음
+
+    def test_recurse_into_subsections(self):
+        from chunking import section_struct as D
+        text, rec = self.doc(2, sub=True)
+        chs = D.chunk_spans(text, count_words, 10, rec)
         outs = [text[c["main"][0]:c["main"][1]] for c in chs]
-        self.assertTrue(any(o.startswith("Methods") and "More body words." in o for o in outs))   # 같은 절의 문단은 합쳐짐
-        self.assertFalse(any("Body text" in o and "Results" in o for o in outs))                  # 절을 넘지 않음
+        self.assertIn("1.1 Data\n\nData words here.", outs)                                 # 큰 절 → 하위 절마다
+        self.assertIn("1.2 Model\n\nModel words here.", outs)
+        self.assertTrue(any(c["path"] == ["1 Methods", "1.2 Model"] for c in chs))
+        self.assertTrue(all(len(D.chunk_text(text, c).split()) <= 10 for c in chs))
 
     def test_big_table_header_repeat(self):
-        from chunking import docling_struct as D
+        from chunking import section_struct as D
+        from rag import chunks as C
         text, rec = self.doc(30)
         chs = D.chunk_spans(text, count_words, 30, rec)
         rep = [c for c in chs if c["copies"]]
         self.assertTrue(rep)
-        self.assertTrue(all([text[a:b] for a, b in c["copies"]] == ["| H1 | H2 |"] for c in rep))   # 머리 행만 반복(캡션은 첫 조각만)
         self.assertTrue(all(len(D.chunk_text(text, c).split()) <= 30 for c in chs))
         body = "".join(text[c["main"][0]:c["main"][1]] for c in chs)
         self.assertEqual(sum(body.count(f"| r{k} a |") for k in range(30)), 30)
-
-    def test_trailing_heading_after_big_table_covered(self):
-        from chunking import docling_struct as D
-        from preprocess import structure as S
-        rows = "\n".join(f"| r{k} a | r{k} b |" for k in range(30))
-        text = f"Intro.\n\n| H1 | H2 |\n| - | - |\n{rows}\n\nSchedule 1 Fees"
-        meta = {"doc_id": "d", "blocks": [{"id": "b0", "type": "table", "text": f"| H1 | H2 |\n| - | - |\n{rows}"},
-                                          {"id": "b1", "type": "heading", "level": 1, "text": "Schedule 1 Fees"}]}
-        rec, _, _ = S.locate(meta, text)
-        chs = D.chunk_spans(text, count_words, 30, rec)
-        from rag import chunks as C
-        C.check(text, [c["main"] for c in chs], [text[a:b] for a, b in [c["main"] for c in chs]], False, "d")   # 끝 제목까지 덮음
+        C.check(text, [c["main"] for c in chs], [text[a:b] for a, b in [c["main"] for c in chs]], False, "d")   # 빠짐없이 덮음
 
     def test_registry_rows_with_copies(self):
         from rag import chunks as C
+        import chunking.section_struct as D
         text, rec = self.doc(30)
-        import chunking.docling_struct as D
         orig = D.S.for_text
         D.S.for_text = lambda t: rec
         try:
-            rows, _ = C.chunk_doc(text, "docling", {"max_tokens": 30}, "en", count=count_words, doc_id="d")
+            rows, _ = C.chunk_doc(text, "struct", {"max_tokens": 30}, "en", count=count_words, doc_id="d")
         finally:
             D.S.for_text = orig
         self.assertTrue(any("copies" in r for r in rows))
-        self.assertEqual(C.config_name("docling", {"max_tokens": 600}), "docling_m600")
+        self.assertEqual(C.config_name("struct", {}), "struct")
+        self.assertEqual(C.config_name("struct", {"max_tokens": 600}), "struct_m600")
+
+
+class TestTreeWard(unittest.TestCase):
+    """2026-11-13 우리 방법(chunking.tree_ward, 개선판 C): struct 뼈대 그대로 + 크기로 채우던 구간만 Σ[SSE + λ] 최소로 나눔."""
+
+    @staticmethod
+    def doc():
+        from preprocess import structure as S
+        text = ("Report\n\n1 Pets\n\nThe cat is a pet.\n\nA dog is a pet too.\n\nMy cat and dog play.\n\n"
+                "The stock market fell today.\n\nStock price moves daily.\n\nThe market price rose again.\n\n2 Notes\n\nEvery pet needs care.")
+        blocks = [{"id": "h1", "type": "heading", "level": 1, "text": "1 Pets"}, {"id": "h2", "type": "heading", "level": 1, "text": "2 Notes"}]
+        rec, _, _ = S.locate({"doc_id": "d", "blocks": blocks}, text)
+        return text, rec
+
+    def outs(self, lam, theta):
+        from chunking import tree_ward as TW
+        text, rec = self.doc()
+        chs = TW.chunk_spans(text, fake_encode, count_words, lam, theta, srec=rec)
+        return text, [text[c["main"][0]:c["main"][1]] for c in chs]
+
+    def test_small_section_whole_like_struct(self):
+        from chunking import section_struct as SS
+        text, rec = self.doc()
+        _, outs = self.outs(1.0, 1000)
+        self.assertEqual(outs, [text[c["main"][0]:c["main"][1]] for c in SS.chunk_spans(text, count_words, 1000, rec)])   # 모두 θ 안 → struct와 같음
+
+    def test_big_section_cut_at_topic_change(self):
+        text, outs = self.outs(1e6, 24)
+        self.assertTrue(any(o.startswith("1 Pets") and o.endswith("My cat and dog play.") for o in outs))   # 반려동물 | 시장에서 자름
+        self.assertFalse(any("pet" in o and "market" in o for o in outs))
+        self.assertTrue(all(n <= 24 for n in count_words(outs)))
+        self.assertEqual(NS("".join(outs)), NS(text))
+
+    def test_never_crosses_section_boundary(self):
+        text, outs = self.outs(1e-6, 24)
+        self.assertFalse(any("Every pet needs care." in o and "market" in o for o in outs))
+        self.assertTrue(any(o.startswith("2 Notes") for o in outs))
+
+    def test_registry(self):
+        from rag import chunks as C
+        import chunking.tree_ward as TW
+        text, rec = self.doc()
+        orig = TW.S.for_text
+        TW.S.for_text = lambda t: rec
+        try:
+            rows, _ = C.chunk_doc(text, "tree_ward", {"lam": 1.0, "theta": 24}, "en", fake_encode, count_words, "d")
+        finally:
+            TW.S.for_text = orig
+        self.assertTrue(rows)
+        self.assertEqual(C.config_name("tree_ward", {"lam": 56.2341}), "tw_l56.2341")
+        with self.assertRaises(ValueError):
+            C.chunk_doc(text, "tree_ward", {"lam": 1.0}, "en", None, count_words, "d")

@@ -13,7 +13,7 @@
 """
 import re
 
-from chunking.semantic_lumber import make_units, unit_starts
+from chunking.units import make_units, unit_starts
 
 THETA = 550
 PROMPT = """You will receive as input an {lang} document with paragraphs identified by 'ID XXXX: <text>'.

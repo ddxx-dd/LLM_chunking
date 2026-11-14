@@ -3,7 +3,7 @@
   source env.sh && CUDA_VISIBLE_DEVICES=0 .venv311/bin/python -W ignore tests/chunking/cosine_merge.py --dataset vectara
   옵션: --variants cos,rand,edge  --target 512
 
-알고리즘(아래에서 위로): 단위(= semantic_lumber.make_units와 같은 단위: 문단, θ 넘는 문단은 줄·문장, 표·수식 보호) 하나 = 조각 하나로 시작.
+알고리즘(아래에서 위로): 단위(= units.make_units와 같은 단위: 문단, θ 넘는 문단은 줄·문장, 표·수식 보호) 하나 = 조각 하나로 시작.
   이웃한 두 조각 쌍 중 점수가 가장 높은 쌍부터 합친다. 합친 토큰(단위 토큰 합)이 θ를 넘으면 그 쌍은 영영 합치지 않는다(조각은 커지기만 하므로).
   합칠 수 있는 쌍이 없으면 끝. 벌점·균형 항·임계값 없음, 매개변수는 θ 하나(평균 크기는 θ로 맞춤).
   성질: 끝난 뒤 이웃한 두 청크는 합치면 반드시 θ를 넘는다(check_maximal로 확인) → 크기가 대체로 θ/2~θ에 모인다.
@@ -34,8 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 sys.path.insert(0, str(HERE))
 
-import lumber_ctx as LC  # noqa: E402  (write_chunks·boot 재사용)
-from chunking import semantic_lumber as L  # noqa: E402
+from chunking import units as L  # noqa: E402
 from rag import chunks as C  # noqa: E402
 from rag import experiment as X  # noqa: E402
 from rag import index as I  # noqa: E402
@@ -44,8 +43,42 @@ from rag import tune as T  # noqa: E402
 from rag.datasets import load  # noqa: E402
 
 OUT = HERE / "out" / "cmerge"
-KEYS = LC.KEYS
+KEYS = ("doc_hit5", "doc_mrr10", "ev_f1_5", "ev_mrr10")
+CTX_OUT = HERE / "out" / "ctx"          # 옛 lumber_ctx(2026-11-11 삭제)와 같은 청크 저장 위치
 SEED = 0
+
+
+# ---------- 옛 lumber_ctx에서 옮긴 공용 함수(2026-11-11) ----------
+
+def write_chunks(ds, name, pieces, count, params):
+    rows = []
+    for d in sorted(pieces):
+        ps = pieces[d]
+        spans, _ = C.align(ds.docs[d], ps, False, d)
+        C.check(ds.docs[d], spans, ps, False, d)
+        toks = count(ps) if ps else []
+        rows += [{"chunk_id": f"{d}#{i}", "doc_id": d, "i": i, "start": s, "end": e, "n_tokens": int(t), "text": c}
+                 for i, ((s, e), c, t) in enumerate(zip(spans, ps, toks))]
+    out, meta, _ = C.paths(ds.name, name, CTX_OUT / "chunks")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    meta.write_text(json.dumps({"dataset": ds.name, "chunker": "lumber_ctx(tests)", "params": params, "corpus_hash": C.corpus_hash(ds.docs),
+                                "chunks_version": C.VERSION, "name": name, "summary": C.summary(rows),
+                                "created": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return rows
+
+
+def boot(diff, doc_of, qids, B=1000, seed=0):
+    docs = sorted({doc_of[q] for q in qids})
+    pos = {d: i for i, d in enumerate(docs)}
+    s, n = np.zeros(len(docs)), np.zeros(len(docs))
+    for q, x in zip(qids, diff):
+        s[pos[doc_of[q]]] += x
+        n[pos[doc_of[q]]] += 1
+    w = np.random.default_rng(seed).multinomial(len(docs), np.full(len(docs), 1 / len(docs)), size=B)
+    m = (w @ s) / (w @ n)
+    return float(diff.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
+
 
 
 def blocked_boundaries(emb, stop):
@@ -154,7 +187,7 @@ def main():
     ap.add_argument("--tag", default="", help="결과 파일 이름 꼬리표(예: ward_band)")
     a = ap.parse_args()
     log = lambda s: print(f"[{datetime.now():%H:%M:%S}] {s}", flush=True)
-    LC.OUT = OUT                                          # write_chunks 저장 위치
+    CTX_OUT = OUT                                          # write_chunks 저장 위치
     ds = load(a.dataset)
     from common.models import load_embedder, make_encode, make_token_counter
     count = make_token_counter()
@@ -186,7 +219,7 @@ def main():
             log(f"{v}: 목표 {a.target}에 닿지 못함(가장 가까운 평균 {m:.1f}, θ {theta}) → 평가하지 않음")
             continue
         name = f"cmerge_{v}{sfx}_t{theta}"
-        rows = LC.write_chunks(ds, name, cache[theta][0], count, {"variant": v, "theta": theta, "seed": SEED})
+        rows = write_chunks(ds, name, cache[theta][0], count, {"variant": v, "theta": theta, "seed": SEED})
         tk = sorted(r["n_tokens"] for r in rows)
         q = lambda f: tk[min(len(tk) - 1, int(f * len(tk)))]
         same = {c: len({(r["doc_id"], r["start"]) for r in rows} & ref_starts[c]) / len(rows) for c in ref_starts}
@@ -204,7 +237,7 @@ def main():
                "summary": M.summarize(sc), "same_starts": {c: round(x, 4) for c, x in same.items()},
                "top5_tokens": round(st.mean(x["top5_tokens"] for x in sc), 1), "seconds": round(time.time() - t0, 1), "vs": {}}
         for c in ("semantic_lumber", "recursive"):
-            res["vs"][c] = {k: dict(zip(("diff", "lo", "hi"), (round(x, 4) for x in LC.boot(np.array([mine[q][k] - ref_sc[c][q][k] for q in qids]), doc_of, qids))))
+            res["vs"][c] = {k: dict(zip(("diff", "lo", "hi"), (round(x, 4) for x in boot(np.array([mine[q][k] - ref_sc[c][q][k] for q in qids]), doc_of, qids))))
                             for k in KEYS}
         report["variants"][v] = res
         log(f"{v}: " + " ".join(f"{k} {res['summary'][k]:.3f}" for k in KEYS) + " | 단순 재계산 대조 일치")
@@ -260,7 +293,7 @@ def main():
             qids = sorted(by_variant[x])
             cells, rec = [], {}
             for k in KEYS:
-                d, lo, hi = LC.boot(np.array([by_variant[x][q][k] - by_variant[y][q][k] for q in qids]), doc_of, qids)
+                d, lo, hi = boot(np.array([by_variant[x][q][k] - by_variant[y][q][k] for q in qids]), doc_of, qids)
                 rec[k] = {"diff": round(d, 4), "lo": round(lo, 4), "hi": round(hi, 4)}
                 cells.append(f"{'▲' if lo > 0 else ('▼' if hi < 0 else '·')} {d:+.3f} [{lo:+.3f}, {hi:+.3f}]")
             report["pairs"][f"{x}-{y}"] = rec

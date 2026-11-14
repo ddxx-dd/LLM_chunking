@@ -11,7 +11,7 @@
 
 배경  Ward(1963) 최소 분산 병합 + 이웃한 군집만 합치는 제약(CONISS, Grimm 1987; adjclust, Ambroise et al. 2019).
       문단을 이웃끼리 아래에서 위로 합쳐 글을 나누는 생각은 Yaari(1997). 관측 무게 = 토큰 수(Murtagh & Legendre 2014의 질량 mᵢ 일반형).
-단위  semantic_lumber.make_units와 같다(문단; θ를 넘는 문단은 줄 → 문장 → 토큰). 단위마다 따로 인코딩(길이 1 벡터).
+단위  units.make_units와 같다(문단; θ를 넘는 문단은 줄 → 문장 → 토큰). 단위마다 따로 인코딩(길이 1 벡터).
 병합  단위 하나 = 청크 하나에서 시작. 이웃한 두 청크 A, B 중 합치면 늘어나는 흩어짐(오차 제곱합)
         ΔE(A, B) = m_A·m_B / (m_A + m_B) · ‖μ_A − μ_B‖²    (m = 토큰 수, μ = 단위 벡터의 토큰 가중 평균)
       이 가장 작은 쌍부터 합친다(최소 힙, 합친 뒤 양옆 쌍만 다시 계산, 낡은 후보는 버전 번호로 버림). 동점은 왼쪽 위치가 앞인 쌍 먼저.
@@ -23,13 +23,13 @@
       2026-11-08 tests/chunking/ward_variants.py: 옛 방식은 크기가 θ/2~θ에 몰려 같은 길이에서도 내용이 섞인 청크가 생겼고,
       개수로 자르기(θ = 2 × 목표)가 vectara 근거 MRR +0.021(유의), LumberChunker와 차이 없음.
 크기  rag.tune이 size를 이분 탐색해 데이터셋 평균을 목표에 맞추고 θ = 2 × 목표로 둔다(질문을 쓰지 않음).
-청크 글: 원문을 단위 시작 위치에서 잘라 낸 부분(semantic_lumber와 같음).
+청크 글: 원문을 단위 시작 위치에서 잘라 낸 부분(paragraph와 같음).
 """
 import heapq
 
 import numpy as np
 
-from chunking.semantic_lumber import make_units, unit_starts
+from chunking.units import make_units, unit_starts
 
 THETA = 700
 CAP_FACTOR = 2.0       # 본 방식의 θ = CAP_FACTOR × 목표 크기(rag.tune이 씀, 512에서 개발 질문으로 1.5·2·3 중 고름)

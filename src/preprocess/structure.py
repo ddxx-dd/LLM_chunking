@@ -270,7 +270,7 @@ _BY_SHA = None
 
 
 def for_text(text, root=None):
-    """clean_text 글 → 그 글의 구조 기록(data/structure 안에서 clean_text_sha1로 찾음). 없으면 빈 구조(문단만). 청커(docling_struct·구조 Ward)용."""
+    """clean_text 글 → 그 글의 구조 기록(data/structure 안에서 clean_text_sha1로 찾음). 없으면 빈 구조(문단만). 청커(section_struct·구조 Ward)용."""
     global _BY_SHA, STRUCT_DIR
     if root is None:
         from common.config import ROOT

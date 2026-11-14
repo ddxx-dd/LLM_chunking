@@ -1,7 +1,7 @@
 """실험 1 검색 실행: configs/sizes.json의 설정(데이터셋 × 목표 크기 × 청커)마다 인덱스 → 검색 → 개발·평가 질문 채점.
 
   source env.sh && .venv311/bin/python -W ignore scripts/run.py --dataset allganize
-  옵션: --targets 256,512,1024  --chunkers fixed,recursive,semantic,semantic_lumber,semantic_ward
+  옵션: --targets 256,512,1024  --chunkers fixed,recursive,semantic,semantic_ward,paragraph,struct
 
 먼저 scripts/tune.py로 크기를 맞춰 청크를 저장해 둬야 한다. 벡터·질문 벡터·토큰 위치표는 캐시(data/index)를 쓰고, 채점은 매번 다시 한다.
 결과: results/retrieval/<데이터셋>/<설정>.hits.jsonl·.all.scores.jsonl(질문별, split 표시), results/retrieval/summary_{all,tune,eval}.json(git 추적)

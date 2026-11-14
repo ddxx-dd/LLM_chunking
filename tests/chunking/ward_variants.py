@@ -35,7 +35,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-from chunking import semantic_lumber as L  # noqa: E402
+from chunking import units as L  # noqa: E402
 from rag import chunks as C  # noqa: E402
 from rag import experiment as X  # noqa: E402
 from rag import index as I  # noqa: E402

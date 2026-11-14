@@ -89,7 +89,7 @@ class TestAlign(unittest.TestCase):
 class TestRealChunkers(unittest.TestCase):
     CONFIGS = [("fixed", {"chunk_size": 40}), ("fixed", {"chunk_size": 7}), ("recursive", {"chunk_size": 60}),
                ("semantic", {"percentile": 50}), ("semantic", {"percentile": 95}),
-               ("semantic_lumber", {"theta": 12}), ("semantic_lumber", {"theta": 1000}),
+               ("semantic_ward", {"lam": 5}), ("paragraph", {"theta": 12}),
                ("fixed", C.LANGCHAIN_DEFAULTS["fixed"] | {"chunk_size": 80, "chunk_overlap": 30}), ("recursive", C.LANGCHAIN_DEFAULTS["recursive"] | {"chunk_size": 80, "chunk_overlap": 20})]
 
     def test_all_chunkers_pass_checks(self):
@@ -101,17 +101,10 @@ class TestRealChunkers(unittest.TestCase):
                     for r in rows:
                         self.assertEqual("".join(doc[r["start"]:r["end"]].split()), "".join(r["text"].split()))
                         self.assertEqual(r["n_tokens"], len(r["text"].split()))
-                    if chunker in ("fixed", "recursive", "semantic_lumber"):   # 이 셋은 청크 안 공백도 원문 그대로
+                    if chunker in ("fixed", "recursive"):   # 이 둘은 청크 안 공백도 원문 그대로
                         self.assertTrue(all(doc[r["start"]:r["end"]] == r["text"] for r in rows))
                     if not C.overlapping(chunker, params):
                         self.assertTrue(all(a["end"] <= b["start"] for a, b in zip(rows, rows[1:])))
-
-    def test_lumber_positions_match_its_own_ranges(self):
-        from chunking import semantic_lumber as L
-        chunks, units, ranges = L.chunk(DOC_EN, fake_encode, fake_count, "en", 12, return_ranges=True)
-        rows, _ = C.chunk_doc(DOC_EN, "semantic_lumber", {"theta": 12}, "en", fake_encode, fake_count, "d")
-        st = L.unit_starts(DOC_EN, units)
-        self.assertEqual([r["start"] for r in rows], [st[i] for i, _ in ranges])
 
     def test_needs_encode(self):
         with self.assertRaises(ValueError):
@@ -125,7 +118,6 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(C.config_name("fixed", C.LANGCHAIN_DEFAULTS["fixed"]), "fixed_c4000_o200_spara")
         self.assertEqual(C.config_name("semantic", {"percentile": 87.5}), "semantic_p87.5")
         self.assertEqual(C.config_name("semantic", {"percentile": 95.0}), "semantic")
-        self.assertEqual(C.config_name("semantic_lumber", {"theta": 512}), "lumber_t512")
 
     def test_bad_params(self):
         for chunker, params in (("fixed", {}), ("fixed", {"chunk_size": 10, "theta": 3}), ("nope", {}),
@@ -218,3 +210,50 @@ class TestBuild(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBaselineModes(unittest.TestCase):
+    """2026-11-11 본 기준선: fixed·recursive 256 bge-m3 토큰(unit token), paragraph 문단 그대로(raw 1)."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from common.models import make_token_counter
+            cls.count = staticmethod(make_token_counter())
+        except Exception as e:                       # 토크나이저 캐시가 없으면 건너뜀
+            raise unittest.SkipTest(f"bge-m3 토크나이저 없음: {e}")
+
+    def test_names(self):
+        self.assertEqual(C.config_name("fixed", {"chunk_size": 256, "unit": "token"}), "fixed_c256_utoken")
+        self.assertEqual(C.config_name("recursive", {"chunk_size": 256, "unit": "token"}), "recursive_c256_utoken")
+        self.assertEqual(C.config_name("fixed", {"chunk_size": 1360}), "fixed_c1360")         # 옛 이름 그대로
+        self.assertEqual(C.config_name("paragraph", {"raw": 1}), "para_r1")
+        with self.assertRaises(ValueError):
+            C.full_params("fixed", {"chunk_size": 10, "unit": "word"})
+
+    def test_token_modes_cap_and_cover(self):
+        doc = (DOC_EN + "\n\n") * 30 + DOC_KO * 10
+        for chunker in ("fixed", "recursive"):
+            with self.subTest(chunker):
+                rows, _ = C.chunk_doc(doc, chunker, {"chunk_size": 40, "unit": "token"}, "en", fake_encode, self.count, "d")
+                toks = [r["n_tokens"] for r in rows]
+                self.assertLessEqual(max(toks), 40 + (2 if chunker == "fixed" else 0))  # fixed: 경계 토큰이 다시 붙어 ±1~2
+                self.assertGreater(sum(toks) / len(toks), 25)
+                self.assertTrue(all(a["end"] <= b["start"] for a, b in zip(rows, rows[1:])))
+                self.assertEqual("".join("".join(r["text"].split()) for r in rows), "".join(doc.split()))   # 원문 빠짐없이
+
+    def test_fixed_token_ignores_boundaries(self):
+        from chunking import fixed
+        text = "one two three. four five six.\n\nseven eight nine ten."
+        out = fixed.chunk(text, 3, unit="token")
+        self.assertEqual("".join("".join(o.split()) for o in out), "".join(text.split()))
+        self.assertTrue(all(n <= 4 for n in self.count(out)))
+
+    def test_paragraph_raw(self):
+        rows, _ = C.chunk_doc(DOC_EN, "paragraph", {"raw": 1}, "en", fake_encode, self.count, "d")
+        self.assertEqual([r["text"] for r in rows], [p.strip() for p in DOC_EN.split("\n\n") if p.strip()])
+
+    def test_recursive_token_zero_token_chars_not_duplicated(self):
+        doc = ("exp ( \x12 b2(t) - theta \x13 (x - A)2 + b1(t) ) " * 40).strip()      # bge-m3에서 0토큰인 제어 문자(vectara 실측)
+        rows, _ = C.chunk_doc(doc, "recursive", {"chunk_size": 20, "unit": "token"}, "en", fake_encode, self.count, "d")
+        self.assertEqual("".join("".join(r["text"].split()) for r in rows), "".join(doc.split()))

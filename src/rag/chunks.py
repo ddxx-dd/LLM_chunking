@@ -4,7 +4,7 @@
   from rag import chunks as C
   ds = load("vectara")
   name = C.build(ds, "fixed", {"chunk_size": 1360}, count=count)                 # → data/chunks/vectara/fixed_c1360.jsonl + .meta.json
-  name = C.build(ds, "semantic_lumber", {"theta": 700}, encode=encode, count=count)
+  name = C.build(ds, "semantic_ward", {"lam": 50}, encode=encode, count=count)
   rows = C.load_chunks(ds, name)                                                # [{chunk_id, doc_id, i, start, end, n_tokens, text}]
 
 나누기는 src/chunking/의 청커 4종이 그대로 하고(바꾸지 않음), 여기서는 부르기 → 위치 붙이기 → 검사 → 저장 → 다시 읽기만 한다.
@@ -37,19 +37,19 @@ from common.config import CHUNKS_DIR, EMBED_MAX_TOKENS, ROOT
 
 # 청커별 설정값과 기본값(None = 꼭 줘야 함). 파일 이름에는 기본값과 다른 값만 붙인다(기본값은 meta에 모두 남김).
 SPECS = {
-    "fixed": {"chunk_size": None, "chunk_overlap": 0, "separator": ""},
-    "recursive": {"chunk_size": None, "chunk_overlap": 0},
+    "fixed": {"chunk_size": None, "chunk_overlap": 0, "separator": "", "unit": "char"},     # unit token = bge-m3 토큰(2026-11-11 본 기준선)
+    "recursive": {"chunk_size": None, "chunk_overlap": 0, "unit": "char"},
     "semantic": {"percentile": 95, "buffer_size": 1},
-    "semantic_lumber": {"theta": 700, "alpha": 0.5},
     "semantic_ward": {"theta": 700, "size": 0, "lam": 0, "protect": 1},   # lam > 0 = 정확한 Ward(2026-11-09 본 방식), size > 0 = 개수로 자르기, 둘 다 0 = θ 채우기
-    "paragraph": {"theta": 700, "protect": 1},
+    "paragraph": {"theta": 700, "protect": 1, "raw": 0},   # raw 1 = 문단 하나 = 청크 하나(2026-11-11 본 기준선, LumberChunker의 Paragraph-Level 기준선)
     "lumberchunker": {"theta": 550, "protect": 1},
-    "docling": {"max_tokens": None},                     # 2026-11-09 구조 기반 기준선(Docling HybridChunker 재현, chunking.docling_struct)       # protect 1 = 표·수식 보호(옛 규칙), 0 = 보호 없음(2026-11-07 본 실험)
+    "tree_ward": {"lam": None, "theta": 400},            # 2026-11-13 우리 방법(개선판 C: struct 뼈대 + 큰 절 안 Ward), λ = 데이터셋별 개발 질문 튜닝
+    "struct": {"max_tokens": 400, "split": "pack"},       # split recursive = 절 안을 LangChain recursive로(2026-11-13)                       # 2026-11-11 구조 기반 기준선(제목 트리 절 단위 + max_tokens, chunking.section_struct; Docling 재현판 대신)       # protect 1 = 표·수식 보호(옛 규칙), 0 = 보호 없음(2026-11-07 본 실험)
 }
-SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_lumber": "lumber", "semantic_ward": "ward", "paragraph": "para", "lumberchunker": "lumberllm", "docling": "docling"}
-ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a", "protect": "pr", "size": "s", "lam": "l", "max_tokens": "m"}
+SHORT = {"fixed": "fixed", "recursive": "recursive", "semantic": "semantic", "semantic_ward": "ward", "paragraph": "para", "lumberchunker": "lumberllm", "struct": "struct", "tree_ward": "tw"}
+ABBR = {"chunk_size": "c", "chunk_overlap": "o", "separator": "s", "percentile": "p", "buffer_size": "b", "theta": "t", "alpha": "a", "protect": "pr", "size": "s", "lam": "l", "max_tokens": "m", "unit": "u", "raw": "r", "split": ""}
 SEP_NAME = {"": "char", "\n\n": "para", "\n": "line", " ": "space"}
-NEEDS_ENCODE = ("semantic", "semantic_lumber", "semantic_ward")
+NEEDS_ENCODE = ("semantic", "semantic_ward", "tree_ward")
 # LangChain 기본값 그대로(참고 줄): CharacterTextSplitter·RecursiveCharacterTextSplitter 4,000자 / 겹침 200, CharacterTextSplitter 구분자 '\n\n'
 LANGCHAIN_DEFAULTS = {
     "fixed": {"chunk_size": 4000, "chunk_overlap": 200, "separator": "\n\n"},
@@ -76,6 +76,10 @@ def full_params(chunker, params):
     missing = [k for k, v in p.items() if v is None]
     if missing:
         raise ValueError(f"{chunker}: 꼭 줘야 하는 설정값 {missing}")
+    if chunker == "struct" and p["split"] not in ("pack", "recursive"):
+        raise ValueError("struct: split은 pack 또는 recursive")
+    if chunker in ("fixed", "recursive") and p["unit"] not in ("char", "token"):
+        raise ValueError(f"{chunker}: unit은 char 또는 token")
     if chunker == "fixed" and p["separator"] not in SEP_NAME:
         raise ValueError(f"fixed: separator는 {list(SEP_NAME)} 중 하나")
     return p
@@ -88,7 +92,7 @@ def _val(v):
 
 
 def config_name(chunker, params):
-    """설정 → 파일 이름. 예: fixed_c1360, recursive_c4000_o200, semantic_p87.5, lumber_t700, fixed_c4000_o200_spara."""
+    """설정 → 파일 이름. 예: fixed_c1360, recursive_c4000_o200, semantic_p87.5, struct, fixed_c4000_o200_spara."""
     p = full_params(chunker, params)
     parts = [SHORT[chunker]]
     for k, v in p.items():
@@ -108,10 +112,10 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
     p = full_params(chunker, params)
     if chunker == "fixed":
         from chunking import fixed
-        return fixed.chunk(text, p["chunk_size"], p["chunk_overlap"], p["separator"])
+        return fixed.chunk(text, p["chunk_size"], p["chunk_overlap"], p["separator"], p["unit"])
     if chunker == "recursive":
         from chunking import recursive
-        return recursive.chunk(text, p["chunk_size"], p["chunk_overlap"])
+        return recursive.chunk(text, p["chunk_size"], p["chunk_overlap"], p["unit"])
     if chunker == "lumberchunker":                     # LLM 경계는 scripts/lumberchunker_run.py가 미리 저장(문서 글 해시 → 단위 범위)
         from chunking import lumberchunker
         if count is None:
@@ -121,13 +125,15 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
         if [i for i, _ in ranges][1:] != [j for _, j in ranges][:-1] or (units and (ranges[0][0], ranges[-1][1]) != (0, len(units))):
             raise ChunkError(f"lumberchunker: 저장된 범위가 지금 단위와 맞지 않음(θ {p['theta']})")
         return lumberchunker.chunks_from_ranges(text, units, ranges)
-    if chunker == "docling":
-        from chunking import docling_struct
+    if chunker == "struct":
+        from chunking import section_struct
         if count is None:
-            raise ValueError("docling: count(토큰 세기 함수)가 필요함")
-        return docling_struct.chunk(text, count, p["max_tokens"])
+            raise ValueError("struct: count(토큰 세기 함수)가 필요함")
+        return section_struct.chunk(text, count, p["max_tokens"], lang)
     if chunker == "paragraph":
         from chunking import paragraph
+        if p["raw"]:
+            return paragraph.chunk_raw(text)
         if count is None:
             raise ValueError("paragraph: count(토큰 세기 함수)가 필요함")
         return paragraph.chunk(text, count, lang, p["theta"], protect=bool(p["protect"]))
@@ -138,11 +144,8 @@ def split_doc(text, chunker, params, lang, encode=None, count=None):
         return semantic.chunk(text, encode, lang, "percentile", p["percentile"], p["buffer_size"])
     if count is None:
         raise ValueError(f"{chunker}: count(토큰 세기 함수)가 필요함")
-    if chunker == "semantic_ward":
-        from chunking import semantic_ward
-        return semantic_ward.chunk(text, encode, count, lang, p["theta"], protect=bool(p["protect"]), size=p["size"] or None, lam=p["lam"] or None)
-    from chunking import semantic_lumber
-    return semantic_lumber.chunk(text, encode, count, lang, p["theta"], p["alpha"])
+    from chunking import semantic_ward
+    return semantic_ward.chunk(text, encode, count, lang, p["theta"], protect=bool(p["protect"]), size=p["size"] or None, lam=p["lam"] or None)
 
 
 LUMBER_CACHE = CHUNKS_DIR / "_lumberchunker"     # t<θ>/<데이터셋>.json = {문서 글 sha1: [[i, j], ...]}
@@ -256,7 +259,7 @@ def check(text, spans, pieces, overlap=False, doc_id=""):
 def chunk_doc(text, chunker, params, lang, encode=None, count=None, doc_id=""):
     """문서 하나 → (청크 줄 목록, 자리가 둘 이상이던 청크 수). 청킹 → 위치 → 검사 → 토큰 수."""
     if chunker in SPAN_CHUNKERS:                         # 청커가 원문 위치(+ 복사본)를 직접 냄: 본문 구간만 원문 검사, 복사본은 앞에 붙임
-        return _span_rows(text, chunker, params, count, doc_id), 0
+        return _span_rows(text, chunker, params, count, doc_id, lang, encode), 0
     ov = overlapping(chunker, params)
     pieces = split_doc(text, chunker, params, lang, encode, count)
     spans, amb = align(text, pieces, ov, doc_id)
@@ -267,16 +270,24 @@ def chunk_doc(text, chunker, params, lang, encode=None, count=None, doc_id=""):
     return rows, amb
 
 
-SPAN_CHUNKERS = ("docling",)
+SPAN_CHUNKERS = ("struct", "tree_ward")
 
 
-def _span_rows(text, chunker, params, count, doc_id):
-    from chunking import docling_struct
+def _span_rows(text, chunker, params, count, doc_id, lang="en", encode=None):
+    from chunking import section_struct
     p = full_params(chunker, params)
-    chs = docling_struct.chunk_spans(text, count, p["max_tokens"])
+    if count is None:
+        raise ValueError(f"{chunker}: count(토큰 세기 함수)가 필요함")
+    if chunker == "tree_ward":
+        from chunking import tree_ward
+        if encode is None:
+            raise ValueError("tree_ward: encode(임베딩 함수)가 필요함")
+        chs = tree_ward.chunk_spans(text, encode, count, p["lam"], p["theta"], lang=lang)
+    else:
+        chs = section_struct.chunk_spans(text, count, p["max_tokens"], lang=lang, split=p["split"])
     mains = [c["main"] for c in chs]
     check(text, mains, [text[a:b] for a, b in mains], False, doc_id)
-    texts = [docling_struct.chunk_text(text, c) for c in chs]
+    texts = [section_struct.chunk_text(text, c) for c in chs]
     toks = count(texts) if texts else []
     rows = []
     for i, (c, tx, t) in enumerate(zip(chs, texts, toks)):

@@ -11,7 +11,7 @@
         머리 행 + 행 하나도 넘으면 복사 없이, 행 하나가 혼자 θ를 넘으면 그 행만 토큰 경계에서 자름. 떨어진 캡션·표 뒤 캡션은 복사하지 않음(본문 문단).
   ② 제목: 제목만 담은 단위는 다음 단위와 묶음(합이 θ 이하일 때) → 제목이 청크 끝에 홀로 남지 않음.
   ③ 제목 앞 경계: 제목으로 시작하는 청크의 벌점 = λ(1 − α). 제목 수준은 쓰지 않음(사용자 결정).
-  나머지: semantic_lumber.make_units(보호 없음) 그대로.
+  나머지: units.make_units(보호 없음) 그대로.
 정확한 Ward(동적 계획법) 확장: 청크 벌점 = 시작 단위에 따라 λ 또는 λ(1 − α), 복사본이 있는 단위는 청크 맨 앞에만(→ 청크 구간 = 복사본 + 원문 한 구간).
 청크 글 = 복사본 원문들 + 본문 구간 원문을 '\\n'으로 이음, 청크 줄의 copies = 복사본 위치(rag.chunks.row_spans).
 """
@@ -29,7 +29,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from chunking import semantic_lumber as L  # noqa: E402
+from chunking import units as L  # noqa: E402
 from preprocess import structure as S  # noqa: E402
 from rag import chunks as C  # noqa: E402
 from rag import experiment as X  # noqa: E402
@@ -254,10 +254,10 @@ def cache_path(ds, theta):
     return OUT / "cache" / f"{ds}_t{theta}.pkl"
 
 
-def prepare(ds, target, log):
+def prepare(ds, target, log, cap=CAP_FACTOR):
     from common.models import load_embedder, make_encode, make_token_counter
     count = make_token_counter()
-    theta = int(round(CAP_FACTOR * target))
+    theta = int(round(cap * target))
     base = make_encode(load_embedder())
     docs = {}
     stats = {"docs": 0, "units": 0, "table_units": 0, "copy_units": 0, "glued_heads": 0, "head_units": 0}
@@ -276,7 +276,22 @@ def prepare(ds, target, log):
         stats["glued_heads"] += sum(u["glued_head"] for u in units)
         stats["head_units"] += sum(u["head"] for u in units)
     log(f"{ds.name}: 구조 단위 {stats}")
-    V = np.asarray(I.embed(allu, base, log=None)[0], dtype=np.float32)
+    # 같은 데이터셋의 다른 θ 캐시에 같은 글의 임베딩이 있으면 그대로 씀(같은 모델·같은 글 → 같은 벡터), 없는 글만 새로 임베딩(2026-11-11)
+    known = {}
+    for cp in sorted((OUT / "cache").glob(f"{ds.name}_t*.pkl")):
+        if cp == cache_path(ds.name, theta):
+            continue
+        with open(cp, "rb") as f:
+            old = pickle.load(f)
+        texts = [u["text"] for _, (_, us) in sorted(old["docs"].items()) for u in us]
+        if len(texts) == len(old["V"]):
+            known.update(zip(texts, old["V"]))
+        del old
+    todo = sorted({t for t in allu if t not in known})
+    log(f"임베딩 재사용 {len(allu) - sum(t not in known for t in allu):,} / {len(allu):,}, 새로 {len(todo):,}")
+    if todo:
+        known.update(zip(todo, np.asarray(I.embed(todo, base, log=None)[0], dtype=np.float32)))
+    V = np.asarray([known[t] for t in allu], dtype=np.float32)
     cache_path(ds.name, theta).parent.mkdir(parents=True, exist_ok=True)
     with open(cache_path(ds.name, theta), "wb") as f:
         pickle.dump({"docs": docs, "V": V, "stats": stats, "theta": theta, "corpus_hash": C.corpus_hash(ds.docs)}, f)
@@ -329,13 +344,14 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.0)
     ap.add_argument("--table-iso", action="store_true", help="표(+캡션) 앞뒤를 반드시 자름(표 조각끼리만 한 청크)")
     ap.add_argument("--tol", type=float, default=0.005, help="평균 크기 허용 오차(비율)")
+    ap.add_argument("--cap", type=float, default=CAP_FACTOR, help="θ = cap × 목표(기본 2.0)")
     a = ap.parse_args()
     log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)
     t0 = time.time()
     ds = load(a.dataset)
-    theta = int(round(CAP_FACTOR * a.target))
+    theta = int(round(a.cap * a.target))
     if a.prepare:
-        prepare(ds, a.target, log)
+        prepare(ds, a.target, log, a.cap)
         return
     with open(cache_path(ds.name, theta), "rb") as f:
         cache = pickle.load(f)
@@ -388,7 +404,7 @@ def main():
     encode = C.memo_encode(lambda texts: I.embed(texts, base, log=None)[0])
     rec = {"name": name, "corpus_hash": C.corpus_hash(ds.docs), "target": a.target, "chunker": f"wardS_a{a.alpha}{tag}"}
     res2 = X.run_config(ds, rec, encode, M.token_starts(ds), chunks_root=OUT / "chunks", index_root=OUT / "index", results_root=OUT / "results", log=log)
-    rec_out = {"dataset": ds.name, "alpha": a.alpha, "table_iso": a.table_iso, "mono_breaks": n_struct_mono, "lam": lam, "theta": theta, "mean": round(st.mean(toks), 1), "p10": float(q[0]), "p50": float(q[1]),
+    rec_out = {"dataset": ds.name, "target": a.target, "cap": a.cap, "alpha": a.alpha, "table_iso": a.table_iso, "mono_breaks": n_struct_mono, "lam": lam, "theta": theta, "mean": round(st.mean(toks), 1), "p10": float(q[0]), "p50": float(q[1]),
                "p90": float(q[2]), "over_theta": sum(t > theta for t in toks), "tries": tries, **n_struct, "unit_stats": cache["stats"],
                **{f"{sp}_{k}": res2[sp][k] for sp in ("tune", "eval", "all") for k in M.KEYS}, "seconds": round(time.time() - t0)}
     with open(OUT / "summary.jsonl", "a", encoding="utf-8") as f:

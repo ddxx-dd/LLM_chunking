@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from chunking import lumberchunker as LCH  # noqa: E402
 from chunking import paragraph as PA  # noqa: E402
 from chunking import semantic_ward as W  # noqa: E402
-from chunking.semantic_lumber import unit_starts  # noqa: E402
+from chunking.units import unit_starts  # noqa: E402
 from chunking.sentences import is_formula, is_table, lines, paragraphs  # noqa: E402
 from preprocess.sentences import split as split_sents  # noqa: E402
 from rag import chunks as C  # noqa: E402

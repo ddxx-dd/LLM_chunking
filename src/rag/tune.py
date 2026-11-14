@@ -1,10 +1,10 @@
 """실험 1 크기 맞추기: 데이터셋 × 목표 평균 크기(256·512·1,024 bge-m3 토큰) × 청커 4종 → 손잡이 값을 이분 탐색해 평균을 목표에 맞추고 최종 청크를 저장.
 
   from rag import tune as T
-  rec = T.fit(ds, "lumber_t", 512, encode, count)        # 손잡이 탐색 → chunks.build → configs/sizes.json 한 줄
+  rec = T.fit(ds, "recursive", 512, encode, count)        # 손잡이 탐색 → chunks.build → configs/sizes.json 한 줄
 
 알고리즘은 건드리지 않는다. 바꾸는 것은 각 청커가 원래 받는 설정값 하나(데이터셋 안 모든 문서에 같은 값)뿐이다.
-  fixed·recursive chunk_size(글자) / semantic 백분위(LangChain breakpoint_threshold_amount) / semantic_lumber θ(α 0.5 고정) / semantic_ward θ / paragraph θ
+  fixed·recursive chunk_size(글자) / semantic 백분위(LangChain breakpoint_threshold_amount) / semantic_ward θ / paragraph θ
 평균 = 데이터셋 전체 문서 청크의 bge-m3 토큰 평균(rag.chunks와 같은 셈: 청커가 낸 청크 글의 토큰 수). 질문은 쓰지 않는다.
 탐색: 손잡이를 키우면 평균이 커진다(allganize 확인, tests/rag/out/size_match_allganize.md). 범위 양 끝을 먼저 재서 목표를 감싸지 못하면
   범위를 넓히고, 이분 탐색 → 목표 ±1%면 멈춤, 시도한 값 중 목표에 가장 가까운 값을 고른다(±2% 밖이면 기록에 within_tol=false).
@@ -25,8 +25,8 @@ from rag import chunks as C
 
 SIZES_FILE = ROOT / "configs" / "sizes.json"
 TARGETS = (128, 256, 512, 1024)
-CHUNKERS = ("fixed", "recursive", "semantic", "semantic_lumber", "semantic_ward", "paragraph", "docling")
-KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_lumber": "theta", "semantic_ward": "lam", "paragraph": "theta", "docling": "max_tokens"}
+CHUNKERS = ("fixed", "recursive", "semantic", "semantic_ward", "paragraph", "struct")
+KNOB = {"fixed": "chunk_size", "recursive": "chunk_size", "semantic": "percentile", "semantic_ward": "lam", "paragraph": "theta", "struct": "max_tokens"}
 # 손잡이 말고 고정하는 값(목표 크기 t의 함수). 2026-11-07 본 실험: 표·수식 보호 없음(옛 보호판은 results/retrieval/ablation_protect/)
 # 2026-11-09 semantic_ward = 정확한 Ward: 손잡이 lam(청크당 벌점), θ = CAP_FACTOR × 목표
 #   (옛 θ 채우기 판은 results/retrieval/ablation_wardcap/, 개수로 자르기 판은 results/retrieval/ablation_wardkcut/)
@@ -153,10 +153,9 @@ def bracket(chunker, target, tpc):
     return {"fixed": (int(est * 0.7), int(est * 1.5), True, 50, 200000),
             "recursive": (int(est * 0.9), int(est * 2.5), True, 50, 400000),
             "semantic": (50.0, 99.0, False, 0.0, 100.0),
-            "semantic_lumber": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
             "semantic_ward": (1.3, 2.2, False, -3.0, 5.0),      # log10 λ (LOG_KNOB)
             "paragraph": (int(target * 1.0), int(target * 2.5), True, 32, 50000),
-            "docling": (int(target * 0.8), int(target * 2.5), True, 16, 50000)}[chunker]
+            "struct": (int(target * 1.2), int(target * 2.5), True, 16, 50000)}[chunker]
 
 
 # ---------- 기록 ----------

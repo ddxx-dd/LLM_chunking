@@ -1,8 +1,8 @@
 """검색: 저장된 청크(rag.chunks) → bge-m3 벡터 → FAISS 정확 검색 → 질문마다 상위 청크. (데이터셋 × 청커 설정)마다 벡터 하나.
 
   from rag import index as I
-  I.build(ds, "lumber_t700", encode)                       # 청크 벡터 → data/index/<데이터셋>/<설정>.npy + .meta.json(있으면 건너뜀)
-  hits = I.search(ds, "lumber_t700", encode, k=100)        # {qid: [(청크 줄 번호, 점수), …]} 점수 높은 순
+  I.build(ds, "recursive_c1000", encode)                      # 청크 벡터 → data/index/<데이터셋>/<설정>.npy + .meta.json(있으면 건너뜀)
+  hits = I.search(ds, "recursive_c1000", encode, k=100)       # {qid: [(청크 줄 번호, 점수), …]} 점수 높은 순
   I.save_hits(ds, "lumber_t700", hits) / I.load_hits(...)  # results/retrieval/<데이터셋>/<설정>.hits.jsonl
 
 모든 청커가 같은 검색기를 쓴다: bge-m3 dense(make_encode, 길이 1) + FAISS IndexFlatIP(근사 없음, 내적 = 코사인), 질문 지시문 없음(bge-m3 방식).

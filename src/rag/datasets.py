@@ -19,7 +19,7 @@ from pathlib import Path
 
 from common.config import CLEAN_DIR, MANIFEST_DIR, QA_DIR, REPORT_FILE
 
-NAMES = ("gutenqa", "allganize", "docx_corpus", "vectara")
+NAMES = ("gutenqa", "allganize", "docx_corpus", "vectara", "qasper")
 SPLITS = ("tune", "eval")
 
 
