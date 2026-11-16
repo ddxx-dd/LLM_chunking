@@ -56,6 +56,8 @@ def leaf_source(ds, leaves):
     """→ (청크 이름, chunks_root, index_root)."""
     if leaves == "ours":
         return our_name(ds), C.CHUNKS_DIR, I.INDEX_DIR
+    if leaves == "struct_small":                     # 2×2 분리 실험: struct 잎을 우리 잎 평균 크기에 맞춤
+        return json.loads((OUT / f"match_small_{ds.name}.json").read_text())["name"], CH_ROOT, IX_ROOT
     m = json.loads((OUT / f"match_{ds.name}.json").read_text())
     return m["struct"]["name"], CH_ROOT, IX_ROOT
 
@@ -307,6 +309,62 @@ def cmd_match(ds):
         log(f"{ds.name}/{chunker}: {name} 평균 {mean:.1f}(목표 {target}, {done[chunker]['error']:+.1%})")
 
 
+def cmd_match_small(ds):
+    """struct max_tokens를 우리 잎(tree_ward 청크) 코퍼스 평균 크기에 맞춤 → 청킹·임베딩·검색."""
+    p = OUT / f"match_small_{ds.name}.json"
+    if p.exists():
+        log(f"{p.name} 있음, 건너뜀"); return
+    from common.models import load_embedder, make_encode, make_token_counter
+    target = round(float(np.mean([r["n_tokens"] for r in C.load_chunks(ds, our_name(ds))])))
+    enc = C.memo_encode(make_encode(load_embedder())); count = make_token_counter()
+    meter = TokMeter(ds, "struct", enc, count); meter.target = target
+    v, _, _ = T.search(meter.mean, int(target * 0.9), int(target * 3.0), target, True, 16, 40000, lambda s: log(f"  struct {s}"))
+    params = meter.params(v)
+    name = C.build(ds, "struct", params, encode=enc, count=count, root=CH_ROOT, log_every=0)
+    mean = float(np.mean([r["n_tokens"] for r in C.load_chunks(ds, name, root=CH_ROOT)]))
+    X.run_config(ds, {"name": name, "corpus_hash": C.corpus_hash(ds.docs), "target": target, "chunker": "struct"}, enc,
+                 M.token_starts(ds, log=lambda s: None), chunks_root=CH_ROOT, index_root=IX_ROOT, results_root=RS_ROOT, log=lambda s: None)
+    p.write_text(json.dumps({"name": name, "params": params, "mean": mean, "target": target}, ensure_ascii=False, indent=1))
+    log(f"{ds.name}/struct_small: {name} 평균 {mean:.1f}(목표 {target})")
+
+
+def cmd_factorial(ds):
+    """2×2: 잎(struct 같은 크기 / Ward) × 올라가기(없음 / 있음). 효과와 상호작용, 질문 단위 부트스트랩 95% 구간."""
+    p = OUT / f"factorial_{ds.name}.json"
+    if p.exists():
+        log(f"{p.name} 있음, 건너뜀"); return
+    qs, qpos, QV, starts = setup(ds)
+    cells = {}
+    for leaves in ("struct_small", "ours"):
+        t = json.loads((OUT / f"tune_{ds.name}_{leaves}.json").read_text())
+        tree = pickle.loads((OUT / "trees" / f"{ds.name}_{leaves}.pkl").read_bytes())
+        name, cr, ir = leaf_source(ds, leaves)
+        m = Method(ds, name, cr, ir, tree)
+        orders = m.orders(ds, qs, qpos, QV)
+        for climb_on in (False, True):
+            dl, ep = (t["best"]["delta"], t["best"]["eps"]) if climb_on else (None, None)
+            sc = score_method(m, qs, orders, QV, qpos, starts, dl, ep)
+            cells[(leaves, climb_on)] = {x["qid"]: x for x in sc if x["split"] == "eval"}
+            log(f"{ds.name} {leaves} 올라가기={climb_on}: " + " ".join(f"{k} {100 * np.mean([x[k] for x in cells[(leaves, climb_on)].values()]):.1f}"
+                                                                      for k in ("evrec_2048", "ev_mrr10")))
+    ids = sorted(cells[("ours", True)]); rng = np.random.default_rng(0); idx = rng.integers(0, len(ids), size=(2000, len(ids)))
+    out = {"cells": {}, "effects": {}, "leaf_mean": {}}
+    for lv in ("struct_small", "ours"):
+        name, cr, ir = leaf_source(ds, lv)
+        out["leaf_mean"][lv] = float(np.mean([r["n_tokens"] for r in C.load_chunks(ds, name, root=cr)]))
+    for k in K13 + ["ret_mean"]:
+        a = {c: np.array([cells[c][i][k] for i in ids]) for c in cells}
+        S0, S1, W0, W1 = a[("struct_small", False)], a[("struct_small", True)], a[("ours", False)], a[("ours", True)]
+        out["cells"][k] = {"struct": S0.mean(), "struct+climb": S1.mean(), "ward": W0.mean(), "ward+climb": W1.mean()}
+        eff = {"ward": (W0 + W1 - S0 - S1) / 2, "climb": (S1 + W1 - S0 - W0) / 2, "interaction": (W1 - W0) - (S1 - S0), "full_vs_struct": W1 - S0}
+        out["effects"][k] = {n: {"diff": float(v.mean()), "lo": float(np.percentile(v[idx].mean(1), 2.5)), "hi": float(np.percentile(v[idx].mean(1), 97.5))}
+                             for n, v in eff.items()}
+    out["cells"] = {k: {c: float(v) for c, v in d.items()} for k, d in out["cells"].items()}
+    out["n_eval"] = len(ids)
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    log(f"저장 {p.name}")
+
+
 # ---------- 평가 ----------
 
 def cmd_eval(ds):
@@ -376,15 +434,16 @@ def cmd_report():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["tree", "tune", "match", "eval", "report"])
+    ap.add_argument("cmd", choices=["tree", "tune", "match", "eval", "report", "match_small", "factorial"])
     ap.add_argument("--dataset")
-    ap.add_argument("--leaves", default="ours", choices=["ours", "struct"])
+    ap.add_argument("--leaves", default="ours", choices=["ours", "struct", "struct_small"])
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.cmd == "report":
         cmd_report(); return
     ds = load(a.dataset)
-    {"tree": lambda: cmd_tree(ds, a.leaves), "tune": lambda: cmd_tune(ds, a.leaves), "match": lambda: cmd_match(ds), "eval": lambda: cmd_eval(ds)}[a.cmd]()
+    {"tree": lambda: cmd_tree(ds, a.leaves), "tune": lambda: cmd_tune(ds, a.leaves), "match": lambda: cmd_match(ds), "eval": lambda: cmd_eval(ds),
+     "match_small": lambda: cmd_match_small(ds), "factorial": lambda: cmd_factorial(ds)}[a.cmd]()
 
 
 if __name__ == "__main__":
