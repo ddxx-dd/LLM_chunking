@@ -1,6 +1,6 @@
 """docx 확대(2026-11-05) 마지막 단계: 새 질문(필터 통과 + 근거) → 검수 md → (확인 후) data/qa/docx_corpus.jsonl에 추가.
 
-  .venv311/bin/python scripts/docx_expand_merge.py review     # tests/qa_build/out/docx_expand_review.md + 숫자 요약(QA 파일은 안 건드림)
+  .venv311/bin/python scripts/docx_expand_merge.py review     # experiments/qa_build/out/docx_expand_review.md + 숫자 요약(QA 파일은 안 건드림)
   .venv311/bin/python scripts/docx_expand_merge.py apply      # 확인 후: 기존 422개 뒤에 새 질문을 붙임(기존 줄은 그대로)
 
 레코드 형식은 기존 docx 질문과 같다(build_evidence.apply와 같은 evidence = {kind: sentences, text, spans, groups, ..., source_span}).

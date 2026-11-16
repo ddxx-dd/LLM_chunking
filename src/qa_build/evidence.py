@@ -8,7 +8,7 @@
   출력 해석에 실패한 회차는 다음 시드로 다시 뽑아 해석된 5회를 채운다(최대 10번, 생성 길이 600토큰).
 표: 데이터 행을 골랐으면 같은 표의 머리 행을 규칙으로 넣고 [머리 행, 행]을 한 묶음(groups)으로. 평가의 MRR은 묶음이 한 청크에 통째로 있어야 정답.
 위치: 모든 근거는 원문에서 공백만 무시하고 그대로 찾아져야 한다(locate). 찾지 못하면 근거로 쓰지 않는다.
-시험 기록: tests/qa_build/out/allganize_evidence_pilot.md(5문제 2회, 2026-10-28).
+시험 기록: experiments/qa_build/out/allganize_evidence_pilot.md(5문제 2회, 2026-10-28).
 """
 import json
 import re
@@ -172,7 +172,7 @@ def locate_in(text, piece, ranges):
     return locate(text, piece), False
 
 
-# vectara: 공식 코퍼스 절(Mistral OCR 마크다운) → 우리 clean_text 범위(2026-10-28 비교 tests/qa_build/vectara_align.py: NG12가 가장 정확,
+# vectara: 공식 코퍼스 절(Mistral OCR 마크다운) → 우리 clean_text 범위(2026-10-28 비교 experiments/qa_build/vectara_align.py: NG12가 가장 정확,
 # 실패하면 NG8; 99.8%에서 찾음). 낱말 = 영문자 2글자 이상, 공식 절의 $…$ 수식은 뺀다.
 _WORD = re.compile(r"[a-z]{2,}")
 _MATH = re.compile(r"\$\$.*?\$\$|\$[^$]*\$", re.S)

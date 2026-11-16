@@ -1,6 +1,6 @@
 """2차 전처리의 마지막 정리: 2차가 만든 단위 목록 → clean_text(모든 청커의 입력: 문서 하나 = 긴 텍스트 하나). stage2.process가 부른다.
 
-형식(2026-10-17 v4, Vectara 공식 코퍼스와 비교해 정함; 비교 도구는 tests/clean_text/ref_compare.py)
+형식(2026-10-17 v4, Vectara 공식 코퍼스와 비교해 정함; 비교 도구는 experiments/clean_text/ref_compare.py)
   단위(문단) 사이               빈 줄('\\n\\n')
   제목과 본문 사이              줄바꿈('\\n'). 단위의 heading이 글 안 어디에 있든 제목 줄 끝 줄바꿈을 유지, 마크다운 표시 없음
   짧은 조각을 붙인 자리          공백(2차 '조각 붙이기'가 넣은 줄바꿈)

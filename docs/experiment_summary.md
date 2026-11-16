@@ -1,6 +1,6 @@
 # 실험 정리: 구조 Ward 청커와 검색 평가 (2026-11-10 기준)
 
-이 문서는 v3 브랜치에서 지금까지 한 검색 실험을 한곳에 모은 것이다. 모든 수치는 저장된 결과 파일(`results/retrieval/`, `tests/chunking/out/ws/`, `configs/sizes.json`)에서 다시 계산했다. 생성(답변)·요약 평가는 아직 하지 않았다(마지막 절 참고).
+이 문서는 v3 브랜치에서 지금까지 한 검색 실험을 한곳에 모은 것이다. 모든 수치는 저장된 결과 파일(`results/retrieval/`, `experiments/chunking/out/ws/`, `configs/sizes.json`)에서 다시 계산했다. 생성(답변)·요약 평가는 아직 하지 않았다(마지막 절 참고).
 
 ## 1. 한 줄 요약
 
@@ -239,9 +239,9 @@ GutenQA, 크기 512, A5000 한 장, 캐시 없음, 임베딩 시간 포함, 모�
 
 | 무엇 | 어디 |
 |---|---|
-| 청커 | `src/chunking/semantic_ward.py`(정확한 Ward), `src/chunking/docling_struct.py`(Docling 재현), 구조 Ward는 `tests/chunking/ward_struct.py`(시험판) |
+| 청커 | `src/chunking/semantic_ward.py`(정확한 Ward), `src/chunking/docling_struct.py`(Docling 재현), 구조 Ward는 `experiments/chunking/ward_struct.py`(시험판) |
 | 구조 파일 | `src/preprocess/structure.py`, `scripts/build_structure.py`, `data/structure/` |
 | 크기 맞추기·검색 | `src/rag/tune.py`, `src/rag/chunks.py`, `src/rag/metrics.py`, `scripts/tune.py`, `scripts/run.py` |
 | 크기 기록·결과 요약 | `configs/sizes.json`, `results/retrieval/summary_{tune,eval,all}.json` |
-| 구조 Ward 결과 | `tests/chunking/out/ws/summary.jsonl`(α·표 분리 판 포함) |
+| 구조 Ward 결과 | `experiments/chunking/out/ws/summary.jsonl`(α·표 분리 판 포함) |
 | 청킹 시간 | `scripts/chunk_time.py`, `results/retrieval/summary_chunk_time.json` |

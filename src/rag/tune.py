@@ -6,7 +6,7 @@
 알고리즘은 건드리지 않는다. 바꾸는 것은 각 청커가 원래 받는 설정값 하나(데이터셋 안 모든 문서에 같은 값)뿐이다.
   fixed·recursive chunk_size(글자) / semantic 백분위(LangChain breakpoint_threshold_amount) / semantic_ward θ / paragraph θ
 평균 = 데이터셋 전체 문서 청크의 bge-m3 토큰 평균(rag.chunks와 같은 셈: 청커가 낸 청크 글의 토큰 수). 질문은 쓰지 않는다.
-탐색: 손잡이를 키우면 평균이 커진다(allganize 확인, tests/rag/out/size_match_allganize.md). 범위 양 끝을 먼저 재서 목표를 감싸지 못하면
+탐색: 손잡이를 키우면 평균이 커진다(allganize 확인, experiments/rag/out/size_match_allganize.md). 범위 양 끝을 먼저 재서 목표를 감싸지 못하면
   범위를 넓히고, 이분 탐색 → 목표 ±1%면 멈춤, 시도한 값 중 목표에 가장 가까운 값을 고른다(±2% 밖이면 기록에 within_tol=false).
 semantic 탐색: 문서마다 문장 거리를 한 번 계산(LangChain 내부 함수 그대로)하고 백분위만 바꿔 자른다(SemanticCache). 최종 청크는
   진짜 semantic.chunk로 만들고(메모 인코더라 다시 임베딩하지 않음) 탐색 평균과 같은지 확인한다.

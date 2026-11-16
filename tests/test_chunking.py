@@ -248,8 +248,8 @@ class TestSemanticWard(unittest.TestCase):
             semantic_ward.check_maximal(toks, ranges, 10 ** 6)
 
     def test_same_as_tests_version_and_deterministic(self):
-        """tests/chunking/cosine_merge.py의 ward 판(실험에 쓴 코드)과 같은 범위를 낸다(무작위 입력 200개)."""
-        sys.path.insert(0, str(Path(__file__).resolve().parent / "chunking"))
+        """experiments/chunking/cosine_merge.py의 ward 판(실험에 쓴 코드)과 같은 범위를 낸다(무작위 입력 200개)."""
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "chunking"))
         import cosine_merge as CM
         rng = np.random.default_rng(0)
         for _ in range(200):

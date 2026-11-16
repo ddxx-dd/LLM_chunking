@@ -3,7 +3,7 @@
 make_units  문단('\\n\\n') 하나 = 단위 하나. θ를 넘는 문단은 줄(chunking.sentences.lines) → 문장(preprocess.sentences.split) →
             (protect=False면) 토큰(단어 경계, token_cut)으로 나눔. protect=True(옛 규칙)면 θ 넘는 표·수식 문단과 문장은 한 단위 그대로.
 unit_starts 단위마다 원문 시작 위치.  token_cut  cap보다 긴 글 → cap 이하 조각(bge-m3 토큰, 이어 붙이면 원문).
-쓰는 곳: section_struct(구조 기준선), paragraph, semantic_ward, lumberchunker, tests/chunking의 제목 트리 Ward·구조 Ward.
+쓰는 곳: section_struct(구조 기준선), paragraph, semantic_ward, lumberchunker, experiments/chunking의 제목 트리 Ward·구조 Ward.
 """
 from chunking.sentences import is_formula, is_table, lines, paragraphs
 from preprocess.sentences import split
@@ -15,7 +15,7 @@ def make_units(text, count_tokens, lang="en", theta=THETA, protect=True):
     """텍스트 → [(단위 글, 출처 문단 번호)].
     protect=True(2026-10-27 원래 규칙): θ를 넘는 표·수식 문단은 한 단위, θ를 넘는 문장도 한 단위 그대로.
     protect=False(2026-11-07 본 실험, 사용자 결정): 표·수식 보호 없이 문단 → 줄 → 문장 → 토큰(단어 경계)으로 나눠 모든 단위 ≤ θ
-      (tests/chunking/cap_check.py에서 원문 보존·상한 준수 확인, 순서는 Chroma 2024·Adaptive Chunking 2026의 구분자 순서와 같음)."""
+      (experiments/chunking/cap_check.py에서 원문 보존·상한 준수 확인, 순서는 Chroma 2024·Adaptive Chunking 2026의 구분자 순서와 같음)."""
     paras = paragraphs(text)
     out = []
     for pi, (p, t) in enumerate(zip(paras, count_tokens(paras))):

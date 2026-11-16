@@ -1,5 +1,5 @@
 """질문 시점 청커(올라가기) δ·ε 튜닝 그림 → results/climb/tune.png (2026-11-13).
-입력 tests/rag/out/climb/tune_<데이터셋>_<ours|struct>.json(tests/rag/climb_exp.py tune 결과). 있는 것만 그린다(다시 돌리면 갱신).
+입력 experiments/rag/out/climb/tune_<데이터셋>_<ours|struct>.json(experiments/rag/climb_exp.py tune 결과). 있는 것만 그린다(다시 돌리면 갱신).
 칸 = 개발 질문 점수 ×100 = 평균(근거 MRR@10, 예산 재현율 @1k·@2k·@4k). 행 δ, 열 ε, 고른 칸은 테두리, 제목에 정적(올라가기 없음) 점수.
 윗줄 = 5번(우리 Ward 잎), 아랫줄 = 6번(struct 잎). 서버에 한글 글꼴이 없어 그림 글자는 영어.
 """
@@ -13,7 +13,7 @@ import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC, OUT = ROOT / "tests/rag/out/climb", ROOT / "results/climb"
+SRC, OUT = ROOT / "experiments/rag/out/climb", ROOT / "results/climb"
 INK, INK2, SURF, ACC = "#0b0b0b", "#52514e", "#fcfcfb", "#eb6834"
 CMAP = LinearSegmentedColormap.from_list("blue", ["#eef4fc", "#9cc3f1", "#2a78d6", "#123f78"])
 DS = {"qasper": "Qasper", "docx_corpus": "docx", "vectara": "vectara"}

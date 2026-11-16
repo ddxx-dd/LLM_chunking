@@ -1,6 +1,6 @@
 """section_struct: 구조 기반 기준선 청커 = 제목 트리를 위에서부터 재귀, 절(제목 + 본문) 단위 + max_tokens(2026-11-11, docling_struct 대신).
 
-구조 읽기는 제목 트리 Ward(tests/chunking/tree_ward.py)와 같다(같은 clean_text + 구조 파일 data/structure, 같은 단위·트리 규칙).
+구조 읽기는 제목 트리 Ward(experiments/chunking/tree_ward.py)와 같다(같은 clean_text + 구조 파일 data/structure, 같은 단위·트리 규칙).
   단위  문단('\\n\\n') ≤ max → 한 단위, 넘으면 줄 → 문장 → 토큰(단어 경계)으로(units.make_units, protect=False).
         표(+ 앞에 붙은 캡션) ≤ max → 한 단위, 넘으면 행 경계 조각(둘째 조각부터 캡션·머리 행 복사, 복사 조각은 청크 맨 앞에만).
         제목만 담은 단위는 다음 단위와 묶음(합이 max 이하일 때).

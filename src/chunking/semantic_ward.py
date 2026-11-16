@@ -6,7 +6,7 @@
       adjclust(Ambroise et al. 2019)도 이 이웃 제약 Ward 문제를 동적 계획법으로 정확히 풀 수 있다고 적었다. 단위 무게 = 토큰 수.
       λ(청크 하나의 벌점)는 rag.tune이 데이터셋 평균 크기를 목표에 맞추도록 이분 탐색(최적 청크 수는 λ에 대해 늘지 않음 → 평균은 λ에 대해 줄지 않음),
       θ = CAP_FACTOR × 목표는 안전 상한. 문서마다 청크 수는 내용으로 정해진다(개수로 자르기와 다른 점).
-      2026-11-09 tests/chunking/ward_variants.py dp+c2: 개수로 자르기보다 근거 MRR +0.003~0.006, LumberChunker와 세 데이터셋 모두 통계적 차이 없음.
+      2026-11-09 experiments/chunking/ward_variants.py dp+c2: 개수로 자르기보다 근거 MRR +0.003~0.006, LumberChunker와 세 데이터셋 모두 통계적 차이 없음.
 아래는 옛 방식(어블레이션 재현용): size > 0 = 개수로 자르기(2026-11-08), 둘 다 0 = θ 채우기(2026-11-06).
 
 배경  Ward(1963) 최소 분산 병합 + 이웃한 군집만 합치는 제약(CONISS, Grimm 1987; adjclust, Ambroise et al. 2019).
@@ -20,7 +20,7 @@
         (CONISS·adjclust의 cutree와 같음. 원래는 k를 broken-stick 등으로 정하는데 여기서는 평균 크기 맞춤을 위해 크기로 정함).
       θ는 안전 상한: 합친 토큰이 θ를 넘는 쌍은 영영 합치지 않는다(θ 때문에 k까지 못 줄이면 그 상태에서 끝).
       size가 없으면(옛 방식, 어블레이션 '크기로 자르기') 합칠 쌍이 없을 때까지 → 청크가 θ 가까이 꽉 참(check_maximal).
-      2026-11-08 tests/chunking/ward_variants.py: 옛 방식은 크기가 θ/2~θ에 몰려 같은 길이에서도 내용이 섞인 청크가 생겼고,
+      2026-11-08 experiments/chunking/ward_variants.py: 옛 방식은 크기가 θ/2~θ에 몰려 같은 길이에서도 내용이 섞인 청크가 생겼고,
       개수로 자르기(θ = 2 × 목표)가 vectara 근거 MRR +0.021(유의), LumberChunker와 차이 없음.
 크기  rag.tune이 size를 이분 탐색해 데이터셋 평균을 목표에 맞추고 θ = 2 × 목표로 둔다(질문을 쓰지 않음).
 청크 글: 원문을 단위 시작 위치에서 잘라 낸 부분(paragraph와 같음).

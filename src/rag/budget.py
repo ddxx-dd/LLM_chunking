@@ -1,4 +1,4 @@
-"""토큰 예산 채점(2026-11-11 tests/rag/budget_eval.py에서 이식): 검색 순위대로 청크를 담아 토큰 B개까지 넣었을 때 근거가 얼마나 들어오나
+"""토큰 예산 채점(2026-11-11 experiments/rag/budget_eval.py에서 이식): 검색 순위대로 청크를 담아 토큰 B개까지 넣었을 때 근거가 얼마나 들어오나
 (Dense X Retrieval(EMNLP 2024)의 같은 예산 비교; RAPTOR 2,000, HiChunk 4,096). 저장된 hits(상위 100)와 청크 파일만 쓴다.
 
   rows = B.evaluate(ds, starts, qs, chunks_path, hits_path)   # 질문별 점수

@@ -9,7 +9,7 @@
       <out>/clean_text/<데이터셋>/<doc_id>.dropped.json  지운 블록과 규칙 이름(확인용)
       단위 만들기 = 아래 규칙(build_units), 마지막 정리 = clean_text.build(참고문헌 한 문단·번호, 수식 자기 문단, 참고문헌 모양 표 펴기 등)
       → 문단 정리 v5 = paragraphs.tidy(수식·코드를 문장 안으로, 목록·목차·참고문헌 묶기, 단독 제목·끊긴 문단 잇기; 2026-10-19)
-        + v6(2026-10-26, 결정 기록 tests/clean_text/out/v6_decisions.md): 참고문헌 항목마다 문단(tidy의 ref_items) / 목차 문단 지우기(TC, 보호 조건,
+        + v6(2026-10-26, 결정 기록 experiments/clean_text/out/v6_decisions.md): 참고문헌 항목마다 문단(tidy의 ref_items) / 목차 문단 지우기(TC, 보호 조건,
           글자 구성 검사 뒤) / 오류 수식 정리(Q7 고리·잘림 → 글자 층, Q8 되돌림, Q9 띄어 쓴 \\intertext) / T2는 docx에만 + 보호 조건
 
 적용 순서
@@ -251,7 +251,7 @@ def toc_run_ids(blocks):
     return out
 
 
-# T2 v6(2026-10-26 확정, 전수 점검 tests/clean_text/toc_t2_audit.py, 회귀 검사 결과 tests/clean_text/out/toc_rules.md). 원칙: 목차가 덜 지워져도 본문은 절대 지우지 않는다.
+# T2 v6(2026-10-26 확정, 전수 점검 experiments/clean_text/toc_t2_audit.py, 회귀 검사 결과 experiments/clean_text/out/toc_rules.md). 원칙: 목차가 덜 지워져도 본문은 절대 지우지 않는다.
 TOC_NUM_END = re.compile(r"\s*\.{0,}\s*(\d{1,4})\s*$")
 TOC_YEAR_END = re.compile(r"(19|20)\d\d\s*$")
 TOC_HEAD_V6 = re.compile(r"^\s*((table of )?contents|목\s*차|차\s*례|index)\s*:?\s*$", re.I)
@@ -643,7 +643,7 @@ def trim_neighbor_dup(f, prev_text, next_text, c):
     return f
 
 
-# ---------------------------------------------------------------- 수식 v6 (2026-10-26 확정, 시험 tests/clean_text/formula_fix.py·formula_audit.py, 결과 tests/clean_text/out/formula_*.md)
+# ---------------------------------------------------------------- 수식 v6 (2026-10-26 확정, 시험 experiments/clean_text/formula_fix.py·formula_audit.py, 결과 experiments/clean_text/out/formula_*.md)
 # '$$ … $$'로 남은 수식 안쪽만 본다. 처리 순서: Q3(formula_text) → R·T(fix_formula) → Q6(trim_formula) → Q8 T 되돌림 → S(strip_spaced_intertext).
 # 정상 수식은 LaTeX 그대로(Vectara 공식 코퍼스·QA 근거도 LaTeX). vectara 수식 블록 55,568개 중 2,255개가 바뀌고 700토큰 넘는 수식 880 → 370.
 CUT_TOK, LOOP_MIN, LOOP_SHARE, SPACED, BADCH, T_KEEP = 300, 40, 0.4, 12, 0.03, 0.25

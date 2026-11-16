@@ -1,4 +1,4 @@
-"""tests/chunking/ward_struct.py: 구조 단위(표·캡션·제목)와 구조판 정확한 Ward(가짜 토큰 = 낱말)."""
+"""experiments/chunking/ward_struct.py: 구조 단위(표·캡션·제목)와 구조판 정확한 Ward(가짜 토큰 = 낱말)."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "tests/chunking"))
+sys.path.insert(0, str(ROOT / "experiments/chunking"))
 import ward_struct as W  # noqa: E402
 from preprocess import structure as S  # noqa: E402
 

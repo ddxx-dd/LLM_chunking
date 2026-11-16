@@ -1,6 +1,6 @@
 """clean_text v5 문단 정리: clean_text.build가 만든 문단(v4)을 의미상 깔끔한 문단으로 다시 묶는다. stage2.process가 build 바로 뒤에 부른다.
 
-2026-10-19 사용자와 정함(시험 구현·검사 tests/clean_text/v5.py, 결과 tests/clean_text/out/v5/). 순서대로 적용:
+2026-10-19 사용자와 정함(시험 구현·검사 experiments/clean_text/v5.py, 결과 experiments/clean_text/out/v5/). 순서대로 적용:
   toc      목차 줄: 쪽 번호로 끝나는 짧은 줄 3개 이상 연속, 끝 숫자가 줄어들지 않고, (같은 쪽 번호가 되풀이되거나 바로 앞이 'Contents' 제목)
            → '\\n'으로 이은 한 문단(kind toc). 앞의 'Contents' 제목 줄도 함께
   refs     참고문헌으로 표시되지 않은 참고문헌(stage2 R2가 놓친 것: 제목 없음·문서 앞 절반·이니셜 앞 저자 양식): 짧은 항목(120낱말 이하, 연도 +
@@ -17,7 +17,7 @@
   broken   끊긴 문단: 앞 본문(3낱말 이상)이 문장 끝 없이 끝나고 다음 본문(사이 캡션·각주·표는 건너뜀)이 소문자나 '('로 시작하면 공백으로 잇고,
            건너뛴 것은 이은 문단 뒤에 둔다('(a)' 조항 번호, '(단위' '(Table' '(Fig' '(그림' '(표' 등은 제외)
   ref_items (v6, 2026-10-26) 참고문헌 문단을 항목마다 문단으로(연도 있는 줄이 50% 미만인 문단은 보호해 나누지 않음, 쪼개진 조각은 앞 항목에
-           공백으로, 참고문헌 제목은 첫 항목 앞에 '\n'). 전수 검사 결과 tests/clean_text/out/refs_split.md
+           공백으로, 참고문헌 제목은 첫 항목 앞에 '\n'). 전수 검사 결과 experiments/clean_text/out/refs_split.md
 글자는 지우지 않는다: 공백을 뺀 글자 구성이 그대로이고, 순서는 refs 이동만 바뀐다(stage2가 검사).
 문단 = {"text", "kind", 그 밖의 목록 값(pages, block_ids …)}: 합칠 때 목록 값은 이어 붙인다(pages는 겹치지 않게).
 """
@@ -296,7 +296,7 @@ def rule_broken(paras, fmt):
     return out
 
 
-# ---------- ref_items (v6, 2026-10-26 확정; 전수 검사 결과 tests/clean_text/out/refs_split.md) ----------
+# ---------- ref_items (v6, 2026-10-26 확정; 전수 검사 결과 experiments/clean_text/out/refs_split.md) ----------
 REF_PROTECT, REF_FRAG_WORDS, REF_TINY = 0.5, 12, 4
 REF_MARK = re.compile(r"^\s*(\[\d+[a-z]?\]|\d{1,3}[a-z]?\.\s|\d{1,3}\s+[A-Z*]|(19|20)\d\d[a-z]?\s+[A-Z*]|\*\s*[A-Z])")
 REF_FRAG_HEAD = re.compile(r"^\s*([a-z(\d]|doi|DOI|https?:|www\.)")

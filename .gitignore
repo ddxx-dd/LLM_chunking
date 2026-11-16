@@ -38,6 +38,7 @@ _data_in/
 
 # 시험용 산출물(전처리 결과, 검토 페이지, 로그 등)
 tests/*/out/
+experiments/*/out/
 
 # 여러 프로세스 쓰기 잠금 파일(src/common/filelock.py)
 *.json.lock

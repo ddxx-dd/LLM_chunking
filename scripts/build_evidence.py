@@ -27,7 +27,7 @@ SCOPE = {"allganize": {"lang": "ko", "paras": lambda doc, r: E.page_paras(doc, r
                        "gemma": lambda r: True, "batch": False},
          # docx(2026-10-28 (A)): 모든 질문을 QA를 만들 때 쓴 구간 안에서 Gemma(한 번에 5개 생성) + Gemma 근거에 support가 빠졌으면 support를 넣음.
          # 구간 = evidence.block_ids → clean_text 문단(그 안에 support가 있을 때만), 아니면 support 주변 ±2문단(block_ids가 어긋난 3문제).
-         # (추출형도 support가 정답 일부만 담은 경우가 있어 support만 쓰지 않음: tests/qa_build/out/docx_check.md)
+         # (추출형도 support가 정답 일부만 담은 경우가 있어 support만 쓰지 않음: experiments/qa_build/out/docx_check.md)
          "docx_corpus": {"lang": "en", "paras": lambda doc, r: _docx_window(doc, r), "scope": "QA 생성 구간(block_ids)",
                          "gemma": lambda r: True, "batch": True},
          # vectara(2026-10-28): 공식 절 → clean_text 범위(NG12 → NG8). 참고문헌 절이 근거면 제외, 범위를 못 찾으면 제외.
