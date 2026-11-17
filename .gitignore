@@ -42,3 +42,4 @@ experiments/*/out/
 
 # 여러 프로세스 쓰기 잠금 파일(src/common/filelock.py)
 *.json.lock
+experiments/hichunk/model/
