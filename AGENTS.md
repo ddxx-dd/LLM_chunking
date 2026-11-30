@@ -14,6 +14,7 @@
 - **2026-11-13**: struct(section_struct, max 400)를 가장 강한 구조 기준선으로 확정(구조 + LangChain recursive `struct_recursive`보다 근소하게 강함). 우리 청커 `tree_ward`를 개선판 C로 교체: struct 뼈대 그대로 + struct가 크기로 채우던 큰 절 구간만 min Σ[SSE + λ](≤ θ 400)로 나눔. λ는 데이터셋마다 개발 질문으로(scripts/tree_ward_tune.py, 규칙: struct보다 0.02 넘게 지는 지표 없는 λ 중 안 지는 지표 최다 → 근거 MRR). 본 실험 scripts/run_main.py, 비교표 scripts/report_main.py.
 - **2026-11-16 최종 청커 StructClimb(가칭)을 src에 반영**: ① 잎 `src/chunking/tree_ward.py`(struct 뼈대 + 큰 절만 Ward 동적 계획법, θ 400) → ② 통합 계층 `src/chunking/hierarchy.py`(절 안 Ward ΔSSE 트리 + 제목 계층, 여러 문서 숲) → ③ 질문 시점 선택 `src/rag/climb.py`(① cos(P) ≥ cos(잎) − δ, ② cos(P) ≥ cos(P 밖 다음 잎) + ε 기회비용, ③ 예산, A안: ③에서만 막히면 넘침 칸을 잎 중심 창으로 잘라 담음). 1부 공식 벤치마크(HiChunk 형식: Qasper 재구성·HiCBench) 틀은 `src/bench/`(공식 함수 그대로, 데이터 `data/bench/`). 옛 tests 실험 코드와 같은 결과임을 대조함(트리 구조·선택·문맥 77,160건 차이 0, ERec 동일). 결과·설계 기록은 `experiments/official/README.md`.
 - **폴더 규칙(2026-11-16)**: `tests/` = 단위 테스트만(GPU 없이). 실험·분석·검증 스크립트는 `experiments/`(보관, src만 import하도록 유지, 서로 import는 기존 것만). 의존 방향 src ← scripts ← experiments/tests, src는 다른 폴더를 import하지 않는다.
+- **2026-11-30 최종 청커(11-24 확정)를 src에 반영**: ① `src/chunking/round_tree.py`(줄마다 확정 문장 분리 → 문장 단위 → 라운드 트리: 라운드마다 각 조각이 더 닮은 이웃을 가리키고 이어진 조각을 한꺼번에 합침, 손잡이 없음 → 잎 = 200 bge-m3 토큰 이하 가장 큰 칸 → 숲: 잎과 잎의 부모·조부모 칸만 칸 글 전체(최대 8,190토큰) 임베딩) → ② `src/rag/tree_select.py`(같은 비중 경로 점수 = (잎 + 부모 + 조부모 유사도)/3, 문서 전체 칸 제외 → 칸 평균 우선순위 담기: 담은 칸의 부모를 칸 안 잎 경로 점수 평균으로 후보에 추가, 뿌리 제외 → `rag.climb.render`). 실험판(`experiments/hier_tree/improve.py` 숲 `round200e8` + 규칙 `p333_bfnr`)과 대조(`experiments/hier_tree/src_check.py`): 단위·트리·노드·선택·ERec이 같음(실험 숲 위 ERec 차이 0, src로 다시 만든 숲은 fp16 배치 차이로 HiCBench 2,952건 중 2건만 다름). 단위 테스트 `tests/test_round_tree.py`. StructClimb(tree_ward·hierarchy·climb 선택)은 이전 최종안으로 남겨 둠. 실험 기록: `experiments/hier_tree/`(트리·점수 탐색, 진단), `experiments/gen_eval/`(생성 품질: Llama-3.1-8B 생성, Qwen2.5-32B Fact-Cov 판정).
 - `semantic_ward`: lumber와 같은 단위·임베딩에서, 이웃한 청크 중 합쳤을 때 흩어짐이 가장 적게 늘어나는 쌍부터 θ 안에서 합친다(아래에서 위로). lumber의 작은 조각(θ/2 미만 35%) 문제를 고치려고 tests에서 cos·rand·edge·ward 병합 순서를 비교한 뒤 ward를 골랐다(`experiments/chunking/cosine_merge.py`).
 
 ## 1-1. 연구 계획 (2026-11-07 확정, 사용자 결정)
@@ -214,6 +215,7 @@ src/
     section_struct.py             구조 기준선 struct(제목 트리 절 단위 + max_tokens)
     tree_ward.py                  StructClimb ① 잎(struct 뼈대 + 큰 절 Ward DP)
     hierarchy.py                  StructClimb ② 통합 계층(절 안 Ward 트리 + 제목 계층, 숲)
+    round_tree.py                 최종 청커(11-24): 문장 단위 → 라운드 트리 → 잎(≤200) → 숲(부모·조부모 칸 임베딩)
     sizectl/                      srt 원본 min/max 엔진 → 단위 번호 범위 (옛 코드 이식, 수정 없이)
 
   rag/                          ── 트랙 A: 오프셋 없음
@@ -222,6 +224,7 @@ src/
     metrics.py                    검색 지표: 문서 Hit@5·MRR@10, 근거 F1@5(토큰)·MRR@10
     judge.py                      Gemma 판정, 생성(질의응답·요약) 품질
     climb.py                      StructClimb ③ 질문 시점 선택(조건 ①②③ + 넘침 칸) + 문맥 만들기
+    tree_select.py                최종 청커 질문 시점: 같은 비중 경로 점수 + 칸 평균 우선순위 담기(뿌리 제외)
     tune.py                       목표 평균 크기마다 네 청커의 손잡이를 이분 탐색해 configs/sizes.json에 고정(scripts/tune.py, 질문 안 씀), 이후 scripts/run.py가 그 값으로 실험 1·2 실행
     datasets/                     docx, vectara, allganize, LongBench 로더
 

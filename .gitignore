@@ -39,7 +39,14 @@ _data_in/
 # 시험용 산출물(전처리 결과, 검토 페이지, 로그 등)
 tests/*/out/
 experiments/*/out/
+experiments/*/cache/
+
+# 참고 논문 PDF(저작권, AGENTS.md 7절: git에 올리지 않음)
+/papers/
 
 # 여러 프로세스 쓰기 잠금 파일(src/common/filelock.py)
 *.json.lock
 experiments/hichunk/model/
+
+# HiChunk 모델 저장소 원본 코드 사본(자체 라이선스 youtu-hichunk, 미확인 → 올리지 않음)
+experiments/hichunk/HiChunk_orig.py

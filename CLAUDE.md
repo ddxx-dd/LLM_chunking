@@ -51,3 +51,4 @@ LLM은 한 번에 받는 토큰 수에 한계가 있다. 흩어진 수십 개 .d
 - 옛 코드(오프셋 기반 청커 7종, 실험 1 파이프라인, srt 원본 알고리즘, 구조 개편 이전 `legacy/`)는
   태그 `exp1-offset-chunking`(= 원격 `v2-restructure`)과 `/root/jupyter/LLM_chunking_legacy/`(코드 + 옛 산출물 + 패키지 목록)에 있다.
 - `data/raw`, `data/qa`, `data/manifests`는 그대로 쓴다. 전처리는 `data/docling_json` → `data/meta_text_v2` → **`data/clean_text`(모든 청커의 입력, 2026-10-27 v6 형식: v5 + 참고문헌 항목별 문단·오류 수식 정리·목차 보호 조건, 기록 `experiments/clean_text/out/v6_decisions.md`)**. `data/raw`는 git과 legacy 폴더 어디에도 사본이 없다(삭제 금지).
+- 2026-11-30: 최종 청커(문장 단위 + 라운드 트리 + 잎 200 + 같은 비중 경로 점수 + 칸 평균 담기)를 `src/chunking/round_tree.py`, `src/rag/tree_select.py`에 반영(실험판과 결과 동일 대조, `tests/test_round_tree.py`). 실험 코드·기록은 `experiments/hier_tree/`, `experiments/gen_eval/`.
